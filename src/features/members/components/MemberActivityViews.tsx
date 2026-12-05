@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { CalendarDays, CheckCircle2, Clock3, FileUp, MessageSquareWarning, Send, Users } from "lucide-react";
 import { demoGroups } from "../../../mocks/groups";
-import { formatCdf, useAppCurrency } from "../../../lib/preferences";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
+import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type ContributionStatus = "Confirmée" | "Déclarée" | "Rejetée" | "En attente de validation";
 type Contribution = { id: number; groupId: number; amountCdf: number; operator: string; reference: string; date: string; status: ContributionStatus; proof: string };
@@ -24,7 +24,8 @@ const statusClass: Record<ContributionStatus, string> = {
   "Rejetée": "bg-rose-100 text-rose-800",
 };
 
-export function MemberContributionsView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+export function MemberContributionsView() {
+  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   const [items, setItems] = useState(initialContributions);
   const [groupId, setGroupId] = useState(String(demoGroups[0].id));
   const [operator, setOperator] = useState("M-Pesa");
@@ -112,7 +113,8 @@ export function MemberContributionsView() {\n  const currency = useAppCurrency()
   );
 }
 
-export function MemberScheduleView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+export function MemberScheduleView() {
+  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   return <div className="space-y-5">
     <header><h2 className="text-xl font-extrabold text-slate-900">Échéances et ordre des bénéficiaires</h2><p className="mt-1 text-xs text-slate-500">Calendrier de démonstration des prochains versements et des tours.</p></header>
     <div className="grid gap-4 md:grid-cols-2">
@@ -130,7 +132,8 @@ export function MemberScheduleView() {\n  const currency = useAppCurrency();\n  
   </div>;
 }
 
-export function MemberCommunityView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+export function MemberCommunityView() {
+  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   const [claims, setClaims] = useState([{ id: 1, subject: "Justificatif du tour #5 en attente", message: "J'ai transmis ma capture M-Pesa.", status: "En cours" }]);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
