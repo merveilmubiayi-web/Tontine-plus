@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { MemberDashboard } from "../../features/members/components/MemberDashboard";
 import { MemberGroupsView } from "../../features/members/components/MemberGroupsView";
 import { MemberContributionsView, MemberScheduleView, MemberCommunityView } from "../../features/members/components/MemberActivityViews";
+import { AdminWorkspaceView, BureauWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
 import { legacyMainClassName, legacyMainContentMarkup } from "../../app/legacy-shell-markup";
 
 export function LegacyMainContent() {
@@ -13,6 +14,8 @@ export function LegacyMainContent() {
   const [contributionsRoot, setContributionsRoot] = useState<HTMLElement | null>(null);
   const [scheduleRoot, setScheduleRoot] = useState<HTMLElement | null>(null);
   const [communityRoot, setCommunityRoot] = useState<HTMLElement | null>(null);
+  const [bureauRoot, setBureauRoot] = useState<HTMLElement | null>(null);
+  const [adminRoot, setAdminRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     setDashboardRoot(document.getElementById("member-dashboard-react-root"));
@@ -20,6 +23,8 @@ export function LegacyMainContent() {
     setContributionsRoot(document.getElementById("member-contributions-react-root"));
     setScheduleRoot(document.getElementById("member-schedule-react-root"));
     setCommunityRoot(document.getElementById("member-community-react-root"));
+    setBureauRoot(document.getElementById("bureau-workspace-react-root"));
+    setAdminRoot(document.getElementById("admin-workspace-react-root"));
   }, []);
 
   return (
@@ -30,6 +35,8 @@ export function LegacyMainContent() {
       {contributionsRoot ? createPortal(<MemberContributionsView />, contributionsRoot) : null}
       {scheduleRoot ? createPortal(<MemberScheduleView />, scheduleRoot) : null}
       {communityRoot ? createPortal(<MemberCommunityView />, communityRoot) : null}
+      {bureauRoot ? createPortal(<BureauWorkspaceView />, bureauRoot) : null}
+      {adminRoot ? createPortal(<AdminWorkspaceView />, adminRoot) : null}
     </main>
   );
 }
