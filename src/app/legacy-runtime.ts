@@ -148,6 +148,7 @@ const EXCHANGE_RATE = 2850;
         function switchSpace(space, subView) {
             activeSpace = space;
             activeSubView = subView;
+            window.dispatchEvent(new CustomEvent("tontine:navigation-change", { detail: { space, view: subView } }));
 
             ['membre', 'bureau', 'admin'].forEach(s => {
                 document.getElementById(`space-${s}`)?.classList.toggle('hidden', s !== space);
@@ -197,6 +198,7 @@ const EXCHANGE_RATE = 2850;
 
         function switchSubView(space, viewId) {
             activeSubView = viewId;
+            window.dispatchEvent(new CustomEvent("tontine:navigation-change", { detail: { space, view: viewId } }));
             if (space === "bureau") window.dispatchEvent(new CustomEvent("tontine:bureau-tab", { detail: viewId }));
             if (space === 'membre') {
                 ['accueil', 'tontines', 'cotiser', 'echeances', 'membres'].forEach(v => {
