@@ -247,27 +247,6 @@ function formatMoney(amountCdf) {
             renderBottomNavigation();
         }
 
-        const translations = {
-            ln: {
-                "Tableau de bord":"Etaleli ya makambo", "Mes tontines":"Ba tontine na ngai", "Déclarer & Reçus":"Koyebisa lifuti", "Échéances & Tours":"Mikolo ya kofuta", "Membres & Réclamations":"Bato mpe makambo", "Espace 1 : Membre":"Esika ya mosangani", "Espace 2 : Président & Trésorier":"Esika ya bakambi", "Espace 3 : Admin Général":"Esika ya mokambi monene", "Vue Président":"Botali ya mokambi", "Volet Trésorier":"Mosala ya mobombi mbongo", "Opérations sensibles":"Misala ya ntina", "Accueil":"Ebandeli", "Tontines":"Ba tontine", "Cotiser":"Kofuta", "Membres":"Bato", "Notifications":"Bilembo ya sango", "Profil / Démo":"Profil", "Code invitation":"Kode ya libyangi", "Devise : CDF":"Mbongo : CDF", "Bon retour":"Boyei malamu", "Créer un compte":"Fungola compte", "Se connecter":"Kota", "Confirmer":"Kondimisa", "Rejeter":"Koboya", "En attente":"Ezali kozela", "Aucune cotisation":"Lifuti ezali te"
-            },
-        };
-        function translatePage() {
-            const dictionary = translations[currentLang] || {};
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-            let node;
-            while ((node = walker.nextNode())) {
-                const original = node.nodeValue?.trim();
-                if (!original) continue;
-                const translated = dictionary[original];
-                if (translated) node.nodeValue = node.nodeValue.replace(original, translated);
-            }
-            const title = document.getElementById('header-page-title');
-            if (title && dictionary[title.textContent]) title.textContent = dictionary[title.textContent];
-            const config = spaceNavigationConfig[activeSpace] || spaceNavigationConfig.membre;
-            setText('header-lang-label', currentLang.toUpperCase());
-            if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
-        }
         function changeLanguage(lang) {
             currentLang = lang === 'ln' ? 'ln' : 'fr';
             try { localStorage.setItem('tontine-language', currentLang); } catch {}
