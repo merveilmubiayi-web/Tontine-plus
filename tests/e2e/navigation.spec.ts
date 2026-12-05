@@ -279,3 +279,24 @@ test("la navigation mobile donne accès aux quatre raccourcis du bureau et de l'
   await page.locator('#bottom-navigation button[aria-label="Groupes"]').click();
   await expect(page.getByRole("heading", { name: "Tous les groupes" })).toBeVisible();
 });
+
+
+test("les six écrans de l'administration sont accessibles depuis le menu latéral", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.locator("#space-btn-admin").click();
+
+  const screens = [
+    ["Supervision & Statistiques", "Supervision de TONTINE PLUS"],
+    ["Utilisateurs", "Gestion des utilisateurs"],
+    ["Groupes", "Tous les groupes"],
+    ["Réclamations", "Réclamations et signalements"],
+    ["Journal d’audit", "Journal d'audit de démonstration"],
+    ["Paramètres", "Paramètres généraux"],
+  ] as const;
+
+  for (const [navigationLabel, heading] of screens) {
+    await page.getByRole("button", { name: navigationLabel, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  }
+});
