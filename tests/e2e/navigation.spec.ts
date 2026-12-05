@@ -257,7 +257,7 @@ test("le menu latéral donne accès aux annonces du bureau et à toutes les rubr
   await page.getByRole("button", { name: "Journal d’audit", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Journal d'audit de démonstration" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Paramètres", exact: true }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Paramètres", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Paramètres généraux" })).toBeVisible();
 });
 
