@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import {
   CalendarDays,
   FileCheck2,
@@ -19,6 +20,7 @@ declare global {
 
 /** Tableau de bord membre converti en JSX natif, en conservant les points d'intégration historiques. */
 export function MemberDashboard() {
+  useEffect(() => { window.initializeTontineLegacy?.(); }, []);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
