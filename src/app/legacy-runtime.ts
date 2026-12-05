@@ -134,6 +134,8 @@ function setText(id, value) {
             const raw = Number(input.value || 0);
             const amountCdf = groupAmountDisplayCurrency === 'USD' ? raw * demoExchangeRate : raw;
             input.value = currency === 'USD' ? (amountCdf / demoExchangeRate).toFixed(2) : String(Math.round(amountCdf));
+            input.step = currency === 'USD' ? '0.01' : '1';
+            input.min = currency === 'USD' ? '0.01' : '1';
             groupAmountDisplayCurrency = currency;
             if (label) label.textContent = `Montant (${currency})`;
         }
