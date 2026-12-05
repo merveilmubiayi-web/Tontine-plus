@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 
 type AuthMode = "login" | "register" | "reset";
 
@@ -17,6 +18,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [message, setMessage] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [language, setLanguage] = useState<AppLanguage>("fr");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+    setLanguage(saved);
+    observeLanguageChanges();
+    applyLanguageToDocument(saved);
+  }, []);
   const content = copy[mode];
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
