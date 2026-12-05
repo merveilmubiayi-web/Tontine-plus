@@ -75,7 +75,7 @@ test("l'administration permet de gérer un compte de démonstration", async ({ p
   await page.goto("/");
   await page.locator("#space-btn-admin").click();
   await expect(page.getByRole("heading", { name: "Supervision de TONTINE PLUS" })).toBeVisible();
-  await page.getByRole("button", { name: "Utilisateurs" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Utilisateurs", exact: true }).click();
   await page.getByRole("button", { name: "Actif · Modifier" }).first().click();
   await expect(page.getByRole("button", { name: "Suspendu · Modifier" }).first()).toBeVisible();
 });
@@ -158,7 +158,7 @@ test("la devise USD est également appliquée aux vues Responsable et Administra
   await page.getByRole("button", { name: "Trésorerie", exact: true }).click();
   await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
   await page.locator("#space-btn-admin").click();
-  await page.getByRole("button", { name: "Groupes", exact: true }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Groupes", exact: true }).click();
   await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
 });
 
@@ -197,7 +197,7 @@ test("le formulaire de cotisation adapte le montant à la devise choisie", async
 test("le responsable publie une annonce et traite une réclamation", async ({ page }) => {
   await page.goto("/");
   await page.locator("#space-btn-bureau").click();
-  await page.getByRole("button", { name: "Annonces & réclamations" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Annonces & réclamations", exact: true }).click();
   await page.getByLabel("Titre", { exact: true }).fill("Rappel de cotisation");
   await page.getByLabel("Message", { exact: true }).fill("Merci de payer avant le 15 décembre.");
   await page.getByRole("button", { name: "Publier l’annonce" }).click();
@@ -211,7 +211,7 @@ test("la langue Lingala couvre aussi les espaces Responsable et Administration",
   await page.locator("#lang-select").selectOption("ln");
   await page.locator("#space-btn-bureau").click();
   await expect(page.getByRole("heading", { name: "Boyangeli ya bituluku" })).toBeVisible();
-  await page.getByRole("button", { name: "Mayebisi mpe bambela" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Mayebisi mpe bambela", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Kobimisa mayebisi" })).toBeVisible();
   await page.locator("#space-btn-admin").click();
   await expect(page.getByRole("heading", { name: "Bolandi ya TONTINE PLUS" })).toBeVisible();
@@ -239,4 +239,121 @@ test("le choix du Lingala traduit aussi tout le formulaire d'inscription", async
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
   await page.locator("#auth-language-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
+});
+
+
+test("le menu latéral donne accès aux annonces du bureau et à toutes les rubriques admin", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  await page.locator("#space-btn-bureau").click();
+  await page.getByRole("button", { name: "Annonces & réclamations", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Publier une annonce" })).toBeVisible();
+
+  await page.locator("#space-btn-admin").click();
+  await page.getByRole("button", { name: "Utilisateurs", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Gestion des utilisateurs" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Journal d’audit", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Journal d'audit de démonstration" })).toBeVisible();
+
+  await page.locator("#main-sidebar").getByRole("button", { name: "Mipangilio", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Paramètres généraux" })).toBeVisible();
+});
+
+
+test("la navigation mobile donne accès aux quatre raccourcis du bureau et de l'administration", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.locator("#space-btn-bureau").click();
+  await expect(page.locator('#bottom-navigation button[aria-label="Annonces"]')).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Annonces"]').click();
+  await expect(page.getByRole("heading", { name: "Publier une annonce" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.locator("#space-btn-admin").click();
+  await expect(page.locator('#bottom-navigation button[aria-label="Utilisateurs"]')).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Utilisateurs"]').click();
+  await expect(page.getByRole("heading", { name: "Gestion des utilisateurs" })).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Groupes"]').click();
+  await expect(page.getByRole("heading", { name: "Tous les groupes" })).toBeVisible();
+});
+
+
+test("les six écrans de l'administration sont accessibles depuis le menu latéral", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.locator("#space-btn-admin").click();
+
+  const screens = [
+    ["Supervision & Statistiques", "Supervision de TONTINE PLUS"],
+    ["Utilisateurs", "Gestion des utilisateurs"],
+    ["Groupes", "Tous les groupes"],
+    ["Réclamations", "Réclamations et signalements"],
+    ["Journal d’audit", "Journal d'audit de démonstration"],
+    ["Paramètres", "Paramètres généraux"],
+  ] as const;
+
+  for (const [navigationLabel, heading] of screens) {
+    await page.locator("#main-sidebar").getByRole("button", { name: navigationLabel, exact: true }).click();
+    await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  }
+});
+
+
+test("le service worker PWA est enregistré sans mettre les données privées en cache", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(async () => { const registration = await navigator.serviceWorker?.getRegistration("/"); return Boolean(registration?.active); });
+  const scriptUrl = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    return registration?.active?.scriptURL ?? "";
+  });
+  expect(scriptUrl).toMatch(/\/sw\.js$/);
+  const worker = await page.request.get("/sw.js");
+  expect(worker.ok()).toBeTruthy();
+  expect(await worker.text()).toContain('request.mode === "navigate"');
+});
+
+
+test("la navigation s’adapte aux formats téléphone, tablette et ordinateur", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator("#bottom-navigation")).toBeVisible();
+    await expect(page.locator("#header-page-title")).toBeVisible();
+  }
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.locator("#bottom-navigation")).toBeHidden();
+  await expect(page.locator("#main-sidebar")).toBeVisible();
+});
+
+
+test("le swahili traduit les trois espaces et reste sélectionné après navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await expect(page.getByRole("heading", { name: "Etanda ya botali" })).toBeVisible();
+  await page.locator("#lang-select").selectOption("sw");
+  await expect(page.locator("#header-lang-label")).toHaveText("SW");
+  await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
+  await page.locator("#space-btn-bureau").click();
+  await expect(page.getByRole("heading", { name: "Usimamizi wa vikundi" })).toBeVisible();
+  await page.locator("#space-btn-admin").click();
+  await expect(page.getByRole("heading", { name: "Uangalizi wa TONTINE PLUS" })).toBeVisible();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Paramètres", exact: true }).click();
+  await expect(page.getByLabel("Lugha kuu")).toHaveValue("sw");
+  await page.reload();
+  await expect(page.locator("#lang-select")).toHaveValue("sw");
+  await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
+  await page.locator("#lang-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+});
+
+test("le formulaire de connexion propose aussi le swahili", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.locator("#auth-language-select").selectOption("sw");
+  await expect(page.getByRole("heading", { name: "Ingia" })).toBeVisible();
+  await expect(page.getByText("Nambari ya simu")).toBeVisible();
+  await page.locator("#auth-language-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
 });

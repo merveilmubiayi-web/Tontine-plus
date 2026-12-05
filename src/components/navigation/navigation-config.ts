@@ -37,6 +37,7 @@ export const spaceNavigationConfig: Record<TontineSpace, SpaceNavigationConfig> 
       { id: "bureau-overview", label: "Vue Président", icon: "crown" },
       { id: "bureau-tresorier", label: "Volet Trésorier", icon: "wallet" },
       { id: "bureau-sensible", label: "Opérations sensibles", icon: "lock" },
+      { id: "bureau-community", label: "Annonces & réclamations", icon: "users" },
     ],
   },
   admin: {
@@ -46,6 +47,11 @@ export const spaceNavigationConfig: Record<TontineSpace, SpaceNavigationConfig> 
     pageTitle: "Supervision Plateforme",
     sidebarItems: [
       { id: "admin-overview", label: "Supervision & Statistiques", icon: "activity" },
+      { id: "admin-users", label: "Utilisateurs", icon: "users" },
+      { id: "admin-groups", label: "Groupes", icon: "layers" },
+      { id: "admin-claims", label: "Réclamations", icon: "file-check-2" },
+      { id: "admin-audit", label: "Journal d’audit", icon: "activity" },
+      { id: "admin-settings", label: "Paramètres", icon: "sliders" },
     ],
   },
 };
@@ -62,8 +68,12 @@ export const bottomNavigationBySpace: Record<TontineSpace, NavigationItem[]> = {
     { id: "bureau-overview", label: "Accueil", icon: "layout-dashboard" },
     { id: "bureau-tresorier", label: "Trésorerie", icon: "wallet" },
     { id: "bureau-sensible", label: "Opérations", icon: "shield-check" },
+    { id: "bureau-community", label: "Annonces", icon: "megaphone" },
   ],
   admin: [
     { id: "admin-overview", label: "Supervision", icon: "activity" },
+    { id: "admin-users", label: "Utilisateurs", icon: "users" },
+    { id: "admin-groups", label: "Groupes", icon: "layers" },
+    { id: "admin-claims", label: "Réclamations", icon: "file-check-2" },
   ],
 };

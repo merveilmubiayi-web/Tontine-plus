@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type AppLanguage = "fr" | "ln";
+export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
@@ -252,13 +252,390 @@ Object.assign(dictionary, {
   "Connecté en tant que":"Okoti lokola"
 });
 
-const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+Object.assign(dictionary, {
+  "Supervision & Statistiques": "Bolandi mpe mituya",
+  "Supervision": "Bolandi",
+  "Annonces": "Mayebisi",
+  "Opérations": "Misala",
+  "Journal d’audit": "Buku ya audit",
+  "Administration générale": "Boyangeli monene",
+  "Gestion des utilisateurs": "Boyangeli basaleli",
+  "Tous les groupes": "Bituluku nyonso",
+  "Paramètres généraux": "Bobongisi ya mobimba",
+  "Publier une annonce": "Kobimisa nsango",
+  "Réclamations des membres": "Bambela ya bandimi"
+});
+
+Object.assign(dictionary, {
+  "Réclamations ouvertes": "Bambela oyo efungwami",
+  "Statut plateforme": "Lolenge ya plateforme",
+  "Déclaration de cotisation reçue": "Lisakola ya lifuti eyambami",
+  "Annonce publiée dans Tontine Likelemba Famille": "Nsango ebimisami na Tontine Likelemba Famille",
+  "Cotisation confirmée par le trésorier": "Lifuti endimami na mobombi mbongo",
+  "Membres en retard": "Bandimi oyo batindi nsima",
+  "Membres à relancer": "Bandimi ya kokundwela",
+  "Groupes actifs": "Bituluku oyo ezali kosala",
+  "Type": "Lolenge",
+  "Membres": "Bandimi",
+  "Responsable": "Mokambi",
+  "Ex. MPESA-2026-00125": "Ndakisa MPESA-2026-00125",
+  "Aujourd'hui": "Lelo",
+  "Opérations": "Misala",
+  "Annonces": "Mayebisi"
+});
+
+const swahiliDictionary: Record<string, string> = {
+  "Tableau de bord": "Dashibodi",
+  "Mes tontines": "Vikundi vyangu vya tontine",
+  "Déclarer une cotisation": "Tangaza mchango",
+  "Déclarer & Reçus": "Tangaza na risiti",
+  "Échéances & Tours": "Tarehe za malipo na zamu",
+  "Membres & Réclamations": "Wanachama na malalamiko",
+  "Accueil": "Nyumbani",
+  "Tontines": "Tontine",
+  "Cotiser": "Changia",
+  "Tours": "Zamu",
+  "Membres": "Wanachama",
+  "Gestion de Groupe": "Usimamizi wa kikundi",
+  "Supervision Globale": "Uangalizi wa jumla",
+  "Vue Président": "Mwonekano wa mwenyekiti",
+  "Volet Trésorier": "Sehemu ya mweka hazina",
+  "Trésorerie": "Hazina",
+  "Opérations sensibles": "Shughuli nyeti",
+  "Gérer les groupes": "Simamia vikundi",
+  "Gestion des groupes": "Usimamizi wa vikundi",
+  "Groupes actifs": "Vikundi vinavyofanya kazi",
+  "Membres à relancer": "Wanachama wa kukumbushwa",
+  "Contrôle des cotisations": "Ukaguzi wa michango",
+  "Confirmer": "Thibitisha",
+  "Rejeter": "Kataa",
+  "Double validation obligatoire": "Uthibitishaji wa mara mbili unahitajika",
+  "Administration générale": "Usimamizi mkuu",
+  "Supervision de TONTINE PLUS": "Uangalizi wa TONTINE PLUS",
+  "Vue globale": "Muhtasari wa jumla",
+  "Utilisateurs": "Watumiaji",
+  "Groupes": "Vikundi",
+  "Réclamations": "Malalamiko",
+  "Journal d'audit": "Rekodi ya ukaguzi",
+  "Paramètres": "Mipangilio",
+  "Tous": "Zote",
+  "Créer une tontine": "Unda tontine",
+  "Rejoindre une tontine": "Jiunge na tontine",
+  "Détails et tours": "Maelezo na zamu",
+  "Montant versé (CDF)": "Kiasi kilicholipwa (CDF)",
+  "Montant versé (USD)": "Kiasi kilicholipwa (USD)",
+  "Montant (CDF)": "Kiasi (CDF)",
+  "Montant (USD)": "Kiasi (USD)",
+  "Référence de transaction": "Nambari ya muamala",
+  "Envoyer la déclaration": "Tuma taarifa ya malipo",
+  "Déclaration enregistrée dans cette démonstration.": "Taarifa ya malipo imehifadhiwa kwenye mfano huu.",
+  "Annuaire des membres": "Orodha ya wanachama",
+  "Nouvelle réclamation": "Malalamiko mapya",
+  "Objet de la réclamation": "Mada ya malalamiko",
+  "Décrivez votre problème...": "Eleza tatizo lako...",
+  "Envoyer": "Tuma",
+  "Mes réclamations": "Malalamiko yangu",
+  "Membre actif": "Mwanachama hai",
+  "En retard": "Umechelewa",
+  "Confirmée": "Imethibitishwa",
+  "Rejetée": "Imekataliwa",
+  "Déclarée": "Imetangazwa",
+  "En attente de validation": "Inasubiri uthibitisho",
+  "Français": "Kifaransa",
+  "Lingala": "Lingala",
+  "Swahili": "Kiswahili",
+  "Devise :": "Sarafu:",
+  "Code invitation": "Msimbo wa mwaliko",
+  "Profil / Démo": "Wasifu / Mfano",
+  "Notifications": "Arifa",
+  "Montant attendu": "Kiasi kinachotarajiwa",
+  "Bénéficiaire": "Mnufaika",
+  "Calendrier des échéances": "Kalenda ya tarehe za malipo",
+  "Espace Responsable": "Eneo la msimamizi",
+  "Espace Président": "Eneo la mwenyekiti",
+  "Espace Trésorier": "Eneo la mweka hazina",
+  "Rechercher": "Tafuta",
+  "Enregistrer": "Hifadhi",
+  "Annuler": "Ghairi",
+  "Fermer": "Funga",
+  "Statut": "Hali",
+  "Date": "Tarehe",
+  "Montant": "Kiasi",
+  "Actions": "Vitendo",
+  "Créer un compte": "Fungua akaunti",
+  "Connectez-vous": "Ingia",
+  "Numéro de téléphone": "Nambari ya simu",
+  "Mot de passe": "Nenosiri",
+  "Confirmer le mot de passe": "Thibitisha nenosiri",
+  "Adresse e-mail (facultatif)": "Barua pepe (si lazima)",
+  "Se connecter": "Ingia",
+  "Créer mon compte": "Fungua akaunti yangu",
+  "Vous avez déjà un compte ?": "Tayari una akaunti?",
+  "Vous n'avez pas encore de compte ?": "Bado huna akaunti?",
+  "Mot de passe oublié ?": "Umesahau nenosiri?",
+  "Retour à l'application": "Rudi kwenye programu",
+  "Bon retour": "Karibu tena",
+  "Rejoignez TONTINE PLUS": "Jiunge na TONTINE PLUS",
+  "Transparence des cotisations": "Uwazi wa michango",
+  "Likelemba & cotisations en RDC": "Likelemba na michango nchini DRC",
+  "Suivez les déclarations, les validations et l'ordre des bénéficiaires dans un espace clair.": "Fuatilia taarifa za malipo, uthibitishaji na mpangilio wa wanufaika katika sehemu moja iliyo wazi.",
+  "Votre numéro de téléphone sera votre identifiant principal.": "Nambari yako ya simu itakuwa kitambulisho chako kikuu.",
+  "Retrouvez vos groupes, cotisations et échéances.": "Pata vikundi vyako, michango na tarehe za malipo.",
+  "Indiquez votre numéro pour démarrer la récupération du compte.": "Weka nambari yako ili kuanza kurejesha akaunti.",
+  "Les deux mots de passe ne correspondent pas.": "Nenosiri hizi mbili hazilingani.",
+  "Le mot de passe doit contenir au moins 8 caractères.": "Nenosiri lazima liwe na angalau herufi 8.",
+  "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.": "Huu ni mfano wa kuingia: uthibitishaji utawezeshwa seva itakapounganishwa.",
+  "Inscription de démonstration : aucun compte réel n'a été créé.": "Huu ni mfano wa usajili: hakuna akaunti halisi iliyoundwa.",
+  "Groupe concerné": "Kikundi husika",
+  "Canal de paiement": "Njia ya malipo",
+  "Déclarer (Passe en attente de validation)": "Tangaza (itasubiri uthibitisho)",
+  "État de mes cotisations & Reçus": "Hali ya michango yangu na risiti",
+  "Cliquez sur un reçu pour l'imprimer": "Bofya risiti ili kuichapisha",
+  "Calendrier des échéances & Bénéficiaires": "Kalenda ya malipo na wanufaika",
+  "Suivez les dates limites et l'ordre de passage par groupe": "Fuatilia tarehe za mwisho na mpangilio wa zamu kwa kila kikundi",
+  "Participants des groupes et suivi de vos réclamations": "Washiriki wa vikundi na ufuatiliaji wa malalamiko yako",
+  "Gestion du groupe": "Usimamizi wa kikundi",
+  "Rôles distincts, cumul encadré par les règles du groupe et double validation pour opérations sensibles.": "Majukumu yametenganishwa; kuunganisha majukumu kunafuata kanuni za kikundi na shughuli nyeti zinahitaji uthibitishaji mara mbili.",
+  "Autorisé (selon règles)": "Inaruhusiwa (kulingana na kanuni)",
+  "Publier une annonce": "Chapisha tangazo",
+  "Suivi des retards & Réclamations du groupe": "Ufuatiliaji wa waliochelewa na malalamiko ya kikundi",
+  "Recettes Déclarées (Non confirmées)": "Malipo yaliyotangazwa (hayajathibitishwa)",
+  "Recettes Confirmées (Encaissées)": "Malipo yaliyothibitishwa (yaliyopokelewa)",
+  "Déclarations à vérifier (Justificatifs)": "Taarifa za kukagua (uthibitisho)",
+  "Opérations sensibles (Validation supplémentaire requise)": "Shughuli nyeti (uthibitisho wa ziada unahitajika)",
+  "Double contrôle": "Ukaguzi wa mara mbili",
+  "Supervision Plateforme": "Uangalizi wa mfumo",
+  "Administrateur Général": "Msimamizi mkuu",
+  "Statut : Opérationnel": "Hali: Inafanya kazi",
+  "Utilisateurs actifs": "Watumiaji hai",
+  "Groupes enregistrés": "Vikundi vilivyosajiliwa",
+  "Abonnements simulés": "Usajili wa mfano",
+  "Signalements ouverts": "Taarifa zilizo wazi",
+  "Tous les groupes & Responsables": "Vikundi vyote na wasimamizi",
+  "Signalements & Réclamations globales": "Taarifa na malalamiko ya jumla",
+  "Langues & Catégories de tontines": "Lugha na aina za tontine",
+  "Français (Actif)": "Kifaransa (kinafanya kazi)",
+  "Lingala (Actif)": "Lingala (inafanya kazi)",
+  "Journal d'activité plateforme": "Rekodi ya shughuli za mfumo",
+  "Créer le groupe": "Unda kikundi",
+  "Rejoindre avec un code d'invitation": "Jiunge kwa kutumia msimbo wa mwaliko",
+  "Rejoindre le groupe": "Jiunge na kikundi",
+  "Enregistrer le profil": "Hifadhi wasifu",
+  "Envoyer une réclamation": "Tuma malalamiko",
+  "Notifications simulées": "Arifa za mfano",
+  "Imprimer / Enregistrer PDF": "Chapisha / Hifadhi PDF",
+  "Cotisations confirmées (validées)": "Michango iliyothibitishwa",
+  "Argent vérifié par le trésorier": "Fedha zilizokaguliwa na mweka hazina",
+  "Déclarées / En attente de validation": "Yametangazwa / Yanasubiri uthibitisho",
+  "Non comptabilisé comme confirmé": "Haijahesabiwa kama iliyothibitishwa",
+  "Comprendre les 5 statuts d'une cotisation": "Elewa hali 5 za mchango",
+  "Règle de transparence": "Kanuni ya uwazi",
+  "Validée et encaissée.": "Imethibitishwa na kupokelewa.",
+  "Refusée avec motif.": "Imekataliwa kwa sababu.",
+  "Échéance dépassée.": "Tarehe ya mwisho imepita.",
+  "Voir tout": "Tazama yote",
+  "Annonces des groupes": "Matangazo ya vikundi",
+  "Mes tontines et groupes": "Tontine na vikundi vyangu",
+  "Consultez les cotisations, les membres et l'ordre des bénéficiaires.": "Angalia michango, wanachama na mpangilio wa wanufaika.",
+  "Créer": "Unda",
+  "Filtrer les groupes": "Chuja vikundi",
+  "Organisations": "Mashirika",
+  "Cagnottes": "Mifuko ya pamoja",
+  "Échéance": "Tarehe ya mwisho",
+  "Aucun groupe ne correspond à ce filtre.": "Hakuna kikundi kinacholingana na kichujio hiki.",
+  "Justificatif (facultatif)": "Uthibitisho (si lazima)",
+  "Choisir une image ou un PDF": "Chagua picha au PDF",
+  "Le fichier reste local dans cette démo.": "Faili inabaki kwenye kifaa hiki katika mfano huu.",
+  "Historique de mes cotisations": "Historia ya michango yangu",
+  "À régulariser": "Inahitaji kurekebishwa",
+  "Échéances et ordre des bénéficiaires": "Tarehe za malipo na mpangilio wa wanufaika",
+  "Prochaine échéance": "Tarehe inayofuata ya malipo",
+  "Bénéficiaire prévu": "Mnufaika anayetarajiwa",
+  "Outils du président et du trésorier. Toutes les actions sont simulées.": "Zana za mwenyekiti na mweka hazina. Vitendo vyote ni vya mfano.",
+  "Groupes suivis": "Vikundi vinavyofuatiliwa",
+  "Cotisations à vérifier": "Michango ya kukagua",
+  "Vérifiez le montant et la référence avant de confirmer.": "Kagua kiasi na nambari ya muamala kabla ya kuthibitisha.",
+  "Pilotage global, suivi des comptes et contrôle des activités de démonstration.": "Usimamizi wa jumla, ufuatiliaji wa akaunti na ukaguzi wa shughuli za mfano.",
+  "Statut plateforme": "Hali ya mfumo",
+  "Activité récente": "Shughuli za hivi karibuni",
+  "Gestion des utilisateurs": "Usimamizi wa watumiaji",
+  "Tous les groupes": "Vikundi vyote",
+  "Réclamations et signalements": "Malalamiko na taarifa",
+  "Journal d'audit de démonstration": "Rekodi ya ukaguzi ya mfano",
+  "Paramètres généraux": "Mipangilio ya jumla",
+  "Nom de la plateforme": "Jina la mfumo",
+  "Devise de référence": "Sarafu ya msingi",
+  "Langue principale": "Lugha kuu",
+  "Zone géographique": "Eneo la kijiografia",
+  "Enregistrer les paramètres de démonstration": "Hifadhi mipangilio ya mfano",
+  "Paramètres enregistrés localement pour cette session.": "Mipangilio imehifadhiwa kwenye kifaa hiki kwa kipindi hiki.",
+  "Annonces & réclamations": "Matangazo na malalamiko",
+  "Informez les membres d’un groupe sur les échéances et les décisions": "Wajulishe wanachama wa kikundi kuhusu tarehe za malipo na maamuzi",
+  "Groupe": "Kikundi",
+  "Titre": "Kichwa",
+  "Message": "Ujumbe",
+  "Publier l’annonce": "Chapisha tangazo",
+  "Votre message aux membres...": "Ujumbe wako kwa wanachama...",
+  "Réclamations des membres": "Malalamiko ya wanachama",
+  "Suivez les demandes et clôturez celles qui sont traitées": "Fuatilia maombi na funga yale yaliyoshughulikiwa",
+  "Marquer comme résolue": "Weka alama kuwa limetatuliwa",
+  "Résolue": "Limetatuliwa",
+  "En cours": "Inaendelea",
+  "Président :": "Mwenyekiti:",
+  "Trésorier :": "Mweka hazina:",
+  "Ordre des membres et bénéficiaires": "Mpangilio wa wanachama na wanufaika",
+  "Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.": "Muhimu: mweka hazina pekee ndiye anayeweza kuthibitisha malipo baada ya ukaguzi. Kiolesura hiki hakitumii pesa.",
+  "Une opération sensible ne peut être validée qu'après accord du président et du trésorier.": "Shughuli nyeti inaweza kuthibitishwa tu baada ya mwenyekiti na mweka hazina kukubali.",
+  "Oui": "Ndiyo",
+  "Non": "Hapana",
+  "Responsable": "Msimamizi",
+  "Clôturer": "Funga",
+  "Clôturé": "Imefungwa",
+  "Supervision & Statistiques": "Uangalizi na takwimu",
+  "Supervision": "Uangalizi",
+  "Annonces": "Matangazo",
+  "Opérations": "Shughuli",
+  "Journal d’audit": "Rekodi ya ukaguzi",
+  "Réclamations ouvertes": "Malalamiko yaliyo wazi",
+  "Déclaration de cotisation reçue": "Taarifa ya mchango imepokelewa",
+  "Membres en retard": "Wanachama waliochelewa",
+  "Ex. MPESA-2026-00125": "Mfano MPESA-2026-00125",
+  "Aujourd'hui": "Leo",
+  "Langue": "Lugha",
+  "Devise": "Sarafu",
+  "Récupération": "Urejeshaji wa akaunti",
+  "Continuer": "Endelea",
+  "8 caractères minimum": "Angalau herufi 8",
+  "Navigation principale": "Urambazaji mkuu",
+  "Navigation responsable": "Urambazaji wa msimamizi",
+  "Navigation administration": "Urambazaji wa usimamizi",
+  "Cotisation": "Mchango",
+  "Cycle": "Mzunguko",
+  "Ordre de passage": "Mpangilio wa zamu",
+  "Référence :": "Nambari:",
+  "À vérifier": "Inahitaji ukaguzi",
+  "Ouvert": "Wazi",
+  "Ouverte": "Wazi",
+  "Actif": "Hai",
+  "Suspendu": "Imesimamishwa",
+  "Modifier": "Hariri",
+  "Ouvrir le menu": "Fungua menyu",
+  "Fermer le menu": "Funga menyu",
+  "Afficher le mot de passe": "Onyesha nenosiri",
+  "Masquer le mot de passe": "Ficha nenosiri",
+  "TONTINE+ | Épargne collaborative en RDC": "TONTINE+ | Akiba ya pamoja nchini DRC",
+  "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.": "Simamia tontine, michango na zamu za wanufaika kwa TONTINE+."
+};
+
+Object.assign(swahiliDictionary, {
+  "1. Déclarée": "1. Imetangazwa",
+  "3. Confirmée": "3. Imethibitishwa",
+  "8XX XXX XXX": "+243 8XX XXX XXX",
+  "Accord Président :": "Idhini ya mwenyekiti:",
+  "Accord Trésorier :": "Idhini ya mweka hazina:",
+  "Activation et suspension simulées, sans compte réel.": "Uwezeshaji na kusimamisha ni mifano tu; hakuna akaunti halisi.",
+  "Affichage en dollars US (taux démo : 1 USD = 2 800 CDF).": "Onyesha kwa dola za Marekani (kiwango cha mfano: 1 USD = 2,800 CDF).",
+  "Affichage en francs congolais.": "Onyesha kwa faranga za Kongo.",
+  "Ajoutez un justificatif fictif (référence Mobile Money / capture). La validation finale revient au trésorier.": "Ongeza uthibitisho wa mfano (nambari ya Mobile Money / picha). Mweka hazina ndiye atakayethibitisha mwisho.",
+  "Annonce publiée aux membres.": "Tangazo limetumwa kwa wanachama.",
+  "Annonce publiée dans Tontine Likelemba Famille": "Tangazo limechapishwa katika Tontine Likelemba Famille",
+  "Annonce publiée dans cette démonstration.": "Tangazo limechapishwa katika mfano huu.",
+  "Annuaire des participants et suivi des demandes envoyées.": "Orodha ya washiriki na ufuatiliaji wa maombi yaliyotumwa.",
+  "Bimensuelle": "Mara mbili kwa mwezi",
+  "Bénéficiaire :": "Mnufaika:",
+  "Cagnotte événement": "Mfuko wa tukio",
+  "Calendrier de démonstration des prochains versements et des tours.": "Kalenda ya mfano ya malipo yajayo na zamu.",
+  "Changement d'ordre des bénéficiaires, modification du montant de cotisation ou décaissement du tour.": "Kubadilisha mpangilio wa wanufaika, kiasi cha mchango au kutoa fedha za zamu.",
+  "Code :": "Msimbo:",
+  "Codes d'invitation, montants, membres et ordre des bénéficiaires": "Misimbo ya mwaliko, kiasi, wanachama na mpangilio wa wanufaika",
+  "Codes disponibles en démo :": "Misimbo inayopatikana kwenye mfano:",
+  "Connecté en tant que": "Umeingia kama",
+  "Connexion rapide (profil fictif)": "Kuingia kwa haraka (wasifu wa mfano)",
+  "Connexion | TONTINE PLUS": "Kuingia | TONTINE PLUS",
+  "Cotisation confirmée et ajoutée aux recettes confirmées.": "Mchango umethibitishwa na kuongezwa kwenye mapato yaliyothibitishwa.",
+  "Cotisation confirmée par le trésorier": "Mchango umethibitishwa na mweka hazina",
+  "Cotisation déclarée avec justificatif (en attente de validation).": "Mchango umetangazwa pamoja na uthibitisho (unasubiri kuthibitishwa).",
+  "Cotisation organisation": "Mchango wa shirika",
+  "Cotisations Confirmées (Validées)": "Michango iliyothibitishwa",
+  "Créer une tontine / cotisation": "Unda tontine / mchango",
+  "Cumul Président + Trésorier :": "Kuunganisha majukumu ya mwenyekiti na mweka hazina:",
+  "Double validation complète : opération sensible exécutée !": "Uthibitishaji wa mara mbili umekamilika: shughuli nyeti imefanyika!",
+  "Double validation terminée dans la démo.": "Uthibitishaji wa mara mbili umekamilika kwenye mfano.",
+  "Déclaration rejetée avec motif.": "Taarifa ya malipo imekataliwa kwa sababu.",
+  "Déclarer cotisation": "Tangaza mchango",
+  "Déclarez un paiement et suivez son statut. Une déclaration n'est pas encore une cotisation confirmée.": "Tangaza malipo na ufuatilie hali yake. Taarifa ya malipo bado si mchango uliothibitishwa.",
+  "Espace 1 : Membre": "Eneo la 1: Mwanachama",
+  "Espace 1 — Membre": "Eneo la 1 — Mwanachama",
+  "Espace 2 : Président & Trésorier": "Eneo la 2: Mwenyekiti na mweka hazina",
+  "Espace 2 — Président & Trésorier": "Eneo la 2 — Mwenyekiti na mweka hazina",
+  "Espace 3 : Admin Général": "Eneo la 3: Msimamizi mkuu",
+  "Espace 3 — Admin Général": "Eneo la 3 — Msimamizi mkuu",
+  "Espaces de la plateforme": "Maeneo ya mfumo",
+  "Ex. Rappel de cotisation": "Mfano: Kikumbusho cha mchango",
+  "Fréquence": "Marudio",
+  "Hebdomadaire": "Kila wiki",
+  "Inscription | TONTINE PLUS": "Usajili | TONTINE PLUS",
+  "Interdit (rôles séparés)": "Hairuhusiwi (majukumu tofauti)",
+  "Justificatif du tour #5 en attente": "Uthibitisho wa zamu ya 5 unasubiri",
+  "Justificatif fictif (Référence / Fichier)": "Uthibitisho wa mfano (nambari / faili)",
+  "Kinshasa, RDC": "Kinshasa, DRC",
+  "Langue mise à jour : Français": "Lugha imebadilishwa: Kifaransa",
+  "Les statuts affichés proviennent des données de démonstration.": "Hali zinazoonyeshwa zinatokana na data za mfano.",
+  "Likelemba & Cotisations RDC": "Likelemba na michango DRC",
+  "Mbote, Bienvenue 👋": "Habari, karibu 👋",
+  "Membre • Kinshasa": "Mwanachama • Kinshasa",
+  "Membre • Kinshasa, RDC": "Mwanachama • Kinshasa, DRC",
+  "Membres et réclamations": "Wanachama na malalamiko",
+  "Mensuelle": "Kila mwezi",
+  "Mes Groupes": "Vikundi vyangu",
+  "Mes Tontines & Cotisations": "Tontine na michango yangu",
+  "Mes réclamations envoyées": "Malalamiko yangu yaliyotumwa",
+  "Message aux membres...": "Ujumbe kwa wanachama...",
+  "Modifier / Créer un compte démo": "Hariri / Unda akaunti ya mfano",
+  "Navigation Membre": "Urambazaji wa mwanachama",
+  "Nom du groupe": "Jina la kikundi",
+  "Prochain tour (Tontine Likelemba Famille)": "Zamu inayofuata (Tontine Likelemba Famille)",
+  "Prochaine échéance :": "Tarehe inayofuata ya malipo:",
+  "Profil & Compte Démo": "Wasifu na akaunti ya mfano",
+  "Profil de démonstration mis à jour.": "Wasifu wa mfano umesasishwa.",
+  "Président & Trésorier": "Mwenyekiti na mweka hazina",
+  "Publier l'annonce": "Chapisha tangazo",
+  "Publier une annonce au groupe": "Chapisha tangazo kwa kikundi",
+  "Rappel de cotisation": "Kikumbusho cha mchango",
+  "Rejoindre (Code)": "Jiunge (Msimbo)",
+  "Reçu de démonstration": "Risiti ya mfano",
+  "Règle de cumul mise à jour.": "Kanuni ya kuunganisha majukumu imesasishwa.",
+  "Règles, Tours & Opérations sensibles": "Kanuni, zamu na shughuli nyeti",
+  "Réclamation": "Malalamiko",
+  "Réclamation enregistrée.": "Malalamiko yamehifadhiwa.",
+  "Réclamation marquée comme résolue.": "Malalamiko yamewekewa alama kuwa yametatuliwa.",
+  "Récupération du mot de passe | TONTINE PLUS": "Kurejesha nenosiri | TONTINE PLUS",
+  "Signalement clôturé par l'administrateur général.": "Taarifa imefungwa na msimamizi mkuu.",
+  "Soumise avec justificatif.": "Imewasilishwa pamoja na uthibitisho.",
+  "Sous-titre": "Kichwa kidogo",
+  "Supervise l'ensemble de la plateforme Tontine+ (distinct de la gestion d'un groupe par un président).": "Anasimamia mfumo mzima wa Tontine+ (tofauti na usimamizi wa kikundi unaofanywa na mwenyekiti).",
+  "Titre (ex: Réunion mensuelle ou rappel tour #4)": "Kichwa (mfano: Mkutano wa kila mwezi au kumbusho la zamu #4)",
+  "Tontine rotative": "Tontine ya mzunguko",
+  "Tontine rotative (Likelemba)": "Tontine ya mzunguko (Likelemba)",
+  "Type": "Aina",
+  "Une cotisation en attente n'est": "Mchango unaosubiri",
+  "Validée": "Imethibitishwa",
+  "Visa enregistré. Deuxième validation requise.": "Idhini ya kwanza imehifadhiwa. Uthibitishaji wa pili unahitajika.",
+  "Volet Trésorier (Validation)": "Sehemu ya mweka hazina (uthibitishaji)",
+  "Vous avez rejoint le groupe avec le code": "Umejiunga na kikundi kwa kutumia msimbo",
+  "Vérification trésorier.": "Ukaguzi wa mweka hazina.",
+  "affichée comme de l'argent déjà confirmé.": "hauonyeshwi kama fedha iliyothibitishwa tayari.",
+  "jamais": "kamwe",
+  "à traiter": "ya kushughulikiwa"
+});
+
+const reverseDictionary = Object.fromEntries([...Object.entries(dictionary), ...Object.entries(swahiliDictionary)].map(([fr, translated]) => [translated, fr]));
+const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" || saved === "sw" ? saved : "fr"; };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   if (!value.trim()) return value;
-  const map = language === "ln" ? dictionary : reverseDictionary;
+  const map = language === "ln" ? dictionary : language === "sw" ? swahiliDictionary : reverseDictionary;
   const clean = value.trim();
   if (map[clean]) return value.replace(clean, map[clean]);
 
@@ -284,12 +661,13 @@ export function translateText(value: string, language: AppLanguage) {
   return output;
 }
 
-function translateAttributes(root: ParentNode, language: AppLanguage) {
+function translateAttributes(root: ParentNode, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
   root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
     for (const attr of ["placeholder", "aria-label", "title"]) {
       const value = element.getAttribute(attr);
       if (value) {
-        const translated = translateText(value, language);
+        const sourceText = sourceLanguage === "fr" ? value : translateText(value, "fr");
+        const translated = translateText(sourceText, language);
         if (translated !== value) element.setAttribute(attr, translated);
       }
     }
@@ -298,19 +676,25 @@ function translateAttributes(root: ParentNode, language: AppLanguage) {
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
+  const previousLanguage = (document.documentElement.lang === "ln" || document.documentElement.lang === "sw" ? document.documentElement.lang : "fr") as AppLanguage;
   document.documentElement.lang = language;
-  document.title = translateText(document.title, language);
+  const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr");
+  document.title = translateText(frenchTitle, language);
   const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (description?.content) description.content = translateText(description.content, language);
+  if (description?.content) {
+    const frenchDescription = previousLanguage === "fr" ? description.content : translateText(description.content, "fr");
+    description.content = translateText(frenchDescription, language);
+  }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
     if (node.parentElement?.closest("script,style,svg,[data-no-translate]")) continue;
     const current = node.nodeValue ?? "";
-    const next = translateText(current, language);
+    const frenchText = previousLanguage === "fr" ? current : translateText(current, "fr");
+    const next = translateText(frenchText, language);
     if (next !== current) node.nodeValue = next;
   }
-  translateAttributes(document, language);
+  translateAttributes(document, language, previousLanguage);
   window.localStorage.setItem("tontine-language", language);
   window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: language }));
 }
@@ -365,7 +749,7 @@ export function useAppLanguage() {
     setLanguage(getLanguage());
     const update = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" ? "ln" : "fr");
+      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
     };
     window.addEventListener("tontine:language-change", update);
     return () => window.removeEventListener("tontine:language-change", update);

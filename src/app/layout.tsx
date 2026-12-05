@@ -24,7 +24,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="font-sans text-slate-800 antialiased min-h-screen bg-slate-100">
         {children}
         <PwaRegister />
-        <Script src="https://unpkg.com/lucide@latest" strategy="beforeInteractive" />
+        <Script src="https://unpkg.com/lucide@latest" strategy="lazyOnload" />
       </body>
     </html>
   );

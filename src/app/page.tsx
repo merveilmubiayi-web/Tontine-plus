@@ -1,16 +1,11 @@
 "use client";
 
+import "./legacy-runtime";
 import { legacyBackdropMarkup, legacyModalsMarkup } from "./legacy-shell-markup";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { LegacyMainContent } from "../components/layout/LegacyMainContent";
 import { BottomNavigation } from "../components/navigation/BottomNavigation";
-
-declare global {
-  interface Window {
-    initializeTontineLegacy?: () => void;
-  }
-}
 
 export default function HomePage() {
   return (
