@@ -168,7 +168,7 @@ tontine-plus/
 3. La logique métier et les accès aux données propres à un domaine vont dans le dossier correspondant de `src/features/`.
 4. Les types partagés vont dans `src/types/`. Éviter les types `any` et typer les réponses des services.
 5. Les données de démonstration restent dans `src/mocks/` et doivent être clairement identifiées.
-6. Les textes visibles doivent être compatibles avec le français et le lingala ; ne pas disperser les traductions dans les composants.
+6. Les textes visibles doivent être compatibles avec le français, le lingala et le swahili ; ne pas disperser les traductions dans les composants.
 7. Les montants sont stockés dans une unité de référence documentée (CDF) et affichés dans la devise choisie (CDF ou USD). La conversion USD de démonstration n'est pas un taux financier garanti.
 8. Les accès sensibles sont vérifiés côté serveur et protégés par des politiques RLS Supabase. Masquer un bouton dans l'interface ne constitue pas une mesure de sécurité.
 9. Ne jamais exposer une clé secrète Supabase dans le navigateur.
@@ -219,7 +219,7 @@ La couche historique reste temporairement présente uniquement pour assurer la c
 5. Implémenter les fonctionnalités Membre, Responsable et Administration selon les dossiers prévus.
 6. Connecter Supabase : Auth, tables, Storage et politiques RLS strictes.
 7. Remplacer les données fictives par les données réelles ; conserver les mocks uniquement pour les tests et la démonstration.
-8. Finaliser les traductions complètes français/lingala et l'affichage CDF/USD.
+8. Finaliser les traductions complètes français/lingala/swahili et l'affichage CDF/USD.
 9. Compléter les éléments PWA et tester l'installation, le cache et le mode hors ligne.
 10. Ajouter les tests unitaires, d'intégration et E2E, puis vérifier le lint et le build de production.
 
@@ -257,7 +257,7 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Extraction progressive des vues en composants React typés.
 - [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
 - [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
-- [ ] Harmonisation des devises CDF/USD et des langues français/lingala.
+- [ ] Harmonisation des devises CDF/USD et des langues français/lingala/swahili.
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
@@ -274,7 +274,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 **Décisions de référence :**
 - Public cible : utilisateurs de tontines et de likelemba en République démocratique du Congo.
 - Espaces : Membre, Responsable (Président/Trésorier) et Administration générale.
-- Langues prévues : français et lingala.
+- Langues prévues : français, lingala et swahili.
 - Devises affichées : CDF et USD ; les montants de référence restent en CDF.
 - Produit : application web mobile-first, installable en PWA.
 - Backend cible : Supabase, avec authentification, autorisations côté serveur et RLS.
@@ -367,7 +367,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
 - [x] Synchronisation des vues par événements React.
 - [x] Conservation des montants sources en CDF et affichage dans la devise choisie (CDF ou USD).
-- [x] Sélecteur de langue limité au français et au lingala.
+- [x] Sélecteur de langue français/lingala/swahili avec traduction des écrans, menus, formulaires et contenus dynamiques.
 
 **Résultat attendu :** une interface mobile-first cohérente, avec choix CDF/USD et navigation entre les trois espaces.
 
@@ -377,7 +377,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 
 **Travaux livrés :**
 - [x] Écran de connexion par numéro de téléphone et mot de passe.
-- [x] Écran de création de compte avec validation des champs et confirmation du mot de passe.
+- [x] Écran de création de compte avec téléphone obligatoire, e-mail facultatif, mot de passe et confirmation.
 - [x] Écran de récupération du mot de passe.
 - [x] Messages explicites indiquant que les opérations restent simulées jusqu'à l'intégration du backend.
 
