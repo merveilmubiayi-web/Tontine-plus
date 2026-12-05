@@ -2,6 +2,10 @@
 import { bottomNavigationBySpace, spaceNavigationConfig } from "../components/navigation/navigation-config";
 // Couche de compatibilité temporaire : les interactions du prototype sont conservées
 // pendant leur migration progressive vers des composants React/TypeScript.
+function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
 const EXCHANGE_RATE = 2850;
         let currentCurrency = 'CDF';
         let currentLang = 'fr';
@@ -188,7 +192,7 @@ const EXCHANGE_RATE = 2850;
 
             updateAllDisplays();
             renderBottomNavigation();
-            if (window.lucide) if (window.lucide) window.lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function switchSubView(space, viewId) {
@@ -230,13 +234,13 @@ const EXCHANGE_RATE = 2850;
 
         function changeLanguage(lang) {
             currentLang = lang;
-            document.getElementById('header-lang-label').textContent = lang.toUpperCase();
+            setText('header-lang-label', lang.toUpperCase());
             const greetings = {
                 fr: "Mbote, Bienvenue 👋",
                 ln: "Mbote, Boyei malamu 👋",
                 sw: "Jambo, Karibu 👋"
             };
-            document.getElementById('member-greeting').textContent = greetings[lang] || greetings.fr;
+            setText('member-greeting', greetings[lang] || greetings.fr);
             showToast(`Langue mise à jour : ${lang.toUpperCase()}`);
         }
 
@@ -259,19 +263,19 @@ const EXCHANGE_RATE = 2850;
         }
 
         function updateAllDisplays() {
-            document.getElementById('member-display-name').textContent = currentUser.name;
-            document.getElementById('member-city-label').textContent = currentUser.city;
-            document.getElementById('sidebar-user-name').textContent = currentUser.name;
-            document.getElementById('sidebar-user-role').textContent = `Membre • ${currentUser.city}`;
+            setText('member-display-name', currentUser.name);
+            setText('member-city-label', currentUser.city);
+            setText('sidebar-user-name', currentUser.name);
+            setText('sidebar-user-role', `Membre • ${currentUser.city}`);
 
             // Calcul strict Confirmé vs Déclarée/En attente
             const confirmedSum = contributionsData.filter(c => c.status === "Confirmée").reduce((acc, c) => acc + c.amountUSD, 0);
             const pendingSum = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation").reduce((acc, c) => acc + c.amountUSD, 0);
 
-            document.getElementById('member-confirmed-total').textContent = formatMoney(confirmedSum);
-            document.getElementById('member-pending-total').textContent = formatMoney(pendingSum);
-            document.getElementById('treasurer-declared-sum').textContent = formatMoney(pendingSum);
-            document.getElementById('treasurer-confirmed-sum').textContent = formatMoney(confirmedSum);
+            setText('member-confirmed-total', formatMoney(confirmedSum));
+            setText('member-pending-total', formatMoney(pendingSum));
+            setText('treasurer-declared-sum', formatMoney(pendingSum));
+            setText('treasurer-confirmed-sum', formatMoney(confirmedSum));
 
             renderGroupsList('groups-list-container', groupsData);
             renderGroupsList('all-groups-container', groupsData);
@@ -329,10 +333,10 @@ const EXCHANGE_RATE = 2850;
         function openGroupDetail(id) {
             const g = groupsData.find(x => x.id === id);
             if (!g) return;
-            document.getElementById('modal-group-type').textContent = g.type;
-            document.getElementById('modal-group-code').textContent = `Code : ${g.code}`;
-            document.getElementById('modal-group-title').textContent = g.name;
-            document.getElementById('modal-group-subtitle').textContent = `Président : ${g.president} • Trésorier : ${g.treasurer}`;
+            setText('modal-group-type', g.type);
+            setText('modal-group-code', `Code : ${g.code}`);
+            setText('modal-group-title', g.name);
+            setText('modal-group-subtitle', `Président : ${g.president} • Trésorier : ${g.treasurer}`);
             document.getElementById('modal-members-list').innerHTML = g.members.map(m => `
                 <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <div class="flex items-center gap-2.5">
@@ -592,9 +596,9 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderAdminViews() {
-            document.getElementById('admin-groups-count').textContent = groupsData.length;
+            setText('admin-groups-count', groupsData.length);
             const openReports = reportsData.filter(r => r.status === "Ouvert").length;
-            document.getElementById('admin-reports-count').textContent = openReports;
+            setText('admin-reports-count', openReports);
 
             document.getElementById('admin-groups-table').innerHTML = groupsData.map(g => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
@@ -772,7 +776,7 @@ function renderBottomNavigation() {
             </button>
         `;
     }).join('');
-    if (window.lucide) if (window.lucide) window.lucide.createIcons();
+    if (window.lucide) window.lucide.createIcons();
 }
 
 
