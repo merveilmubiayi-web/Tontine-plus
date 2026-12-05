@@ -331,7 +331,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Données fictives isolées dans `src/mocks/groups.ts` et typées.
 - [x] Filtres Tous, Likelemba, Organisations et Cagnottes gérés par l’état React.
 - [x] Détails du groupe, cycle et ordre des membres présentés dans une modale React.
-- [x] Montants des groupes affichés en CDF.
+- [x] Montants des groupes conservés en CDF et affichés en CDF ou USD selon le choix global.
 
 **Résultat attendu :** le membre filtre ses groupes, consulte le montant et la prochaine échéance, puis visualise l’ordre des tours et les statuts des membres.
 
@@ -340,7 +340,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 ### Étape 5 — Parcours Membre natifs
 
 **Travaux livrés :**
-- [x] Déclaration de cotisation avec groupe, montant CDF, opérateur Mobile Money, référence et sélection de justificatif.
+- [x] Déclaration de cotisation avec groupe, montant converti à l'affichage selon CDF/USD, opérateur Mobile Money, référence et sélection de justificatif.
 - [x] Historique des cotisations et distinction entre confirmée, déclarée, en attente et rejetée.
 - [x] Calendrier des échéances et ordre des bénéficiaires par groupe.
 - [x] Annuaire des membres et création locale de réclamations.
@@ -367,17 +367,17 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
 - [x] Synchronisation des vues par événements React.
 - [x] Conservation des montants sources en CDF et affichage dans la devise choisie (CDF ou USD).
-- [x] Sélecteur de langue français/lingala/ avec traduction des écrans, menus, formulaires et contenus dynamiques.
+- [x] Sélecteur de langue français/lingala avec traduction des écrans, menus, formulaires, attributs accessibles et contenus dynamiques.
 
 **Résultat attendu :** une interface mobile-first cohérente, avec choix CDF/USD et navigation entre les trois espaces.
 
-**Validation :** lint, TypeScript, tests unitaires et build déjà passés sur un état récent ; tests navigateur à finaliser après les derniers changements.
+**Validation :** lint, TypeScript, tests unitaires et build ont passé sur le commit `e1a164e` ; les tests navigateur et la revalidation de la dernière série de changements restent à terminer.
 
 ### Étape 8 — Authentification (interface uniquement)
 
 **Travaux livrés :**
 - [x] Écran de connexion par numéro de téléphone et mot de passe.
-- [x] Écran de création de compte avec téléphone obligatoire, e-mail facultatif, mot de passe et confirmation.
+- [x] Écran de création de compte avec téléphone obligatoire et validé, e-mail facultatif, mot de passe et confirmation.
 - [x] Écran de récupération du mot de passe.
 - [x] Messages explicites indiquant que les opérations restent simulées jusqu'à l'intégration du backend.
 
