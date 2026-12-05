@@ -129,6 +129,24 @@ export function AdminWorkspaceView() {
   const [users,setUsers]=useState(demoUsers);
   const [reports,setReports]=useState(demoReports);
   const [settingsSaved,setSettingsSaved]=useState(false);
+
+  useEffect(() => {
+    const onAdminTab = (event: Event) => {
+      const view = (event as CustomEvent<string>).detail;
+      const tabByView: Record<string, AdminTab> = {
+        "admin-overview": "overview",
+        "admin-users": "users",
+        "admin-groups": "groups",
+        "admin-claims": "claims",
+        "admin-audit": "audit",
+        "admin-settings": "settings",
+      };
+      const nextTab = tabByView[view];
+      if (nextTab) setTab(nextTab);
+    };
+    window.addEventListener("tontine:admin-tab", onAdminTab);
+    return () => window.removeEventListener("tontine:admin-tab", onAdminTab);
+  }, []);
   const nav: {id:AdminTab;label:string;icon:typeof Activity}[]=[
     {id:"overview",label:"Vue globale",icon:Activity},{id:"users",label:"Utilisateurs",icon:Users},{id:"groups",label:"Groupes",icon:ClipboardList},{id:"claims",label:"Réclamations",icon:AlertTriangle},{id:"audit",label:"Journal d'audit",icon:ShieldCheck},{id:"settings",label:"Paramètres",icon:LockKeyhole},
   ];
