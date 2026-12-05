@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type AppLanguage = "fr" | "ln";
+export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
@@ -149,14 +149,32 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Paramètres enregistrés localement pour cette session.","Bobongisi ebombami na appareil mpo na session oyo."]
 ]);
 
+const swahiliDictionary: Record<string, string> = Object.fromEntries([
+  ["Tableau de bord","Dashibodi"],["Mes tontines","Tontine zangu"],["Déclarer une cotisation","Wasilisha mchango"],["Déclarer & Reçus","Michango na risiti"],["Échéances & Tours","Tarehe za malipo na zamu"],["Membres & Réclamations","Wanachama na malalamiko"],
+  ["Espace 1 — Membre","Eneo 1 — Mwanachama"],["Espace 2 — Président & Trésorier","Eneo 2 — Mwenyekiti na Mweka Hazina"],["Espace 3 — Admin Général","Eneo 3 — Msimamizi Mkuu"],["Accueil","Nyumbani"],["Tontines","Tontine"],["Cotiser","Changia"],["Membres","Wanachama"],
+  ["Vue Président","Muhtasari wa mwenyekiti"],["Volet Trésorier","Sehemu ya mweka hazina"],["Trésorerie","Hazina"],["Opérations sensibles","Shughuli nyeti"],["Gestion des groupes","Usimamizi wa vikundi"],["Groupes actifs","Vikundi vinavyotumika"],["Membres à relancer","Wanachama wa kukumbushwa"],["Contrôle des cotisations","Ukaguzi wa michango"],
+  ["Confirmer","Thibitisha"],["Rejeter","Kataa"],["Administration générale","Usimamizi mkuu"],["Supervision de TONTINE PLUS","Usimamizi wa TONTINE PLUS"],["Vue globale","Muhtasari wa jumla"],["Utilisateurs","Watumiaji"],["Groupes","Vikundi"],["Réclamations","Malalamiko"],["Journal d'audit","Rekodi ya ukaguzi"],["Paramètres","Mipangilio"],
+  ["Créer une tontine","Unda tontine"],["Rejoindre une tontine","Jiunge na tontine"],["Détails et tours","Maelezo na zamu"],["Montant versé (CDF)","Kiasi kilicholipwa (CDF)"],["Référence de transaction","Nambari ya muamala"],["Envoyer la déclaration","Tuma taarifa"],["Annuaire des membres","Orodha ya wanachama"],["Nouvelle réclamation","Malalamiko mapya"],["Objet de la réclamation","Mada ya malalamiko"],["Décrivez votre problème...","Eleza tatizo lako..."],["Envoyer","Tuma"],["Mes réclamations","Malalamiko yangu"],
+  ["En retard","Imechelewa"],["Confirmée","Imethibitishwa"],["Rejetée","Imekataliwa"],["Déclarée","Imewasilishwa"],["En attente de validation","Inasubiri uthibitisho"],["Code invitation","Msimbo wa mwaliko"],["Profil / Démo","Wasifu"],["Notifications","Arifa"],["Montant attendu","Kiasi kinachotarajiwa"],["Bénéficiaire","Mnufaika"],["Calendrier des échéances","Kalenda ya malipo"],
+  ["Créer un compte","Fungua akaunti"],["Connectez-vous","Ingia"],["Numéro de téléphone","Nambari ya simu"],["Mot de passe","Nenosiri"],["Confirmer le mot de passe","Thibitisha nenosiri"],["Adresse e-mail (facultatif)","Barua pepe (si lazima)"],["Se connecter","Ingia"],["Créer mon compte","Fungua akaunti yangu"],["Vous avez déjà un compte ?","Tayari una akaunti?"],["Vous n'avez pas encore de compte ?","Bado huna akaunti?"],["Mot de passe oublié ?","Umesahau nenosiri?"],["Retour à l'application","Rudi kwenye programu"],["Bon retour","Karibu tena"],["Rejoignez TONTINE PLUS","Jiunge na TONTINE PLUS"],
+  ["Rejoindre (Code)","Jiunge (msimbo)"],["Cotisations confirmées (validées)","Michango iliyothibitishwa"],["Argent vérifié par le trésorier","Fedha zilizokaguliwa na mweka hazina"],["Déclarées / En attente de validation","Zilizowasilishwa / Zinasubiri uthibitisho"],["Non comptabilisé comme confirmé","Haijahesabiwa kuwa imethibitishwa"],["Prochain tour (Tontine Likelemba Famille)","Zamu inayofuata (Tontine Likelemba Famille)"],["Comprendre les 5 statuts d'une cotisation","Elewa hali 5 za mchango"],["Règle de transparence","Kanuni ya uwazi"],["Soumise avec justificatif.","Imewasilishwa pamoja na uthibitisho."],["Vérification trésorier.","Ukaguzi wa mweka hazina."],["Validée et encaissée.","Imethibitishwa na kupokelewa."],["Refusée avec motif.","Imekataliwa kwa sababu."],["Échéance dépassée.","Tarehe ya mwisho imepita."],
+  ["Mes Tontines & Cotisations","Tontine na michango yangu"],["Voir tout","Tazama yote"],["Annonces des groupes","Matangazo ya vikundi"],["Mes tontines et groupes","Tontine na vikundi vyangu"],["Consultez les cotisations, les membres et l'ordre des bénéficiaires.","Angalia michango, wanachama na mpangilio wa wanufaika."],["Créer","Unda"],["Filtrer les groupes","Chuja vikundi"],["Organisations","Mashirika"],["Cagnottes","Mifuko ya pamoja"],["Échéance","Tarehe ya malipo"],["Aucun groupe ne correspond à ce filtre.","Hakuna kikundi kinacholingana na kichujio hiki."],
+  ["Déclarez un paiement et suivez son statut. Une déclaration n'est pas encore une cotisation confirmée.","Wasilisha malipo na ufuatilie hali yake. Taarifa bado si mchango uliothibitishwa."],["Groupe concerné","Kikundi husika"],["Canal de paiement","Njia ya malipo"],["Justificatif (facultatif)","Uthibitisho (si lazima)"],["Choisir une image ou un PDF","Chagua picha au PDF"],["Le fichier reste local dans cette démo.","Faili inabaki kwenye kifaa hiki katika onyesho hili."],["Historique de mes cotisations","Historia ya michango yangu"],["À régulariser","Inahitaji kurekebishwa"],["Échéances et ordre des bénéficiaires","Tarehe za malipo na mpangilio wa wanufaika"],["Calendrier de démonstration des prochains versements et des tours.","Kalenda ya mfano ya malipo na zamu zijazo."],["Prochaine échéance","Malipo yanayofuata"],["Bénéficiaire prévu","Mnufaika aliyepangwa"],
+  ["Outils du président et du trésorier. Toutes les actions sont simulées.","Zana za mwenyekiti na mweka hazina. Vitendo vyote ni vya mfano."],["Groupes suivis","Vikundi vinavyofuatiliwa"],["Cotisations à vérifier","Michango ya kukaguliwa"],["Vérifiez le montant et la référence avant de confirmer.","Kagua kiasi na nambari ya muamala kabla ya kuthibitisha."],["Pilotage global, suivi des comptes et contrôle des activités de démonstration.","Uendeshaji wa jumla, ufuatiliaji wa akaunti na udhibiti wa shughuli za mfano."],["Statut plateforme","Hali ya jukwaa"],["Activité récente","Shughuli za hivi karibuni"],["Gestion des utilisateurs","Usimamizi wa watumiaji"],["Activation et suspension simulées, sans compte réel.","Uanzishaji na kusimamisha ni vya mfano, hakuna akaunti halisi."],["Tous les groupes","Vikundi vyote"],["Réclamations et signalements","Malalamiko na taarifa"],["Journal d'audit de démonstration","Rekodi ya ukaguzi ya mfano"],["Paramètres généraux","Mipangilio ya jumla"],["Nom de la plateforme","Jina la jukwaa"],["Devise de référence","Sarafu ya msingi"],["Langue principale","Lugha kuu"],["Zone géographique","Eneo la kijiografia"],["Enregistrer les paramètres de démonstration","Hifadhi mipangilio ya mfano"],["Paramètres enregistrés localement pour cette session.","Mipangilio imehifadhiwa kwenye kifaa kwa kipindi hiki."]
+]);
+const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+const getLanguage = (): AppLanguage => { if (typeof window === "undefined") return "fr"; const saved = window.localStorage.getItem("tontine-language"); return saved === "ln" || saved === "sw" ? saved : "fr"; };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const translated = language === "ln" ? (dictionary[clean] ?? clean) : (reverseDictionary[clean] ?? clean);
+  const french = reverseDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? clean;
+  const translated = language === "fr" ? french : language === "ln"
+    ? (dictionary[clean] ?? dictionary[french] ?? clean)
+    : (swahiliDictionary[clean] ?? swahiliDictionary[french] ?? clean);
   return translated === clean ? value : value.replace(clean, translated);
 }
 
