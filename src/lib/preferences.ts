@@ -187,6 +187,30 @@ Object.assign(dictionary, {
   "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.":"Boyangeli ba tontine, ba cotisations mpe ba tours ya TONTINE+."
 });
 
+Object.assign(dictionary, {
+  "Mbote, Bienvenue 👋":"Mbote, Boyei malamu 👋",
+  "Langue":"Monoko", "Devise":"Mbongo", "Récupération":"Kozongisa compte",
+  "Continuer":"Kokoba", "8 caractères minimum":"Bilembo ata 8",
+  "Navigation principale":"Nzela ya liboso", "Navigation responsable":"Nzela ya mokambi",
+  "Navigation administration":"Nzela ya boyangeli", "Membre • Kinshasa":"Mondimi • Kinshasa",
+  "Cotisation":"Lifuti", "Cycle":"Cycle", "Ordre de passage":"Molongo ya koleka",
+  "Prochaine échéance :":"Mokolo ya kofuta ekoya :", "dans":"na", "jours":"mikolo",
+  "Membres et réclamations":"Bandimi mpe bambela", "Référence :":"Référence :",
+  "Journal d'audit de démonstration":"Buku ya audit ya démonstration",
+  "Ex. Rappel de cotisation":"Ndakisa: Kokundwela lifuti",
+  "Publier l’annonce":"Kobimisa nsango", "Annonces & réclamations":"Mayebisi mpe bambela",
+  "Justificatif du tour #5 en attente":"Preuve ya tour #5 ezali kozela",
+  "À vérifier":"Esengeli kotala", "Ouvert":"Efungwami", "Ouverte":"Efungwami",
+  "Clôturer":"Kokanga", "Clôturé":"Ekangami", "Résolue":"Esili",
+  "Actif":"Azali kosala", "Suspendu":"Etɛlɛmisi",
+  "Paramètres généraux":"Bobongisi ya mobimba", "Devise de référence":"Mbongo ya référence",
+  "Langue principale":"Monoko ya liboso", "Zone géographique":"Esika ya géographie",
+  "Enregistrer les paramètres de démonstration":"Kobomba bobongisi ya démonstration",
+  "Paramètres enregistrés localement pour cette session.":"Bobongisi ebombami na appareil mpo na session oyo.",
+  "Rappel de cotisation":"Kokundwela lifuti", "Merci de payer avant le 15 décembre.":"Tosɛngi kofuta liboso ya mokolo 15 décembre.",
+  "8XX XXX XXX":"+243 8XX XXX XXX", "exemple@email.com":"ndakisa@email.com"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
