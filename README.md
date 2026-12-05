@@ -157,7 +157,7 @@ tontine-plus/
 - `src/lib/` : utilitaires partagés, stockage, formatage, validation, dates et constantes.
 - `src/mocks/` : données fictives réservées au développement et aux tests. Elles ne doivent pas être confondues avec des données réelles.
 - `src/types/` : types TypeScript partagés.
-- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala et formatage CDF/USD.
+- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala/swahili et formatage CDF/USD.
 - `tests/` : tests unitaires, d'intégration et de bout en bout.
 - `public/` : ressources statiques, logos, icônes PWA et manifeste.
 
@@ -408,7 +408,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 | 8. Administration | Utilisateurs, groupes, réclamations, abonnements, statistiques, audit et paramètres | L'administrateur supervise la plateforme sans contourner les autorisations |
 | 9. Modèle de données | Types métier, validations, règles de calcul et données CDF | Les données métier sont cohérentes, validées et indépendantes des écrans |
 | 10. Supabase | Auth, schéma SQL, Storage, RLS, migrations et gestion des erreurs | Les données sont persistées et chaque rôle n'accède qu'à ce qu'il est autorisé à voir |
-| 11. Internationalisation | Dictionnaires français/lingala et vérification des textes | Tous les parcours sont utilisables dans les deux langues |
+| 11. Internationalisation | Dictionnaires français/lingala et vérification des textes | Tous les parcours sont utilisables dans les trois langues |
 | 12. PWA | Manifeste, icônes validées, Service Worker, installation et mode dégradé | L'application est installable et n'expose pas de données privées dans le cache |
 | 13. Qualité et sécurité | Tests unitaires, intégration, E2E, revue RLS, accessibilité et performance | Les parcours critiques sont testés et les défauts bloquants sont corrigés |
 | 14. Préproduction et livraison | Configuration des environnements, sauvegardes, documentation et déploiement | Une version de production vérifiée est disponible avec procédure d'exploitation |
