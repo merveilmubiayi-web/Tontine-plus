@@ -21,8 +21,8 @@ declare global {
 /** Tableau de bord membre converti en JSX natif, en conservant les points d'intégration historiques. */
 export function MemberDashboard() {
   useEffect(() => {
-    // Les données de démonstration sont encore gérées par le moteur historique.
-    // On lui demande de remplir les emplacements conservés pendant la migration.
+    // Le moteur historique est initialisé seulement après le montage des éléments JSX
+    // dont il met encore à jour les données pendant la migration.
     window.initializeTontineLegacy?.();
   }, []);
 
