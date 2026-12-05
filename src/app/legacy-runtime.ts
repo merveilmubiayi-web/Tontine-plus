@@ -197,6 +197,7 @@ const EXCHANGE_RATE = 2850;
 
         function switchSubView(space, viewId) {
             activeSubView = viewId;
+            if (space === "bureau") window.dispatchEvent(new CustomEvent("tontine:bureau-tab", { detail: viewId }));
             if (space === 'membre') {
                 ['accueil', 'tontines', 'cotiser', 'echeances', 'membres'].forEach(v => {
                     document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewId);
