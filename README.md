@@ -7,7 +7,7 @@ Ce dépôt contient le code source de TONTINE PLUS. **L'architecture cible décr
 ## Vision et règles du projet
 
 - Application web **PWA installable** sur les appareils compatibles (Android, iOS et ordinateur).
-- Interface en français et en lingala.
+- Interface en français, lingala et swahili.
 - Devises disponibles : **franc congolais (CDF) et dollar américain (USD)**. Les montants sources sont conservés en CDF ; l'affichage USD utilise un taux de démonstration de 1 USD = 2 800 CDF, à remplacer par un taux actualisé avant mise en production.
 - Interface responsive, pensée en priorité pour les téléphones.
 - Navigation fluide côté client avec Next.js/React, sans rechargement complet inutile.
@@ -157,7 +157,7 @@ tontine-plus/
 - `src/lib/` : utilitaires partagés, stockage, formatage, validation, dates et constantes.
 - `src/mocks/` : données fictives réservées au développement et aux tests. Elles ne doivent pas être confondues avec des données réelles.
 - `src/types/` : types TypeScript partagés.
-- `src/i18n/` : textes et traductions français/lingala.
+- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala/swahili et formatage CDF/USD.
 - `tests/` : tests unitaires, d'intégration et de bout en bout.
 - `public/` : ressources statiques, logos, icônes PWA et manifeste.
 
