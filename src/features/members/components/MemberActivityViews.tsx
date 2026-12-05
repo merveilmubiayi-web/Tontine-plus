@@ -135,8 +135,6 @@ export function MemberScheduleView() {
 }
 
 export function MemberCommunityView() {
-  const currency = useAppCurrency();
-  const money = (amount: number) => formatCdf(amount, currency);
   const [claims, setClaims] = useState([{ id: 1, subject: "Justificatif du tour #5 en attente", message: "J'ai transmis ma capture M-Pesa.", status: "En cours" }]);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
