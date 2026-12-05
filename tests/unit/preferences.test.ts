@@ -14,6 +14,6 @@ test("le français et le lingala traduisent les libellés principaux", () => {
 
 test("les montants sont formatés dans la devise choisie sans modifier la valeur source", () => {
   assert.match(formatCdf(2800, "CDF"), /CDF$/);
-  assert.match(formatCdf(2800, "USD"), /1/);
-  assert.match(formatCdf(285000, "USD"), /USD$/);
+  assert.equal(formatCdf(2800, "USD"), "$1,00 USD");
+  assert.equal(formatCdf(285000, "USD"), "$101,79 USD");
 });
