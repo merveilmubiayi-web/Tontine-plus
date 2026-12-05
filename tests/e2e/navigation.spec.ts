@@ -314,3 +314,16 @@ test("le service worker PWA est enregistré sans mettre les données privées en
   expect(worker.ok()).toBeTruthy();
   expect(await worker.text()).toContain('request.mode === "navigate"');
 });
+
+
+test("la navigation s’adapte aux formats téléphone, tablette et ordinateur", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator("#bottom-navigation")).toBeVisible();
+    await expect(page.locator("#header-page-title")).toBeVisible();
+  }
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await expect(page.locator("#bottom-navigation")).toBeHidden();
+  await expect(page.locator("#main-sidebar")).toBeVisible();
+});
