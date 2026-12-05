@@ -27,11 +27,11 @@ const statusClass: Record<ContributionStatus, string> = {
 export function MemberContributionsView() {
   const currency = useAppCurrency();
   const money = (amount: number) => formatCdf(amount, currency);
-  const displayedAmount = currency === "USD" ? (Number(amount) / DEMO_CDF_PER_USD).toFixed(2) : amount;
   const [items, setItems] = useState(initialContributions);
   const [groupId, setGroupId] = useState(String(demoGroups[0].id));
   const [operator, setOperator] = useState("M-Pesa");
   const [amount, setAmount] = useState(String(demoGroups[0].amountCdf));
+  const displayedAmount = currency === "USD" ? (Number(amount) / DEMO_CDF_PER_USD).toFixed(2) : amount;
   const [reference, setReference] = useState("");
   const [proof, setProof] = useState("");
   const [notice, setNotice] = useState("");
