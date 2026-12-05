@@ -53,3 +53,21 @@ test("l'action rapide de création ouvre le formulaire existant", async ({ page 
   await page.getByRole("button", { name: "Créer une tontine" }).click();
   await expect(page.locator("#create-group-modal")).toBeVisible();
 });
+
+
+test("la page Mes tontines filtre les groupes et affiche les tours", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.locator("#bottom-navigation-items button[aria-label='Tontines']").click();
+
+  await expect(page.locator("#view-tontines")).toBeVisible();
+  await expect(page.locator("#view-tontines article")).toHaveCount(3);
+  await page.getByRole("button", { name: "Likelemba" }).click();
+  await expect(page.locator("#view-tontines article")).toHaveCount(1);
+  await page.getByRole("button", { name: "Détails et tours" }).click();
+
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Sarah Kabongo");
+  await expect(page.getByRole("dialog")).toContainText("Patrick Mukendi (Vous)");
+  await expect(page.getByRole("dialog")).toContainText("#5");
+});
