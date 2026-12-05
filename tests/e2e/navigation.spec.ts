@@ -203,3 +203,15 @@ test("le Swahili traduit aussi les pages après un changement depuis le Lingala"
   await page.locator('#bottom-navigation button[aria-label="Tontines"]').click();
   await expect(page.getByRole("heading", { name: "Tontine na vikundi vyangu" })).toBeVisible();
 });
+
+test("le responsable publie une annonce et traite une réclamation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#space-btn-bureau").click();
+  await page.getByRole("button", { name: "Annonces & réclamations" }).click();
+  await page.getByLabel("Titre", { exact: true }).fill("Rappel de cotisation");
+  await page.getByLabel("Message", { exact: true }).fill("Merci de payer avant le 15 décembre.");
+  await page.getByRole("button", { name: "Publier l’annonce" }).click();
+  await expect(page.getByText("Rappel de cotisation")).toBeVisible();
+  await page.getByRole("button", { name: "Marquer comme résolue" }).click();
+  await expect(page.getByText("Résolue")).toBeVisible();
+});
