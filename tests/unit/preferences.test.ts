@@ -17,3 +17,11 @@ test("les montants sont formatés dans la devise choisie sans modifier la valeur
   assert.equal(formatCdf(2800, "USD"), "$1,00 USD");
   assert.equal(formatCdf(285000, "USD"), "$101,79 USD");
 });
+
+
+test("les nouveaux intitulés de navigation administration sont traduits dans les deux sens", () => {
+  assert.equal(translateText("Supervision & Statistiques", "ln"), "Bolandi mpe mituya");
+  assert.equal(translateText("Bolandi mpe mituya", "fr"), "Supervision & Statistiques");
+  assert.equal(translateText("Journal d’audit", "ln"), "Buku ya audit");
+  assert.equal(translateText("Buku ya audit", "fr"), "Journal d’audit");
+});
