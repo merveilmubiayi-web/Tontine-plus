@@ -25,3 +25,11 @@ test("les nouveaux intitulés de navigation administration sont traduits dans le
   assert.equal(translateText("Journal d’audit", "ln"), "Buku ya audit");
   assert.equal(translateText("Buku ya audit", "fr"), "Journal d’audit");
 });
+
+
+test("les libellés mobiles du bureau et de l'administration sont traduits", () => {
+  assert.equal(translateText("Annonces", "ln"), "Mayebisi");
+  assert.equal(translateText("Opérations", "ln"), "Misala");
+  assert.equal(translateText("Réclamations ouvertes", "ln"), "Bambela oyo efungwami");
+  assert.equal(translateText("Mayebisi", "fr"), "Annonces");
+});
