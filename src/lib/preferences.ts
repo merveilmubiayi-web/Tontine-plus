@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { swahiliDictionary } from "../i18n/sw";
 
-export type AppLanguage = "fr" | "ln" | "sw";
+export type AppLanguage = "fr" | "ln";
 export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
@@ -30,16 +29,17 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Utilisateurs","Basaleli"], ["Groupes","Bituluku"], ["Réclamations","Bambela"],
   ["Journal d'audit","Registre ya botali"], ["Paramètres","Bobongisi"], ["Tous","Nyonso"],
   ["Créer une tontine","Kosala tontine"], ["Rejoindre une tontine","Kokota na tontine"],
-  ["Détails et tours","Makambo ya sikisiki mpe ba tours"], ["Montant versé (CDF)","Mbongo efutami (CDF)"], ["Montant versé (USD)","Mbongo efutami (USD)"],
-  ["Référence de transaction","Référence ya transaction"], ["Envoyer la déclaration","Kotinda lisakola"],
-  ["Déclaration enregistrée dans cette démonstration.","Lisakola ekomami na démonstration oyo."],
+  ["Détails et tours","Makambo ya sikisiki mpe ba tours"], ["Montant versé (CDF)","Mbongo efutami (CDF)"],
+  ["Montant versé (USD)","Mbongo efutami (USD)"], ["Montant (CDF)","Motuya (CDF)"],
+  ["Montant (USD)","Motuya (USD)"], ["Référence de transaction","Référence ya transaction"],
+  ["Envoyer la déclaration","Kotinda lisakola"], ["Déclaration enregistrée dans cette démonstration.","Lisakola ekomami na démonstration oyo."],
   ["Annuaire des membres","Liste ya bandimi"], ["Nouvelle réclamation","Mbela ya sika"],
   ["Objet de la réclamation","Motó ya mbela"], ["Décrivez votre problème...","Limbolá mokakatano na yo..."],
   ["Envoyer","Kotinda"], ["Mes réclamations","Bambela na ngai"], ["Membre actif","Mondimi oyo azali kosala"],
   ["En retard","Na retard"], ["Confirmée","Endimami"], ["Rejetée","Eboyami"], ["Déclarée","Esakolami"],
-  ["En attente de validation","Ezali kozela bondimi"], ["Français","Lingala"], ["Devise :","Mbongo :"],
-  ["Code invitation","Code ya libyangi"], ["Profil / Démo","Profil / Démo"], ["Notifications","Mayebisi"],
-  ["Montant attendu","Mbongo oyo esengeli"], ["Bénéficiaire","Mopesi ya litomba"],
+  ["En attente de validation","Ezali kozela bondimi"], ["Français","Français"], ["Lingala","Lingala"],
+  ["Devise :","Mbongo :"], ["Code invitation","Code ya libyangi"], ["Profil / Démo","Profil / Démo"],
+  ["Notifications","Mayebisi"], ["Montant attendu","Mbongo oyo esengeli"], ["Bénéficiaire","Mopesi ya litomba"],
   ["Calendrier des échéances","Manaka ya mikolo ya kofuta"], ["Espace Responsable","Esika ya mokambi"],
   ["Espace Président","Esika ya mokambi"], ["Espace Trésorier","Esika ya mobombi mbongo"],
   ["Rechercher","Koluka"], ["Enregistrer","Kobomba"], ["Annuler","Kolongola"], ["Fermer","Kokanga"],
@@ -49,8 +49,7 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Confirmer le mot de passe","Kondimisa mot de passe"],
   ["Adresse e-mail (facultatif)","Adresse e-mail (soki olingi)"],
   ["Se connecter","Kokota"], ["Créer mon compte","Kosala compte na ngai"],
-  ["Vous avez déjà un compte ?","Ozali déjà na compte ?"],
-  ["Vous n'avez pas encore de compte ?","Ozali naino na compte te ?"],
+  ["Vous avez déjà un compte ?","Ozali déjà na compte ?"], ["Vous n'avez pas encore de compte ?","Ozali naino na compte te ?"],
   ["Mot de passe oublié ?","Obosani mot de passe ?"], ["Retour à l'application","Kozonga na application"],
   ["Bon retour","Boyei malamu lisusu"], ["Rejoignez TONTINE PLUS","Yaka na TONTINE PLUS"],
   ["Transparence des cotisations","Polele ya mbongo ya lisungi"],
@@ -77,8 +76,7 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Gestion du groupe","Boyangeli ya etuluku"],
   ["Rôles distincts, cumul encadré par les règles du groupe et double validation pour opérations sensibles.","Misala ekabwani; kosangisa mikumba elandaka mibeko ya etuluku mpe misala ya ntina esengaka bondimi mibale."],
   ["Cumul Président + Trésorier :","Kosangisa mokambi + mobombi mbongo :"],
-  ["Autorisé (selon règles)","Endimami (kolanda mibeko)"],
-  ["Volet Trésorier (Validation)","Mosala ya mobombi mbongo (Bondimi)"],
+  ["Autorisé (selon règles)","Endimami (kolanda mibeko)"], ["Volet Trésorier (Validation)","Mosala ya mobombi mbongo (Bondimi)"],
   ["Règles, Tours & Opérations sensibles","Mibeko, ba tours & misala ya ntina"],
   ["Publier une annonce au groupe","Kobimisa nsango na etuluku"], ["Publier l'annonce","Kobimisa nsango"],
   ["Suivi des retards & Réclamations du groupe","Bolandi ya retard & bambela ya etuluku"],
@@ -100,8 +98,8 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Cotisation organisation","Lifuti ya lisanga"], ["Cagnotte événement","Mbongo ya likita"],
   ["Journal d'activité plateforme","Buku ya misala ya plateforme"],
   ["Créer une tontine / cotisation","Kosala tontine / lifuti"], ["Nom du groupe","Kombo ya etuluku"],
-  ["Type","Lolenge"], ["Montant (CDF)","Motuya (CDF)"], ["Fréquence","Mbala boni"],
-  ["Mensuelle","Sanza na sanza"], ["Hebdomadaire","Pɔsɔ na pɔsɔ"], ["Bimensuelle","Mbala mibale na sanza"],
+  ["Type","Lolenge"], ["Fréquence","Mbala boni"], ["Mensuelle","Sanza na sanza"],
+  ["Hebdomadaire","Pɔsɔ na pɔsɔ"], ["Bimensuelle","Mbala mibale na sanza"],
   ["Créer le groupe","Kosala etuluku"], ["Rejoindre avec un code d'invitation","Kokota na code ya libyangi"],
   ["Codes disponibles en démo :","Ba code oyo ezali na démonstration :"],
   ["Rejoindre le groupe","Kokota na etuluku"], ["Profil & Compte Démo","Profil & compte ya ndakisa"],
@@ -117,7 +115,8 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Prochain tour (Tontine Likelemba Famille)","Tour ekoya (Tontine Likelemba Famille)"],
   ["Comprendre les 5 statuts d'une cotisation","Kososola ba statut 5 ya cotisation"],
   ["Règle de transparence","Mobeko ya polele"],
-  ["Une cotisation en attente n'est jamais affichée comme de l'argent déjà confirmé.","Cotisation oyo ezali kozela emonisamaka te lokola mbongo endimami."],
+  ["Une cotisation en attente n'est","Lifuti oyo ezali kozela"], ["jamais","ata mokolo moko te"],
+  ["affichée comme de l'argent déjà confirmé.","emonisami lokola mbongo oyo endimami."],
   ["Soumise avec justificatif.","Etindami na preuve."], ["Vérification trésorier.","Botali ya mobombi mbongo."],
   ["Validée et encaissée.","Endimami mpe ezwami."], ["Refusée avec motif.","Eboyami na ntina."],
   ["Échéance dépassée.","Mokolo ya kofuta eleki."], ["Déclarer cotisation","Kosakola cotisation"],
@@ -148,61 +147,37 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Devise de référence","Mbongo ya référence"], ["Langue principale","Monoko ya liboso"],
   ["Zone géographique","Esika"], ["Enregistrer les paramètres de démonstration","Kobomba bobongisi ya démonstration"],
   ["Paramètres enregistrés localement pour cette session.","Bobongisi ebombami na appareil mpo na session oyo."],
-  ["Annonces & réclamations","Mayebisi mpe bambela"], ["Publier une annonce","Kobimisa mayebisi"], ["Informez les membres d’un groupe sur les échéances et les décisions","Yebisa bandimi ya etuluku mikolo ya kofuta mpe mikano"], ["Groupe","Etuluku"], ["Titre","Motó"], ["Message","Sango"], ["Publier l’annonce","Kobimisa mayebisi"], ["Votre message aux membres...","Sango na yo mpo na bandimi..."], ["Réclamations des membres","Bambela ya bandimi"], ["Suivez les demandes et clôturez celles qui sont traitées","Landela masengi mpe silisa oyo esili kosalema"], ["Marquer comme résolue","Kotya elembo ete esili"], ["Annonce publiée dans cette démonstration.","Mayebisi ebimisami na démonstration oyo."],
+  ["Annonces & réclamations","Mayebisi mpe bambela"], ["Publier une annonce","Kobimisa mayebisi"],
+  ["Informez les membres d’un groupe sur les échéances et les décisions","Yebisa bandimi ya etuluku mikolo ya kofuta mpe mikano"],
+  ["Groupe","Etuluku"], ["Titre","Motó"], ["Message","Sango"], ["Publier l’annonce","Kobimisa mayebisi"],
+  ["Votre message aux membres...","Sango na yo mpo na bandimi..."],
+  ["Réclamations des membres","Bambela ya bandimi"],
+  ["Suivez les demandes et clôturez celles qui sont traitées","Landela masengi mpe silisa oyo esili kosalema"],
+  ["Marquer comme résolue","Kotya elembo ete esili"],
+  ["Annonce publiée dans cette démonstration.","Mayebisi ebimisami na démonstration oyo."],
   ["Résolue","Esili"], ["En cours","Ezali kosalema"],
-  ["Mbote, Bienvenue 👋","Mbote, Boyei malamu 👋"], ["1. Déclarée","1. Esakolami"], ["2. En attente","2. Ezali kozela"], ["3. Confirmée","3. Endimami"], ["4. Rejetée","4. Eboyami"], ["5. En retard","5. Na retard"],
-  ["Tontine rotative","Tontine ya kobaluka"], ["Cotisation organisation","Lifuti ya organisation"], ["Cagnotte événement","Mbongo ya événement"], ["Hebdomadaire","Pɔsɔ na pɔsɔ"], ["Mensuelle","Sanza na sanza"], ["Bimensuelle","Mbala mibale na sanza"], ["Président","Mokambi"], ["Trésorier","Mobombi mbongo"], ["Cycle","Cycle"], ["Ordre des membres et bénéficiaires","Molongo ya bandimi mpe ba bénéficiaires"], ["Calendrier de démonstration des prochains versements et des tours.","Calendrier ya démonstration ya kofuta mpe ba tours ekoya."],
-  ["Historique de mes cotisations","Historique ya ba cotisations na ngai"], ["opérations","misala"], ["Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.","Ntina: mobombi mbongo kaka nde akoki kondimisa kofuta nsima ya botali. Interface oyo etindaka mbongo te."],
+  ["Code :","Code :"], ["Président :","Mokambi :"], ["Trésorier :","Mobombi mbongo :"],
+  ["Bénéficiaire :","Mopesi ya litomba :"], ["Ordre des membres et bénéficiaires","Molongo ya bandimi mpe bato oyo bakozwa mbongo"],
+  ["Prochaine échéance :","Mokolo ya kofuta ekoya :"],
+  ["Les statuts affichés proviennent des données de démonstration.","Ba statut oyo ezali komonana euti na ba données ya démonstration."],
+  ["Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.","Ntina: mobombi mbongo kaka nde akoki kondimisa kofuta nsima ya botali. Interface oyo etindaka mbongo te."],
+  ["Annuaire des participants et suivi des demandes envoyées.","Liste ya bandimi mpe bolandi ya masengi oyo etindami."],
+  ["Une opération sensible ne peut être validée qu'après accord du président et du trésorier.","Mosala ya ntina endimami kaka nsima ya mokambi mpe mobombi mbongo kondima yango."],
+  ["Validée","Endimami"], ["Accord Président :","Bondimi ya mokambi :"],
+  ["Accord Trésorier :","Bondimi ya mobombi mbongo :"], ["Oui","Iyo"], ["Non","Te"],
+  ["Double validation terminée dans la démo.","Bondimi mibale esili na démonstration."],
+  ["Responsable","Mokambi"], ["Clôturer","Kokanga"], ["Clôturé","Ekangami"],
+  ["à traiter","ya kosala"], ["Montant versé (USD)","Mbongo efutami (USD)"]
 ]);
 
-Object.assign(dictionary, {
-  "Mbote, Bienvenue 👋":"Mbote, Boyei malamu 👋",
-  "jamais":"ata mokolo moko te",
-  "Une cotisation en attente n'est":"Lifuti oyo ezali kozela",
-  "affichée comme de l'argent déjà confirmé.":"emonisami lokola mbongo oyo endimami.",
-  "Échéance":"Mokolo ya kofuta",
-  "Bénéficiaire :":"Mopesi ya litomba :",
-  "Président :":"Mokambi :",
-  "Trésorier :":"Mobombi mbongo :",
-  "Cotisation":"Lifuti",
-  "Cycle":"Cycle",
-  "Ordre des membres et bénéficiaires":"Molongo ya bandimi mpe bato oyo bakozwa mbongo",
-  "Prochaine échéance :":"Mokolo ya kofuta ekoya :",
-  "Les statuts affichés proviennent des données de démonstration.":"Ba statut oyo ezali komonana euti na ba données ya démonstration.",
-  "Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.":"Ntina: mobombi mbongo kaka nde akoki kondimisa kofuta nsima ya botali. Interface oyo etindaka mbongo te.",
-  "Annuaire des participants et suivi des demandes envoyées.":"Liste ya bandimi mpe bolandi ya masengi oyo etindami.",
-  "à traiter":"ya kosala",
-  "Une opération sensible ne peut être validée qu'après accord du président et du trésorier.":"Mosala ya ntina endimami kaka nsima ya mokambi mpe mobombi mbongo kondima yango.",
-  "Validée":"Endimami",
-  "Accord Président :":"Bondimi ya mokambi :",
-  "Accord Trésorier :":"Bondimi ya mobombi mbongo :",
-  "Oui":"Iyo",
-  "Non":"Te",
-  "Double validation terminée dans la démo.":"Bondimi mibale esili na démonstration.",
-  "Groupe":"Etuluku",
-  "Responsable":"Mokambi",
-  "Clôturer":"Kokanga",
-  "Clôturé":"Ekangami",
-  "Français":"Français",
-  "Lingala":"Lingala",
-  "Zone géographique":"Esika ya géographie",
-  "Rejeter":"Koboya",
-  "Confirmer":"Kondimisa",
-  "Échéance :":"Mokolo ya kofuta :"
-});
-
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
-const getLanguage = (): AppLanguage => { if (typeof window === "undefined") return "fr"; const saved = window.localStorage.getItem("tontine-language"); return saved === "ln" || saved === "sw" ? saved : "fr"; };
+const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const french = reverseDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? clean;
-  const translated = language === "fr" ? french : language === "ln"
-    ? (dictionary[clean] ?? dictionary[french] ?? clean)
-    : (swahiliDictionary[clean] ?? swahiliDictionary[french] ?? clean);
+  const translated = language === "ln" ? (dictionary[clean] ?? clean) : (reverseDictionary[clean] ?? clean);
   return translated === clean ? value : value.replace(clean, translated);
 }
 
@@ -228,14 +203,6 @@ export function applyLanguageToDocument(language: AppLanguage) {
 }
 
 let observer: MutationObserver | undefined;
-function translateAttributes(root: ParentNode, language: AppLanguage) {
-  root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
-    for (const attr of ["placeholder", "aria-label", "title"]) {
-      const value = element.getAttribute(attr);
-      if (value) element.setAttribute(attr, translateText(value, language));
-    }
-  });
-}
 export function observeLanguageChanges() {
   if (typeof document === "undefined" || observer) return;
   observer = new MutationObserver((records) => {
@@ -245,13 +212,6 @@ export function observeLanguageChanges() {
         const textNode = record.target as Text;
         const next = translateText(textNode.nodeValue ?? "", language);
         if (next !== textNode.nodeValue) textNode.nodeValue = next;
-      }
-      if (record.type === "attributes" && record.target instanceof HTMLElement) {
-        const attr = record.attributeName;
-        if (attr) {
-          const value = record.target.getAttribute(attr);
-          if (value) record.target.setAttribute(attr, translateText(value, language));
-        }
       }
       record.addedNodes.forEach((added) => {
         if (added.nodeType === Node.TEXT_NODE) {
@@ -264,12 +224,11 @@ export function observeLanguageChanges() {
             const next = translateText(child.nodeValue ?? "", language);
             if (next !== child.nodeValue) child.nodeValue = next;
           }
-          translateAttributes(added, language);
         }
       });
     }
   });
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
