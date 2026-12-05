@@ -239,7 +239,8 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [x] Prototype HTML et moteur JavaScript historique conservés temporairement dans `src/app/legacy-markup.ts` et `src/app/legacy-runtime.ts`.
 - [x] Configuration TypeScript et Tailwind orientée vers `src/`.
 - [ ] Extraction progressive des vues en composants React typés.
-- [ ] Création des dossiers `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
+- [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
+- [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
 - [ ] Harmonisation stricte CDF uniquement et français/lingala.
 - [ ] Mise en place et vérification de la PWA.
 
