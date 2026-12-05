@@ -75,7 +75,7 @@ test("l'administration permet de gérer un compte de démonstration", async ({ p
   await page.goto("/");
   await page.locator("#space-btn-admin").click();
   await expect(page.getByRole("heading", { name: "Supervision de TONTINE PLUS" })).toBeVisible();
-  await page.getByRole("button", { name: "Utilisateurs" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Utilisateurs", exact: true }).click();
   await page.getByRole("button", { name: "Actif · Modifier" }).first().click();
   await expect(page.getByRole("button", { name: "Suspendu · Modifier" }).first()).toBeVisible();
 });
@@ -158,7 +158,7 @@ test("la devise USD est également appliquée aux vues Responsable et Administra
   await page.getByRole("button", { name: "Trésorerie", exact: true }).click();
   await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
   await page.locator("#space-btn-admin").click();
-  await page.getByRole("button", { name: "Groupes", exact: true }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Groupes", exact: true }).click();
   await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
 });
 
@@ -197,7 +197,7 @@ test("le formulaire de cotisation adapte le montant à la devise choisie", async
 test("le responsable publie une annonce et traite une réclamation", async ({ page }) => {
   await page.goto("/");
   await page.locator("#space-btn-bureau").click();
-  await page.getByRole("button", { name: "Annonces & réclamations" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Annonces & réclamations", exact: true }).click();
   await page.getByLabel("Titre", { exact: true }).fill("Rappel de cotisation");
   await page.getByLabel("Message", { exact: true }).fill("Merci de payer avant le 15 décembre.");
   await page.getByRole("button", { name: "Publier l’annonce" }).click();
@@ -211,7 +211,7 @@ test("la langue Lingala couvre aussi les espaces Responsable et Administration",
   await page.locator("#lang-select").selectOption("ln");
   await page.locator("#space-btn-bureau").click();
   await expect(page.getByRole("heading", { name: "Boyangeli ya bituluku" })).toBeVisible();
-  await page.getByRole("button", { name: "Mayebisi mpe bambela" }).click();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Mayebisi mpe bambela", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Kobimisa mayebisi" })).toBeVisible();
   await page.locator("#space-btn-admin").click();
   await expect(page.getByRole("heading", { name: "Bolandi ya TONTINE PLUS" })).toBeVisible();
@@ -296,7 +296,7 @@ test("les six écrans de l'administration sont accessibles depuis le menu latér
   ] as const;
 
   for (const [navigationLabel, heading] of screens) {
-    await page.getByRole("button", { name: navigationLabel, exact: true }).click();
+    await page.locator("#main-sidebar").getByRole("button", { name: navigationLabel, exact: true }).click();
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
 });
