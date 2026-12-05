@@ -1,3 +1,5 @@
+import { bottomNavigationBySpace } from "../components/navigation/navigation-config";
+
 // @ts-nocheck
 // Couche de compatibilité temporaire : les interactions du prototype sont conservées
 // pendant leur migration progressive vers des composants React/TypeScript.
@@ -769,24 +771,7 @@ const EXCHANGE_RATE = 2850;
 function renderBottomNavigation() {
     const container = document.getElementById('bottom-navigation-items');
     if (!container) return;
-    const menus = {
-        membre: [
-            { id: 'accueil', label: 'Accueil', icon: 'house' },
-            { id: 'tontines', label: 'Tontines', icon: 'layers' },
-            { id: 'cotiser', label: 'Cotiser', icon: 'wallet' },
-            { id: 'echeances', label: 'Tours', icon: 'calendar-days' },
-            { id: 'membres', label: 'Membres', icon: 'users' }
-        ],
-        bureau: [
-            { id: 'bureau-overview', label: 'Accueil', icon: 'layout-dashboard' },
-            { id: 'bureau-tresorier', label: 'Trésorerie', icon: 'wallet' },
-            { id: 'bureau-sensible', label: 'Opérations', icon: 'shield-check' }
-        ],
-        admin: [
-            { id: 'admin-overview', label: 'Supervision', icon: 'activity' }
-        ]
-    };
-    const items = menus[activeSpace] || menus.membre;
+    const items = bottomNavigationBySpace[activeSpace] || bottomNavigationBySpace.membre;
     container.style.gridTemplateColumns = `repeat(${items.length}, minmax(0, 1fr))`;
     container.innerHTML = items.map(item => {
         const active = activeSubView === item.id || (activeSpace === 'admin' && item.id === 'admin-overview');
