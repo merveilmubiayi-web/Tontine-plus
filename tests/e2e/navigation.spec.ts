@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 test("l'espace membre et les composants principaux s'affichent", async ({ page }) => {
+  page.on("pageerror", (error) => console.log("BROWSER_PAGE_ERROR", error.stack || error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") console.log("BROWSER_CONSOLE_ERROR", message.text());
+  });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  const response = await page.goto("/");
+  console.log("PAGE_RESPONSE", response?.status());
+  console.log("BODY_TEXT", (await page.locator("body").innerText()).slice(0, 1200));
 
   await expect(page.locator("#main-sidebar")).toBeAttached();
   await expect(page.locator("#header-page-title")).toHaveText("Tableau de bord");
