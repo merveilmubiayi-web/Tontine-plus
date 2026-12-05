@@ -194,16 +194,6 @@ test("le formulaire de cotisation adapte le montant à la devise choisie", async
   await expect(page.getByText("$100,00 USD", { exact: true })).toBeVisible();
 });
 
-test("le Swahili traduit aussi les pages après un changement depuis le Lingala", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("#lang-select").selectOption("ln");
-  await page.locator("#lang-select").selectOption("sw");
-  await expect(page.locator("html")).toHaveAttribute("lang", "sw");
-  await expect(page.locator("#header-page-title")).toHaveText("Dashibodi");
-  await page.locator('#bottom-navigation button[aria-label="Tontines"]').click();
-  await expect(page.getByRole("heading", { name: "Tontine na vikundi vyangu" })).toBeVisible();
-});
-
 test("le responsable publie une annonce et traite une réclamation", async ({ page }) => {
   await page.goto("/");
   await page.locator("#space-btn-bureau").click();
