@@ -7,11 +7,12 @@ export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
 const dictionary: Record<string, string> = {
-  "Espace de la plateforme":"Esika ya plateforme",
-  "Espaces de la plateforme":"Bisika ya plateforme",
   "Espace 1 — Membre":"Esika 1 — Mondimi",
   "Espace 2 — Président & Trésorier":"Esika 2 — Mokambi & Mobombi mbongo",
   "Espace 3 — Admin Général":"Esika 3 — Mokambi monene",
+  "Espace 1 : Membre":"Esika 1 : Mondimi",
+  "Espace 2 : Président & Trésorier":"Esika 2 : Bakambi",
+  "Espace 3 : Admin Général":"Esika 3 : Mokambi monene",
   "Tableau de bord":"Etanda ya botali",
   "Mes tontines":"Ba tontine na ngai",
   "Déclarer une cotisation":"Kosakola mbongo ya lisungi",
@@ -37,7 +38,7 @@ const dictionary: Record<string, string> = {
   "Contrôle des cotisations":"Botali ya kofuta",
   "Confirmer":"Kondimisa",
   "Rejeter":"Koboya",
-  "Double validation obligatoire":"Bondimi mibale ezali obligatoire",
+  "Double validation obligatoire":"Bondimi mibale esengeli",
   "Administration générale":"Boyangeli monene",
   "Supervision de TONTINE PLUS":"Bolandi ya TONTINE PLUS",
   "Vue globale":"Botali ya mobimba",
@@ -63,7 +64,7 @@ const dictionary: Record<string, string> = {
   "Membre actif":"Mondimi oyo azali kosala",
   "En retard":"Na retard",
   "Confirmée":"Endimami",
-  "Rejetée":"Eboyi",
+  "Rejetée":"Eboyami",
   "Déclarée":"Esakolami",
   "En attente de validation":"Ezali kozela bondimi",
   "Français":"Lingala",
@@ -99,44 +100,46 @@ const dictionary: Record<string, string> = {
   "Retour à l'application":"Kozonga na application",
   "Bon retour":"Boyei malamu lisusu",
   "Rejoignez TONTINE PLUS":"Yaka na TONTINE PLUS",
+  "Transparence des cotisations":"Polele ya mbongo ya lisungi",
+  "Likelemba & cotisations en RDC":"Likelemba mpe mbongo ya lisungi na RDC",
+  "Suivez les déclarations, les validations et l'ordre des bénéficiaires dans un espace clair.":"Landela masakola, bondimi mpe molongo ya bato oyo bazwaka mbongo.",
+  "Votre numéro de téléphone sera votre identifiant principal.":"Numéro ya telefone na yo ekozala elembo ya kokota.",
+  "Retrouvez vos groupes, cotisations et échéances.":"Zwa lisusu bituluku, mbongo ya lisungi mpe mikolo ya kofuta.",
+  "Indiquez votre numéro pour démarrer la récupération du compte.":"Kotisa numéro na yo mpo na kobanda kozongisa compte.",
+  "Les deux mots de passe ne correspondent pas.":"Ba mot de passe mibale ekokani te.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Mot de passe esengeli kozala na bilembo ata 8.",
   "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.":"Connexion ya démonstration: authentification ekosalema tango serveur ekokɔtisama.",
   "Inscription de démonstration : aucun compte réel n'a été créé.":"Inscription ya démonstration: compte ya solo esalemi naino te.",
-  "Adresse e-mail":"Adresse ya email",
-  "(facultative)":"(soki olingi)",
-  "8 caractères minimum":"Mikanda 8 to koleka",
 };
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const getLanguage = (): AppLanguage => { if (typeof window === "undefined") return "fr"; const saved = window.localStorage.getItem("tontine-language"); return saved === "ln" || saved === "sw" ? saved : "fr"; };
+const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const translated = language === "ln" ? (dictionary[clean] ?? reverseSwahiliDictionary[clean]) : language === "sw" ? (swahiliDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? reverseDictionary[clean]) : (reverseDictionary[clean] ?? reverseSwahiliDictionary[clean]);
+  const translated = language === "ln" ? dictionary[clean] : reverseDictionary[clean];
   return translated ? value.replace(clean, translated) : value;
 }
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
   document.documentElement.lang = language;
-  const walk = (root: ParentNode) => {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-      if (node.parentElement?.closest("script,style,svg,[data-no-translate]")) continue;
-      const current = node.nodeValue ?? "";
-      const next = translateText(current, language);
-      if (next !== current) node.nodeValue = next;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement?.closest("script,style,svg,[data-no-translate]")) continue;
+    const current = node.nodeValue ?? "";
+    const next = translateText(current, language);
+    if (next !== current) node.nodeValue = next;
+  }
+  document.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      const value = element.getAttribute(attr);
+      if (value) element.setAttribute(attr, translateText(value, language));
     }
-    root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title],label[for]").forEach((el) => {
-      for (const attr of ["placeholder", "aria-label", "title"]) {
-        const value = el.getAttribute(attr);
-        if (value) el.setAttribute(attr, translateText(value, language));
-      }
-    });
-  };
-  walk(document.body);
+  });
   window.localStorage.setItem("tontine-language", language);
   window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: language }));
 }
@@ -148,16 +151,16 @@ export function observeLanguageChanges() {
     const language = getLanguage();
     for (const record of records) {
       if (record.type === "characterData" && record.target.nodeType === Node.TEXT_NODE) {
-        const node = record.target as Text;
-        const next = translateText(node.nodeValue ?? "", language);
-        if (next !== node.nodeValue) node.nodeValue = next;
+        const textNode = record.target as Text;
+        const next = translateText(textNode.nodeValue ?? "", language);
+        if (next !== textNode.nodeValue) textNode.nodeValue = next;
       }
-      record.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.TEXT_NODE) {
-          const next = translateText(node.nodeValue ?? "", language);
-          if (next !== node.nodeValue) node.nodeValue = next;
-        } else if (node instanceof HTMLElement) {
-          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      record.addedNodes.forEach((added) => {
+        if (added.nodeType === Node.TEXT_NODE) {
+          const next = translateText(added.nodeValue ?? "", language);
+          if (next !== added.nodeValue) added.nodeValue = next;
+        } else if (added instanceof HTMLElement) {
+          const walker = document.createTreeWalker(added, NodeFilter.SHOW_TEXT);
           let child: Node | null;
           while ((child = walker.nextNode())) {
             const next = translateText(child.nodeValue ?? "", language);
@@ -172,7 +175,7 @@ export function observeLanguageChanges() {
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
   const amount = currency === "USD" ? amountCdf / DEMO_CDF_PER_USD : amountCdf;
-  const formatted = amount.toLocaleString("fr-FR", { maximumFractionDigits: currency === "USD" ? 2 : 0 });
+  const formatted = amount.toLocaleString("fr-FR", { minimumFractionDigits: currency === "USD" ? 2 : 0, maximumFractionDigits: currency === "USD" ? 2 : 0 });
   return currency === "USD" ? `$${formatted} USD` : `${formatted} CDF`;
 }
 
@@ -180,7 +183,10 @@ export function useAppCurrency() {
   const [currency, setCurrency] = useState<AppCurrency>("CDF");
   useEffect(() => {
     setCurrency(getCurrency());
-    const update = (event: Event) => { const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail; setCurrency(typeof detail === "string" ? detail : detail?.currency ?? getCurrency()); };
+    const update = (event: Event) => {
+      const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail;
+      setCurrency(typeof detail === "string" ? detail : detail?.currency ?? getCurrency());
+    };
     window.addEventListener("tontine:currency-change", update);
     return () => window.removeEventListener("tontine:currency-change", update);
   }, []);
