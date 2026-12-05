@@ -223,7 +223,7 @@ test("le formulaire d'inscription valide le téléphone et la confirmation du mo
   await page.goto("/inscription");
   const phone = page.getByLabel("Numéro de téléphone");
   await phone.fill("pas-un-numero");
-  await expect(phone).toBeInvalid();
+  expect(await phone.evaluate((input) => (input as HTMLInputElement).validity.valid)).toBe(false);
   await phone.fill("+243 812 000 000");
   await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
   await page.getByLabel("Confirmer le mot de passe").fill("AutreMotDePasse!");
