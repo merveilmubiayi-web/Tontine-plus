@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, CalendarDays, Home, Layers, Users, Wallet, LayoutDashboard, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Activity, CalendarDays, Home, Layers, Users, Wallet, LayoutDashboard, ShieldCheck, FileCheck2, Megaphone, type LucideIcon } from "lucide-react";
 import { bottomNavigationBySpace, type TontineSpace } from "./navigation-config";
 
 declare global {
@@ -13,7 +13,7 @@ declare global {
 
 const icons: Record<string, LucideIcon> = {
   house: Home, layers: Layers, wallet: Wallet, "calendar-days": CalendarDays,
-  users: Users, "layout-dashboard": LayoutDashboard, "shield-check": ShieldCheck, activity: Activity,
+  users: Users, "layout-dashboard": LayoutDashboard, "shield-check": ShieldCheck, activity: Activity, "file-check-2": FileCheck2, megaphone: Megaphone,
 };
 
 export function BottomNavigation() {
