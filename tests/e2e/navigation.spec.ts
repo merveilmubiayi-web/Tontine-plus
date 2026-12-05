@@ -331,6 +331,8 @@ test("la navigation s’adapte aux formats téléphone, tablette et ordinateur",
 
 test("le swahili traduit les trois espaces et reste sélectionné après navigation", async ({ page }) => {
   await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await expect(page.getByRole("heading", { name: "Etanda ya botali" })).toBeVisible();
   await page.locator("#lang-select").selectOption("sw");
   await expect(page.locator("#header-lang-label")).toHaveText("SW");
   await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
@@ -338,6 +340,8 @@ test("le swahili traduit les trois espaces et reste sélectionné après navigat
   await expect(page.getByRole("heading", { name: "Usimamizi wa vikundi" })).toBeVisible();
   await page.locator("#space-btn-admin").click();
   await expect(page.getByRole("heading", { name: "Uangalizi wa TONTINE PLUS" })).toBeVisible();
+  await page.locator("#main-sidebar").getByRole("button", { name: "Paramètres", exact: true }).click();
+  await expect(page.getByLabel("Langue principale")).toHaveValue("sw");
   await page.reload();
   await expect(page.locator("#lang-select")).toHaveValue("sw");
   await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
