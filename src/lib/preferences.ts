@@ -188,6 +188,18 @@ Object.assign(dictionary, {
   "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.":"Boyangeli ba tontine, ba cotisations mpe ba tours ya TONTINE+."
 });
 
+Object.assign(dictionary, {
+  "Mbote, Bienvenue 👋":"Mbote, Boyei malamu 👋",
+  "1. Déclarée":"1. Esakolami","2. En attente":"2. Ezali kozela","3. Confirmée":"3. Endimami","4. Rejetée":"4. Eboyami","5. En retard":"5. Na retard",
+  "Tontine rotative":"Tontine ya kobaluka","Cotisation organisation":"Lifuti ya organisation","Cagnotte événement":"Mbongo ya événement",
+  "Hebdomadaire":"Pɔsɔ na pɔsɔ","Mensuelle":"Sanza na sanza","Bimensuelle":"Mbala mibale na sanza","Président":"Mokambi","Trésorier":"Mobombi mbongo",
+  "Ordre des membres et bénéficiaires":"Molongo ya bandimi mpe ba bénéficiaires","Montant versé (USD)":"Mbongo efutami (USD)",
+  "Annonces & réclamations":"Mayebisi mpe bambela","Publier une annonce":"Kobimisa mayebisi","Informez les membres d’un groupe sur les échéances et les décisions":"Yebisa bandimi ya etuluku mikolo ya kofuta mpe mikano",
+  "Groupe":"Etuluku","Titre":"Motó","Message":"Sango","Publier l’annonce":"Kobimisa mayebisi","Votre message aux membres...":"Sango na yo mpo na bandimi...",
+  "Réclamations des membres":"Bambela ya bandimi","Suivez les demandes et clôturez celles qui sont traitées":"Landela masengi mpe silisa oyo esili kosalema",
+  "Marquer comme résolue":"Kotya elembo ete esili","Annonce publiée dans cette démonstration.":"Mayebisi ebimisami na démonstration oyo.",
+  "Résolue":"Esili","En cours":"Ezali kosalema"
+});
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
 const getLanguage = (): AppLanguage => { if (typeof window === "undefined") return "fr"; const saved = window.localStorage.getItem("tontine-language"); return saved === "ln" || saved === "sw" ? saved : "fr"; };
