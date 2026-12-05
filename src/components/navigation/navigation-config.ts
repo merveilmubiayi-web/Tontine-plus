@@ -68,8 +68,12 @@ export const bottomNavigationBySpace: Record<TontineSpace, NavigationItem[]> = {
     { id: "bureau-overview", label: "Accueil", icon: "layout-dashboard" },
     { id: "bureau-tresorier", label: "Trésorerie", icon: "wallet" },
     { id: "bureau-sensible", label: "Opérations", icon: "shield-check" },
+    { id: "bureau-community", label: "Annonces", icon: "megaphone" },
   ],
   admin: [
     { id: "admin-overview", label: "Supervision", icon: "activity" },
+    { id: "admin-users", label: "Utilisateurs", icon: "users" },
+    { id: "admin-groups", label: "Groupes", icon: "layers" },
+    { id: "admin-claims", label: "Réclamations", icon: "file-check-2" },
   ],
 };
