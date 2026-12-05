@@ -195,7 +195,7 @@ const EXCHANGE_RATE = 2850;
             activeSubView = viewId;
             if (space === 'membre') {
                 ['accueil', 'tontines', 'cotiser', 'echeances', 'membres'].forEach(v => {
-                    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
+                    document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewId);
                 });
                 const titles = {
                     accueil: "Tableau de bord",
@@ -204,7 +204,8 @@ const EXCHANGE_RATE = 2850;
                     echeances: "Calendrier des échéances",
                     membres: "Membres & Réclamations"
                 };
-                document.getElementById('header-page-title').textContent = titles[viewId] || "Espace Membre";
+                const pageTitle = document.getElementById('header-page-title');
+                if (pageTitle) pageTitle.textContent = titles[viewId] || "Espace Membre";
             } else if (space === 'bureau') {
                 ['bureau-overview', 'bureau-tresorier', 'bureau-sensible'].forEach(v => {
                     document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
@@ -220,7 +221,8 @@ const EXCHANGE_RATE = 2850;
                     'bureau-tresorier': "Espace Trésorier",
                     'bureau-sensible': "Opérations sensibles"
                 };
-                document.getElementById('header-page-title').textContent = titles[viewId] || "Président & Trésorier";
+                const pageTitle = document.getElementById('header-page-title');
+                if (pageTitle) pageTitle.textContent = titles[viewId] || "Président & Trésorier";
             }
             if (window.lucide) window.lucide.createIcons();
             renderBottomNavigation();
