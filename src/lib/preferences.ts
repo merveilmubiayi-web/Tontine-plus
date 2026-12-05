@@ -267,6 +267,20 @@ export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency
   return currency === "USD" ? `$${formatted} USD` : `${formatted} CDF`;
 }
 
+export function useAppLanguage() {
+  const [language, setLanguage] = useState<AppLanguage>("fr");
+  useEffect(() => {
+    setLanguage(getLanguage());
+    const update = (event: Event) => {
+      const detail = (event as CustomEvent<AppLanguage>).detail;
+      setLanguage(detail === "ln" ? "ln" : "fr");
+    };
+    window.addEventListener("tontine:language-change", update);
+    return () => window.removeEventListener("tontine:language-change", update);
+  }, []);
+  return language;
+}
+
 export function useAppCurrency() {
   const [currency, setCurrency] = useState<AppCurrency>("CDF");
   useEffect(() => {
