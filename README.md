@@ -193,8 +193,8 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Base Next.js déplacée dans `src/app/`.
 - [x] Alias TypeScript et analyse Tailwind configurés pour `src/`.
 - [x] Dossiers racines de composants, fonctionnalités, bibliothèques, mocks, types, i18n et tests initialisés.
-- [x] Configuration commune de navigation mobile centralisée dans `src/components/navigation/navigation-config.ts`.
-- [x] Navigation mobile historique branchée sur cette configuration partagée.
+- [x] Configuration commune des espaces, du menu latéral et de la navigation mobile centralisée dans `src/components/navigation/navigation-config.ts`.
+- [x] Menus historiques du prototype branchés sur cette configuration partagée.
 - [ ] Extraction du menu latéral et de l'en-tête en composants React.
 - [ ] Migration progressive des écrans Membre, Responsable et Administration.
 - [ ] Validation complète par build, lint et tests.
