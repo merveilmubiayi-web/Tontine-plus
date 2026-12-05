@@ -25,7 +25,8 @@ const statusClass: Record<ContributionStatus, string> = {
 };
 
 export function MemberContributionsView() {
-  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+  const currency = useAppCurrency();
+  const money = (amount: number) => formatCdf(amount, currency);
   const [items, setItems] = useState(initialContributions);
   const [groupId, setGroupId] = useState(String(demoGroups[0].id));
   const [operator, setOperator] = useState("M-Pesa");
@@ -114,7 +115,8 @@ export function MemberContributionsView() {
 }
 
 export function MemberScheduleView() {
-  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+  const currency = useAppCurrency();
+  const money = (amount: number) => formatCdf(amount, currency);
   return <div className="space-y-5">
     <header><h2 className="text-xl font-extrabold text-slate-900">Échéances et ordre des bénéficiaires</h2><p className="mt-1 text-xs text-slate-500">Calendrier de démonstration des prochains versements et des tours.</p></header>
     <div className="grid gap-4 md:grid-cols-2">
@@ -133,7 +135,8 @@ export function MemberScheduleView() {
 }
 
 export function MemberCommunityView() {
-  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+  const currency = useAppCurrency();
+  const money = (amount: number) => formatCdf(amount, currency);
   const [claims, setClaims] = useState([{ id: 1, subject: "Justificatif du tour #5 en attente", message: "J'ai transmis ma capture M-Pesa.", status: "En cours" }]);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
