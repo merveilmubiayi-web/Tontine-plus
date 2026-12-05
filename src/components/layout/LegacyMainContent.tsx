@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
 import { MemberDashboard } from "../../features/members/components/MemberDashboard";
 import { MemberGroupsView } from "../../features/members/components/MemberGroupsView";
 import { MemberContributionsView, MemberScheduleView, MemberCommunityView } from "../../features/members/components/MemberActivityViews";
 import { AdminWorkspaceView, BureauWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
-import { legacyMainClassName, legacyMainContentMarkup } from "../../app/legacy-shell-markup";
+
+type Space = "membre" | "bureau" | "admin";
+type View = "accueil" | "tontines" | "cotiser" | "echeances" | "membres" | "bureau-overview" | "bureau-tresorier" | "bureau-sensible" | "bureau-community" | "admin-overview" | "admin-users" | "admin-groups" | "admin-claims" | "admin-audit" | "admin-settings";
 
 declare global {
   interface Window {
@@ -15,38 +16,44 @@ declare global {
 }
 
 export function LegacyMainContent() {
-  const [dashboardRoot, setDashboardRoot] = useState<HTMLElement | null>(null);
-  const [groupsRoot, setGroupsRoot] = useState<HTMLElement | null>(null);
-  const [contributionsRoot, setContributionsRoot] = useState<HTMLElement | null>(null);
-  const [scheduleRoot, setScheduleRoot] = useState<HTMLElement | null>(null);
-  const [communityRoot, setCommunityRoot] = useState<HTMLElement | null>(null);
-  const [bureauRoot, setBureauRoot] = useState<HTMLElement | null>(null);
-  const [adminRoot, setAdminRoot] = useState<HTMLElement | null>(null);
+  const [space, setSpace] = useState<Space>("membre");
+  const [view, setView] = useState<View>("accueil");
 
   useEffect(() => {
-    setDashboardRoot(document.getElementById("member-dashboard-react-root"));
-    setGroupsRoot(document.getElementById("member-groups-react-root"));
-    setContributionsRoot(document.getElementById("member-contributions-react-root"));
-    setScheduleRoot(document.getElementById("member-schedule-react-root"));
-    setCommunityRoot(document.getElementById("member-community-react-root"));
-    setBureauRoot(document.getElementById("bureau-workspace-react-root"));
-    setAdminRoot(document.getElementById("admin-workspace-react-root"));
+    const onNavigation = (event: Event) => {
+      const detail = (event as CustomEvent<{ space?: Space; view?: View }>).detail;
+      if (detail?.space) setSpace(detail.space);
+      if (detail?.view) setView(detail.view);
+    };
+    window.addEventListener("tontine:navigation-change", onNavigation);
+    // Initialize only after the navigation listener is ready.
+    window.initializeTontineLegacy?.();
+    return () => window.removeEventListener("tontine:navigation-change", onNavigation);
   }, []);
 
-  useEffect(() => {
-    if (dashboardRoot) window.initializeTontineLegacy?.();
-  }, [dashboardRoot]);
-
   return (
-    <main className={legacyMainClassName}>
-      <div dangerouslySetInnerHTML={{ __html: legacyMainContentMarkup }} />
-      {dashboardRoot ? createPortal(<MemberDashboard />, dashboardRoot) : null}
-      {groupsRoot ? createPortal(<MemberGroupsView />, groupsRoot) : null}
-      {contributionsRoot ? createPortal(<MemberContributionsView />, contributionsRoot) : null}
-      {scheduleRoot ? createPortal(<MemberScheduleView />, scheduleRoot) : null}
-      {communityRoot ? createPortal(<MemberCommunityView />, communityRoot) : null}
-      {bureauRoot ? createPortal(<BureauWorkspaceView />, bureauRoot) : null}
-      {adminRoot ? createPortal(<AdminWorkspaceView />, adminRoot) : null}
+    <main className="flex-1 min-w-0 space-y-6 px-4 pb-24 pt-5 sm:px-6 lg:pb-10" aria-live="polite">
+      <div id="space-membre" className={space === "membre" ? "space-y-6" : "hidden"}>
+        <section id="view-accueil" className={view === "accueil" ? "space-y-6" : "hidden"}><MemberDashboard /></section>
+        <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}><MemberGroupsView /></section>
+        <section id="view-cotiser" className={view === "cotiser" ? "space-y-5" : "hidden"}><MemberContributionsView /></section>
+        <section id="view-echeances" className={view === "echeances" ? "space-y-5" : "hidden"}><MemberScheduleView /></section>
+        <section id="view-membres" className={view === "membres" ? "space-y-5" : "hidden"}><MemberCommunityView /></section>
+      </div>
+      <div id="space-bureau" className={space === "bureau" ? "space-y-6" : "hidden"}>
+        <section id="view-bureau-overview" className={view === "bureau-overview" ? "block" : "hidden"}><BureauWorkspaceView /></section>
+        <section id="view-bureau-tresorier" className={view === "bureau-tresorier" ? "block" : "hidden"}><BureauWorkspaceView /></section>
+        <section id="view-bureau-sensible" className={view === "bureau-sensible" ? "block" : "hidden"}><BureauWorkspaceView /></section>
+        <section id="view-bureau-community" className={view === "bureau-community" ? "block" : "hidden"}><BureauWorkspaceView /></section>
+      </div>
+      <div id="space-admin" className={space === "admin" ? "space-y-6" : "hidden"}>
+        <section id="view-admin-overview" className={view === "admin-overview" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-users" className={view === "admin-users" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-groups" className={view === "admin-groups" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-claims" className={view === "admin-claims" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-audit" className={view === "admin-audit" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-settings" className={view === "admin-settings" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+      </div>
     </main>
   );
 }
