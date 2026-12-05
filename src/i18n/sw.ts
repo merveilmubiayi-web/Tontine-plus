@@ -14,4 +14,17 @@ export const swahiliDictionary: Record<string, string> = {
   "Annonces & réclamations":"Matangazo na malalamiko","Publier une annonce":"Chapisha tangazo","Informez les membres d’un groupe sur les échéances et les décisions":"Wajulishe wanachama kuhusu tarehe za malipo na maamuzi","Groupe":"Kikundi","Titre":"Kichwa","Message":"Ujumbe","Publier l’annonce":"Chapisha tangazo","Votre message aux membres...":"Ujumbe wako kwa wanachama...","Réclamations des membres":"Malalamiko ya wanachama","Suivez les demandes et clôturez celles qui sont traitées":"Fuatilia maombi na funga yale yaliyoshughulikiwa","Marquer comme résolue":"Weka alama kuwa limetatuliwa","Annonce publiée dans cette démonstration.":"Tangazo limechapishwa katika onyesho hili.",
   "Mbote, Bienvenue 👋":"Habari, karibu 👋","1. Déclarée":"1. Imewasilishwa","2. En attente":"2. Inasubiri","3. Confirmée":"3. Imethibitishwa","4. Rejetée":"4. Imekataliwa","5. En retard":"5. Imechelewa",
   "Tontine rotative":"Tontine ya mzunguko","Cotisation organisation":"Mchango wa shirika","Cagnotte événement":"Mfuko wa tukio","Hebdomadaire":"Kila wiki","Mensuelle":"Kila mwezi","Bimensuelle":"Mara mbili kwa mwezi","Président":"Mwenyekiti","Trésorier":"Mweka hazina","Cycle":"Mzunguko","Ordre des membres et bénéficiaires":"Mpangilio wa wanachama na wanufaika","Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.":"Muhimu: mweka hazina pekee ndiye anayeweza kuthibitisha malipo baada ya ukaguzi. Hakuna uhamisho wa fedha unaofanywa na kiolesura hiki.",
+  "Votre numéro de téléphone sera votre identifiant principal.":"Nambari yako ya simu itakuwa kitambulisho chako kikuu.",
+  "Retrouvez vos groupes, cotisations et échéances.":"Fikia vikundi, michango na tarehe zako za malipo.",
+  "Récupération":"Urejeshaji",
+  "Indiquez votre numéro pour démarrer la récupération du compte.":"Weka nambari yako kuanza kurejesha akaunti.",
+  "Continuer":"Endelea",
+  "Les deux mots de passe ne correspondent pas.":"Nywila mbili hazilingani.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Nenosiri lazima liwe na angalau herufi 8.",
+  "Demande de récupération simulée. Le service SMS sera connecté à l'étape backend.":"Ombi la kurejesha ni la mfano. Huduma ya SMS itaunganishwa katika hatua ya backend.",
+  "8 caractères minimum":"Angalau herufi 8",
+  "Masquer le mot de passe":"Ficha nenosiri",
+  "Afficher le mot de passe":"Onyesha nenosiri",
+  "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.":"Kuingia kwa mfano: uthibitishaji utawezeshwa seva itakapounganishwa.",
+  "Inscription de démonstration : aucun compte réel n'a été créé.":"Usajili wa mfano: akaunti halisi haijaundwa."
 };
