@@ -257,7 +257,7 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Extraction progressive des vues en composants React typés.
 - [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
 - [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
-- [ ] Harmonisation des devises CDF/USD et des langues français/lingala/.
+- [ ] Harmonisation des devises CDF/USD et des langues français/lingala.
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
@@ -408,7 +408,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 | 8. Administration | Utilisateurs, groupes, réclamations, abonnements, statistiques, audit et paramètres | L'administrateur supervise la plateforme sans contourner les autorisations |
 | 9. Modèle de données | Types métier, validations, règles de calcul et données CDF | Les données métier sont cohérentes, validées et indépendantes des écrans |
 | 10. Supabase | Auth, schéma SQL, Storage, RLS, migrations et gestion des erreurs | Les données sont persistées et chaque rôle n'accède qu'à ce qu'il est autorisé à voir |
-| 11. Internationalisation | Dictionnaires français/lingala/ et vérification des textes | Tous les parcours sont utilisables dans les trois langues |
+| 11. Internationalisation | Dictionnaires français/lingala et vérification des textes | Tous les parcours sont utilisables dans les deux langues |
 | 12. PWA | Manifeste, icônes validées, Service Worker, installation et mode dégradé | L'application est installable et n'expose pas de données privées dans le cache |
 | 13. Qualité et sécurité | Tests unitaires, intégration, E2E, revue RLS, accessibilité et performance | Les parcours critiques sont testés et les défauts bloquants sont corrigés |
 | 14. Préproduction et livraison | Configuration des environnements, sauvegardes, documentation et déploiement | Une version de production vérifiée est disponible avec procédure d'exploitation |
