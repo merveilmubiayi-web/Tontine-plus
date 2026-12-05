@@ -254,6 +254,9 @@ Object.assign(dictionary, {
 
 Object.assign(dictionary, {
   "Supervision & Statistiques": "Bolandi mpe mituya",
+  "Supervision": "Bolandi",
+  "Annonces": "Mayebisi",
+  "Opérations": "Misala",
   "Journal d’audit": "Buku ya audit",
   "Administration générale": "Boyangeli monene",
   "Gestion des utilisateurs": "Boyangeli basaleli",
