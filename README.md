@@ -198,9 +198,15 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Extraction du menu latéral (`Sidebar.tsx`), de l'en-tête (`Header.tsx`) et de la navigation mobile (`BottomNavigation.tsx`) en composants React.
 - [x] Assemblage de la page d'accueil à partir des composants React, avec conservation temporaire des vues historiques.
 - [x] Ajout de tests unitaires de configuration de navigation et d'un workflow CI.
-- [x] Validation CI : ESLint, vérification TypeScript, 4 tests unitaires, build Next.js et 3 tests navigateur Playwright réussis.
-- [x] Première vue métier convertie en JSX/React natif : tableau de bord Membre (cartes, statuts, actions rapides, listes de tontines et annonces).\n- [ ] Migration progressive des autres écrans Membre, Responsable et Administration vers des vues JSX/React natives.
-- [x] Tests navigateur ajoutés pour le rendu du tableau de bord Membre en CDF et l'ouverture du formulaire de création.\n- [ ] Extension des tests navigateur aux parcours complets de cotisation, validation, réclamation et administration.
+- [x] Socle de validation configuré : ESLint, vérification TypeScript, 4 tests unitaires, build Next.js et Playwright.
+- [ ] Validation E2E finale : les contrôles lint, types, tests unitaires et build ont réussi sur le dernier état vérifié, mais les parcours navigateur doivent encore être stabilisés.
+- [x] Tableau de bord Membre et page Mes tontines convertis en composants React natifs.
+- [x] Parcours Membre : cotisations, justificatifs, échéances, bénéficiaires, annuaire et réclamations en composants React natifs.
+- [x] Espaces Responsable et Administration convertis en composants React natifs avec interactions de démonstration.
+- [x] Barre latérale, en-tête et navigation mobile convertis en JSX natif.
+- [ ] Retrait complet du moteur HTML historique après validation de tous les parcours.
+- [x] Tests navigateur couvrant l'accueil, les groupes, la déclaration de cotisation, l'espace Responsable et l'administration.
+- [ ] Faire passer l'ensemble des tests navigateur et compléter les scénarios de réclamation et double validation.
 
 La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide le lint, les types, les 4 tests unitaires, le build de production et les 3 tests navigateur Playwright (affichage initial, changement d'espace et navigation mobile).
 
@@ -318,7 +324,43 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 
 **Contrôles à exécuter après intégration :** ESLint, TypeScript, tests unitaires, build de production et tests Playwright. Les résultats seront inscrits ici après retour du pipeline.
 
-### Étape 4 — Page « Mes tontines » en React natif\n\n**Travaux livrés :**\n- [x] Liste des groupes déplacée dans un composant React natif.\n- [x] Données fictives isolées dans `src/mocks/groups.ts` et typées.\n- [x] Filtres Tous, Likelemba, Organisations et Cagnottes gérés par l’état React.\n- [x] Détails du groupe, cycle et ordre des membres présentés dans une modale React.\n- [x] Montants des groupes affichés en CDF.\n\n**Résultat attendu :** le membre filtre ses groupes, consulte le montant et la prochaine échéance, puis visualise l’ordre des tours et les statuts des membres.\n\n**Validation :** en attente du pipeline CI après correction du démarrage de l’interface ; ne pas considérer cette étape comme validée tant que les tests navigateur ne passent pas.\n\n### Étapes suivantes — résultats attendus
+### Étape 4 — Page « Mes tontines » en React natif\n\n**Travaux livrés :**\n- [x] Liste des groupes déplacée dans un composant React natif.\n- [x] Données fictives isolées dans `src/mocks/groups.ts` et typées.\n- [x] Filtres Tous, Likelemba, Organisations et Cagnottes gérés par l’état React.\n- [x] Détails du groupe, cycle et ordre des membres présentés dans une modale React.\n- [x] Montants des groupes affichés en CDF.\n\n**Résultat attendu :** le membre filtre ses groupes, consulte le montant et la prochaine échéance, puis visualise l’ordre des tours et les statuts des membres.\n\n**Validation :** en attente du pipeline CI après correction du démarrage de l’interface ; ne pas considérer cette étape comme validée tant que les tests navigateur ne passent pas.\n\n### Étape 5 — Parcours Membre natifs
+
+**Travaux livrés :**
+- [x] Déclaration de cotisation avec groupe, montant CDF, opérateur Mobile Money, référence et sélection de justificatif.
+- [x] Historique des cotisations et distinction entre confirmée, déclarée, en attente et rejetée.
+- [x] Calendrier des échéances et ordre des bénéficiaires par groupe.
+- [x] Annuaire des membres et création locale de réclamations.
+
+**Résultat attendu :** le membre peut parcourir ses groupes, déclarer un paiement, suivre son état, consulter les tours et envoyer une réclamation sans que les données en attente soient comptées comme confirmées.
+
+**Validation :** composants ajoutés ; validation E2E finale en cours.
+
+### Étape 6 — Espaces Responsable et Administration natifs
+
+**Travaux livrés :**
+- [x] Vue Président avec indicateurs, groupes et membres en retard.
+- [x] Volet Trésorier avec confirmation ou rejet simulé des déclarations.
+- [x] Double validation des opérations sensibles par le Président et le Trésorier.
+- [x] Supervision globale, gestion des utilisateurs, groupes, réclamations, audit et paramètres.
+
+**Résultat attendu :** les responsables disposent des écrans de suivi et de contrôle ; l'administrateur dispose des vues globales de supervision.
+
+**Validation :** composants ajoutés ; validation E2E finale en cours.
+
+### Étape 7 — Navigation native et CDF uniquement
+
+**Travaux livrés :**
+- [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
+- [x] Synchronisation des vues par événements React.
+- [x] Suppression des références USD dans les écrans de démonstration et stockage des montants de démonstration en CDF.
+- [x] Sélecteur de langue limité au français et au lingala.
+
+**Résultat attendu :** une interface mobile-first cohérente, avec CDF uniquement et navigation entre les trois espaces.
+
+**Validation :** lint, TypeScript, tests unitaires et build déjà passés sur un état récent ; tests navigateur à finaliser après les derniers changements.
+
+### Étapes suivantes — résultats attendus
 
 | Étape | Travaux prévus | Résultat attendu |
 |---|---|---|
