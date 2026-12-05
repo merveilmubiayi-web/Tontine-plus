@@ -324,7 +324,20 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 
 **Contrôles à exécuter après intégration :** ESLint, TypeScript, tests unitaires, build de production et tests Playwright. Les résultats seront inscrits ici après retour du pipeline.
 
-### Étape 4 — Page « Mes tontines » en React natif\n\n**Travaux livrés :**\n- [x] Liste des groupes déplacée dans un composant React natif.\n- [x] Données fictives isolées dans `src/mocks/groups.ts` et typées.\n- [x] Filtres Tous, Likelemba, Organisations et Cagnottes gérés par l’état React.\n- [x] Détails du groupe, cycle et ordre des membres présentés dans une modale React.\n- [x] Montants des groupes affichés en CDF.\n\n**Résultat attendu :** le membre filtre ses groupes, consulte le montant et la prochaine échéance, puis visualise l’ordre des tours et les statuts des membres.\n\n**Validation :** en attente du pipeline CI après correction du démarrage de l’interface ; ne pas considérer cette étape comme validée tant que les tests navigateur ne passent pas.\n\n### Étape 5 — Parcours Membre natifs
+### Étape 4 — Page « Mes tontines » en React natif
+
+**Travaux livrés :**
+- [x] Liste des groupes déplacée dans un composant React natif.
+- [x] Données fictives isolées dans `src/mocks/groups.ts` et typées.
+- [x] Filtres Tous, Likelemba, Organisations et Cagnottes gérés par l’état React.
+- [x] Détails du groupe, cycle et ordre des membres présentés dans une modale React.
+- [x] Montants des groupes affichés en CDF.
+
+**Résultat attendu :** le membre filtre ses groupes, consulte le montant et la prochaine échéance, puis visualise l’ordre des tours et les statuts des membres.
+
+**Validation :** en attente du pipeline CI après correction du démarrage de l’interface ; ne pas considérer cette étape comme validée tant que les tests navigateur ne passent pas.
+
+### Étape 5 — Parcours Membre natifs
 
 **Travaux livrés :**
 - [x] Déclaration de cotisation avec groupe, montant CDF, opérateur Mobile Money, référence et sélection de justificatif.
