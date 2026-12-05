@@ -526,7 +526,6 @@ const swahiliDictionary: Record<string, string> = {
   "TONTINE+ | Épargne collaborative en RDC": "TONTINE+ | Akiba ya pamoja nchini DRC",
   "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.": "Simamia tontine, michango na zamu za wanufaika kwa TONTINE+."
 };
-const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
 
 const reverseDictionary = Object.fromEntries([...Object.entries(dictionary), ...Object.entries(swahiliDictionary)].map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" || saved === "sw" ? saved : "fr"; };
