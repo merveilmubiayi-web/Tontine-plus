@@ -146,8 +146,9 @@ const EXCHANGE_RATE = 2850;
             activeSubView = subView;
 
             ['membre', 'bureau', 'admin'].forEach(s => {
-                document.getElementById(`space-${s}`).classList.toggle('hidden', s !== space);
+                document.getElementById(`space-${s}`)?.classList.toggle('hidden', s !== space);
                 const btn = document.getElementById(`space-btn-${s}`);
+                if (!btn) return;
                 if (s === space) {
                     btn.className = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
                 } else {
@@ -160,10 +161,12 @@ const EXCHANGE_RATE = 2850;
             const subnavTitle = document.getElementById('sidebar-subnav-title');
             const subnavContainer = document.getElementById('sidebar-subnav-container');
 
-            badge.textContent = config.badge;
-            badge.className = config.badgeClassName;
-            subnavTitle.textContent = config.sidebarTitle;
-            subnavContainer.innerHTML = config.sidebarItems.map(item => {
+            if (badge) {
+                badge.textContent = config.badge;
+                badge.className = config.badgeClassName;
+            }
+            if (subnavTitle) subnavTitle.textContent = config.sidebarTitle;
+            if (subnavContainer) subnavContainer.innerHTML = config.sidebarItems.map(item => {
                 const active = subView === item.id;
                 const action = space === 'admin'
                     ? "toggleSidebar(false);"
@@ -177,7 +180,8 @@ const EXCHANGE_RATE = 2850;
             }).join('');
 
             if (space === 'admin') {
-                document.getElementById('header-page-title').textContent = config.pageTitle;
+                const pageTitle = document.getElementById('header-page-title');
+                if (pageTitle) pageTitle.textContent = config.pageTitle;
             } else {
                 switchSubView(space, subView);
             }
