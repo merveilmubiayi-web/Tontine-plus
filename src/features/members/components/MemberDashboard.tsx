@@ -106,14 +106,14 @@ export function MemberDashboard() {
       <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-extrabold text-slate-900">
-            Comprendre les 5 statuts d'une cotisation
+            Comprendre les 5 statuts d&apos;une cotisation
           </h3>
           <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
             Règle de transparence
           </span>
         </div>
         <p className="text-xs text-slate-500">
-          Une cotisation en attente n'est <strong>jamais</strong> affichée comme de l'argent déjà confirmé.
+          Une cotisation en attente n&apos;est <strong>jamais</strong> affichée comme de l'argent déjà confirmé.
         </p>
         <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-5">
           <StatusCard title="1. Déclarée" description="Soumise avec justificatif." color="sky" />
