@@ -224,6 +224,14 @@ export function applyLanguageToDocument(language: AppLanguage) {
 }
 
 let observer: MutationObserver | undefined;
+function translateAttributes(root: ParentNode, language: AppLanguage) {
+  root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      const value = element.getAttribute(attr);
+      if (value) element.setAttribute(attr, translateText(value, language));
+    }
+  });
+}
 export function observeLanguageChanges() {
   if (typeof document === "undefined" || observer) return;
   observer = new MutationObserver((records) => {
@@ -233,6 +241,13 @@ export function observeLanguageChanges() {
         const textNode = record.target as Text;
         const next = translateText(textNode.nodeValue ?? "", language);
         if (next !== textNode.nodeValue) textNode.nodeValue = next;
+      }
+      if (record.type === "attributes" && record.target instanceof HTMLElement) {
+        const attr = record.attributeName;
+        if (attr) {
+          const value = record.target.getAttribute(attr);
+          if (value) record.target.setAttribute(attr, translateText(value, language));
+        }
       }
       record.addedNodes.forEach((added) => {
         if (added.nodeType === Node.TEXT_NODE) {
@@ -245,11 +260,12 @@ export function observeLanguageChanges() {
             const next = translateText(child.nodeValue ?? "", language);
             if (next !== child.nodeValue) child.nodeValue = next;
           }
+          translateAttributes(added, language);
         }
       });
     }
   });
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
