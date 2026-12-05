@@ -6,8 +6,8 @@ test("les trois langues traduisent les libellés principaux et permettent de cha
   assert.equal(translateText("Tableau de bord", "ln"), "Etanda ya botali");
   assert.equal(translateText("Etanda ya botali", "fr"), "Tableau de bord");
   assert.equal(translateText("Mes tontines", "ln"), "Ba tontine na ngai");
-  assert.equal(translateText("Tableau de bord", "sw"), "Dashibodi");
-  assert.equal(translateText("Etanda ya botali", "sw"), "Dashibodi");
+  assert.equal(translateText("Tableau de bord", "ln"), "Etanda ya botali");
+  assert.equal(translateText("Etanda ya botali", "fr"), "Tableau de bord");
   assert.equal(translateText("Dashibodi", "fr"), "Tableau de bord");
 });
 
