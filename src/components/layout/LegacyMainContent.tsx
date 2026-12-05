@@ -18,7 +18,6 @@ export function LegacyMainContent() {
   const [adminRoot, setAdminRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    console.log("TONTINE_ROOT_LOOKUP", Boolean(document.getElementById("member-dashboard-react-root")));
     setDashboardRoot(document.getElementById("member-dashboard-react-root"));
     setGroupsRoot(document.getElementById("member-groups-react-root"));
     setContributionsRoot(document.getElementById("member-contributions-react-root"));
@@ -28,14 +27,7 @@ export function LegacyMainContent() {
     setAdminRoot(document.getElementById("admin-workspace-react-root"));
   }, []);
 
-  useEffect(() => {
-    if (!dashboardRoot) return;
-    const frame = window.requestAnimationFrame(() => {
-      window.initializeTontineLegacy?.();
-      console.log("TONTINE_AFTER_INIT", document.getElementById("space-membre")?.className, document.getElementById("view-accueil")?.className, Boolean(document.getElementById("member-greeting")));
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [dashboardRoot]);
+
 
   return (
     <main className={legacyMainClassName}>
