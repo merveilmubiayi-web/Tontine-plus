@@ -211,6 +211,23 @@ Object.assign(dictionary, {
   "8XX XXX XXX":"+243 8XX XXX XXX", "exemple@email.com":"ndakisa@email.com"
 });
 
+Object.assign(dictionary, {
+  "Espaces de la plateforme":"Bisika ya plateforme",
+  "Cotisations Confirmées (Validées)":"Ba cotisations endimami",
+  "Mes Groupes":"Bituluku na ngai",
+  "Codes d'invitation, montants, membres et ordre des bénéficiaires":"Ba code ya libyangi, motuya, bandimi mpe molongo ya ba bénéficiaires",
+  "Mes réclamations envoyées":"Bambela oyo natindi",
+  "Président & Trésorier":"Mokambi mpe mobombi mbongo",
+  "Autorisé (selon règles)":"Endimami (kolanda mibeko)",
+  "Tontine rotative":"Tontine ya kobalusana",
+  "Sous-titre":"Motó moke",
+  "1. Déclarée":"1. Esakolami", "2. En attente":"2. Ezali kozela",
+  "3. Confirmée":"3. Endimami", "4. Rejetée":"4. Eboyami", "5. En retard":"5. Na retard",
+  "Kinshasa, RDC":"Kinshasa, RDC", "Créer":"Kosala",
+  "Code :":"Code :", "Profil / Démo":"Profil / Démo",
+  "Rejoindre (Code)":"Kokota (Code)", "Membres et réclamations":"Bandimi mpe bambela"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
