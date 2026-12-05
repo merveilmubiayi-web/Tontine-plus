@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 test("l'espace membre et les composants principaux s'affichent", async ({ page }) => {
+  page.on("console", (message) => console.log("BROWSER_CONSOLE", message.text()));
+  page.on("pageerror", (error) => console.log("BROWSER_ERROR", error.stack || error.message));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   await expect(page.locator("#main-sidebar")).toBeAttached();
