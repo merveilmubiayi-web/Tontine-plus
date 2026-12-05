@@ -35,3 +35,14 @@ test("les éléments de navigation possèdent un libellé et une icône", () => 
     }
   }
 });
+
+
+test("les vues secondaires du bureau et de l'administration sont accessibles depuis le menu latéral", () => {
+  const bureauIds = spaceNavigationConfig.bureau.sidebarItems.map((item) => item.id);
+  assert.ok(bureauIds.includes("bureau-community"));
+
+  const adminIds = spaceNavigationConfig.admin.sidebarItems.map((item) => item.id);
+  for (const id of ["admin-overview", "admin-users", "admin-groups", "admin-claims", "admin-audit", "admin-settings"]) {
+    assert.ok(adminIds.includes(id), `${id} absent du menu administration`);
+  }
+});
