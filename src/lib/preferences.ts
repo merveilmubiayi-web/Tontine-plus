@@ -235,6 +235,23 @@ Object.assign(dictionary, {
   "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.":"Boyangeli ba tontine, ba cotisations mpe molongo ya ba bénéficiaires na TONTINE+."
 });
 
+Object.assign(dictionary, {
+  "Cotisation déclarée avec justificatif (en attente de validation).":"Lifuti esakolami na elembo ya kofuta (ezali kozela bondimi).",
+  "Règle de cumul mise à jour.":"Mobeko ya kosangisa mikumba ebongisami.",
+  "Interdit (rôles séparés)":"Epekisami (mikumba ekabwani)",
+  "Cotisation confirmée et ajoutée aux recettes confirmées.":"Lifuti endimami mpe ebakisami na mbongo endimami.",
+  "Déclaration rejetée avec motif.":"Lisakola eboyami na ntina.",
+  "Double validation complète : opération sensible exécutée !":"Bondimi mibale esili: mosala ya ntina esalemi!",
+  "Visa enregistré. Deuxième validation requise.":"Bondimi ya liboso ekomami. Bondimi ya mibale esengeli.",
+  "Réclamation marquée comme résolue.":"Mbela etyami elembo ete esili.",
+  "Annonce publiée aux membres.":"Nsango etindami epai ya bandimi.",
+  "Signalement clôturé par l'administrateur général.":"Signalement ekangami na mokambi monene.",
+  "Profil de démonstration mis à jour.":"Profil ya démonstration ebongisami.",
+  "Réclamation enregistrée.":"Mbela ekomami.",
+  "Vous avez rejoint le groupe avec le code":"Okoti na etuluku na code",
+  "Connecté en tant que":"Okoti lokola"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
