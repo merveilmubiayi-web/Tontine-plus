@@ -32,6 +32,7 @@ export function MemberContributionsView() {
   const [operator, setOperator] = useState("M-Pesa");
   const [amount, setAmount] = useState(String(demoGroups[0].amountCdf));
   const displayedAmount = currency === "USD" ? (Number(amount) / DEMO_CDF_PER_USD).toFixed(2) : amount;
+  const displayedAmount = currency === "USD" ? (Number(amount) / DEMO_CDF_PER_USD).toFixed(2) : amount;
   const [reference, setReference] = useState("");
   const [proof, setProof] = useState("");
   const [notice, setNotice] = useState("");
