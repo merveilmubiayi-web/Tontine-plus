@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
+import { useAppCurrency } from "../../lib/preferences";
 
 declare global {
   interface Window {
@@ -25,6 +26,7 @@ const icons: Record<string, LucideIcon> = {
 };
 
 export function Sidebar() {
+  const currency = useAppCurrency();
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
 
@@ -86,7 +88,7 @@ export function Sidebar() {
           <div className="min-w-0"><p id="sidebar-user-name" className="truncate text-xs font-bold text-white">Patrick Mukendi</p><p id="sidebar-user-role" className="truncate text-[10px] text-emerald-300">Membre • Kinshasa, RDC</p></div>
           <button type="button" onClick={() => window.openModal?.("profile-modal")} className="shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400/30">Profil / Démo</button>
         </div>
-        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : CDF</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
+        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
       </div>
     </aside>
   );
