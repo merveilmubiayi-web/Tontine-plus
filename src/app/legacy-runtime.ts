@@ -124,8 +124,13 @@ function setText(id, value) {
             "Règle : Une cotisation en attente n'est pas encore confirmée."
         ];
 
+        let currentCurrency = 'CDF';
+        const demoExchangeRate = 2800; // Taux indicatif de démonstration, modifiable avant la mise en production.
         function formatMoney(amountCdf) {
-            return `${Math.round(amountCdf).toLocaleString('fr-FR')} CDF`;
+            const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
+            return currentCurrency === 'USD'
+                ? `${Math.round(amount * 100) / 100 .toLocaleString?.('en-US') ?? amount.toFixed(2)} USD`
+                : `${Math.round(amount).toLocaleString('fr-FR')} CDF`;
         }
 
         function toggleSidebar(open) {
@@ -230,22 +235,49 @@ function setText(id, value) {
             renderBottomNavigation();
         }
 
+        const translations = {
+            ln: {
+                "Tableau de bord":"Etaleli ya makambo", "Mes tontines":"Ba tontine na ngai", "Déclarer & Reçus":"Koyebisa lifuti", "Échéances & Tours":"Mikolo ya kofuta", "Membres & Réclamations":"Bato mpe makambo", "Espace 1 : Membre":"Esika ya mosangani", "Espace 2 : Président & Trésorier":"Esika ya bakambi", "Espace 3 : Admin Général":"Esika ya mokambi monene", "Vue Président":"Botali ya mokambi", "Volet Trésorier":"Mosala ya mobombi mbongo", "Opérations sensibles":"Misala ya ntina", "Accueil":"Ebandeli", "Tontines":"Ba tontine", "Cotiser":"Kofuta", "Membres":"Bato", "Notifications":"Bilembo ya sango", "Profil / Démo":"Profil", "Code invitation":"Kode ya libyangi", "Devise : CDF":"Mbongo : CDF", "Bon retour":"Boyei malamu", "Créer un compte":"Fungola compte", "Se connecter":"Kota", "Confirmer":"Kondimisa", "Rejeter":"Koboya", "En attente":"Ezali kozela", "Aucune cotisation":"Lifuti ezali te"
+            },
+            sw: {
+                "Tableau de bord":"Dashibodi", "Mes tontines":"Tontine zangu", "Déclarer & Reçus":"Wasilisha malipo", "Échéances & Tours":"Tarehe na zamu", "Membres & Réclamations":"Wanachama na malalamiko", "Espace 1 : Membre":"Eneo la Mwanachama", "Espace 2 : Président & Trésorier":"Eneo la Viongozi", "Espace 3 : Admin Général":"Eneo la Msimamizi Mkuu", "Vue Président":"Muhtasari wa Rais", "Volet Trésorier":"Sehemu ya Mweka Hazina", "Opérations sensibles":"Shughuli nyeti", "Accueil":"Nyumbani", "Tontines":"Tontine", "Cotiser":"Lipa", "Membres":"Wanachama", "Notifications":"Arifa", "Profil / Démo":"Wasifu", "Code invitation":"Msimbo wa mwaliko", "Devise : CDF":"Sarafu: CDF", "Bon retour":"Karibu tena", "Créer un compte":"Fungua akaunti", "Se connecter":"Ingia", "Confirmer":"Thibitisha", "Rejeter":"Kataa", "En attente":"Inasubiri", "Aucune cotisation":"Hakuna malipo"
+            }
+        };
+        function translatePage() {
+            const dictionary = translations[currentLang] || {};
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let node;
+            while ((node = walker.nextNode())) {
+                const original = node.nodeValue?.trim();
+                if (!original) continue;
+                const translated = dictionary[original];
+                if (translated) node.nodeValue = node.nodeValue.replace(original, translated);
+            }
+            const title = document.getElementById('header-page-title');
+            if (title && dictionary[title.textContent]) title.textContent = dictionary[title.textContent];
+            const config = spaceNavigationConfig[activeSpace] || spaceNavigationConfig.membre;
+            setText('header-lang-label', currentLang.toUpperCase());
+            if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
+        }
         function changeLanguage(lang) {
-            currentLang = lang;
-            setText('header-lang-label', lang.toUpperCase());
-            const greetings = {
-                fr: "Mbote, Bienvenue 👋",
-                ln: "Mbote, Boyei malamu 👋",
-                sw: "Jambo, Karibu 👋"
-            };
-            setText('member-greeting', greetings[lang] || greetings.fr);
-            showToast(`Langue mise à jour : ${lang.toUpperCase()}`);
+            currentLang = ['fr', 'ln', 'sw'].includes(lang) ? lang : 'fr';
+            try { localStorage.setItem('tontine-language', currentLang); } catch {}
+            translatePage();
+            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : currentLang === 'ln' ? 'Monoko ebongwani na Lingala' : 'Lugha imebadilishwa kuwa Kiswahili');
+        }
+
+        function changeCurrency(currency) {
+            currentCurrency = currency === 'USD' ? 'USD' : 'CDF';
+            try { localStorage.setItem('tontine-currency', currentCurrency); } catch {}
+            const label = document.getElementById('currency-label');
+            if (label) label.textContent = currentCurrency;
+            updateAllDisplays();
+            window.dispatchEvent(new CustomEvent('tontine:currency-change', { detail: { currency: currentCurrency, rate: demoExchangeRate } }));
+            showToast(currentCurrency === 'USD' ? 'Affichage en dollars US (taux démo : 1 USD = 2 800 CDF).' : 'Affichage en francs congolais.');
         }
 
         function toggleCurrency() {
-            const label = document.getElementById('currency-label');
-            if (label) label.textContent = 'CDF';
-            updateAllDisplays();
+            changeCurrency(currentCurrency === 'CDF' ? 'USD' : 'CDF');
         }
 
         function statusBadge(status) {
@@ -794,6 +826,6 @@ if (typeof window !== "undefined") {
     };
 
     // Expose les actions utilisées par les attributs onclick historiques.
-    Object.assign(window, { formatMoney, toggleSidebar, switchSpace, switchSubView, changeLanguage, toggleCurrency, statusBadge, updateAllDisplays, renderGroupsList, filterGroups, openGroupDetail, renderAnnouncements, renderDeclareSelects, selectOperator, handleDeclareContribution, renderContributions, openReceipt, renderSchedules, renderDirectory, renderMemberClaims, toggleCumulRule, renderBureauViews, treasurerConfirm, treasurerReject, approveSensitive, resolveClaim, handlePublishAnnouncement, renderAdminViews, closeReport, renderNotifications, handleCreateGroup, handleJoinGroup, switchDemoProfile, handleUpdateProfile, handleSubmitClaim, openModal, closeModal, showToast, renderBottomNavigation });
+    Object.assign(window, { formatMoney, toggleSidebar, switchSpace, switchSubView, changeLanguage, changeCurrency, toggleCurrency, statusBadge, updateAllDisplays, renderGroupsList, filterGroups, openGroupDetail, renderAnnouncements, renderDeclareSelects, selectOperator, handleDeclareContribution, renderContributions, openReceipt, renderSchedules, renderDirectory, renderMemberClaims, toggleCumulRule, renderBureauViews, treasurerConfirm, treasurerReject, approveSensitive, resolveClaim, handlePublishAnnouncement, renderAdminViews, closeReport, renderNotifications, handleCreateGroup, handleJoinGroup, switchDemoProfile, handleUpdateProfile, handleSubmitClaim, openModal, closeModal, showToast, renderBottomNavigation });
 }
 
