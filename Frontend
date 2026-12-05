@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tontine+ | Épargne Collaborative & Likelemba RDC</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 9999px;
+        }
+        body {
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .pwa-shadow {
+            box-shadow: 0 20px 50px -12px rgba(6, 78, 59, 0.14);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .emerald-gradient {
+            background: linear-gradient(135deg, #059669 0%, #064e3b 100%);
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased min-h-screen bg-slate-100">
+
+    <!-- Overlay pour la barre latérale sur mobile/tablette -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden no-print"></div>
+
+    <!-- Layout global avec barre latérale -->
+    <div class="min-h-screen flex max-w-7xl mx-auto">
+
+        <!-- ========================================== -->
+        <!-- BARRE LATÉRALE (SIDEBAR)                   -->
+        <!-- ========================================== -->
+        <aside id="main-sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-72 bg-emerald-950 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
+            <div class="p-4 space-y-5 overflow-y-auto">
+                <!-- Logo + bouton fermer sur mobile -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSpace('membre', 'accueil'); toggleSidebar(false);">
+                        <div class="w-10 h-10 rounded-xl emerald-gradient flex items-center justify-center shadow-md border border-emerald-700/60">
+                            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="18" cy="18" r="12" stroke="#FBBF24" stroke-width="3" stroke-dasharray="14 5" stroke-linecap="round"/>
+                                <circle cx="18" cy="18" r="6" fill="white" fill-opacity="0.15"/>
+                                <path d="M18 13V23M13 18H23" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+                                <circle cx="26.5" cy="9.5" r="2.8" fill="#FBBF24"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-0.5">
+                                <span class="font-extrabold text-lg tracking-tight text-white">Tontine</span>
+                                <span class="font-black text-lg text-amber-400">+</span>
+                            </div>
+                            <p class="text-[10px] font-medium text-emerald-300/80 -mt-1">Likelemba & Cotisations RDC</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg bg-emerald-900 text-emerald-200 hover:text-white">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Sélecteur des 3 Espaces -->
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 px-2">Espaces de la plateforme</p>
+                    <button onclick="switchSpace('membre', 'accueil'); toggleSidebar(false);" id="space-btn-membre" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all">
+                        <i data-lucide="user" class="w-4 h-4 text-amber-300"></i>
+                        <span>Espace 1 — Membre</span>
+                    </button>
+                    <button onclick="switchSpace('bureau', 'bureau-overview'); toggleSidebar(false);" id="space-btn-bureau" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-emerald-900/80 transition-all">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                        <span>Espace 2 — Président & Trésorier</span>
+                    </button>
+                    <button onclick="switchSpace('admin', 'admin-overview'); toggleSidebar(false);" id="space-btn-admin" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-emerald-900/80 transition-all">
+                        <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>
+                        <span>Espace 3 — Admin Général</span>
+                    </button>
+                </div>
+
+                <!-- Navigation contextuelle de l'espace actif -->
+                <div class="space-y-1 pt-2 border-t border-emerald-800/70">
+                    <p id="sidebar-subnav-title" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 px-2 mb-1.5">Navigation Membre</p>
+                    <div id="sidebar-subnav-container" class="space-y-1">
+                        <!-- Injecté dynamiquement selon l'espace actif -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pied de barre latérale : Profil & Actions rapides -->
+            <div class="p-4 border-t border-emerald-800/70 bg-emerald-950/90 space-y-3">
+                <div class="flex items-center justify-between gap-2 bg-emerald-900/70 p-2.5 rounded-2xl border border-emerald-800">
+                    <div class="min-w-0">
+                        <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Patrick Mukendi</p>
+                        <p id="sidebar-user-role" class="text-[10px] text-emerald-300 truncate">Membre • Kinshasa</p>
+                    </div>
+                    <button onclick="openModal('profile-modal'); toggleSidebar(false);" class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-[10px] font-bold shrink-0">
+                        Profil / Démo
+                    </button>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-emerald-300/80 px-1">
+                    <span>Taux : 1$ = 2 850 CDF</span>
+                    <button onclick="openModal('join-group-modal'); toggleSidebar(false);" class="text-amber-300 hover:underline font-bold">Code invitation</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- ZONE PRINCIPALE (HEADER + CONTENU)         -->
+        <!-- ========================================== -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- EN-TÊTE (HEADER) -->
+            <header class="bg-white/95 backdrop-blur-md sticky top-0 z-30 px-4 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2 no-print">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="header-space-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                                Espace 1 : Membre
+                            </span>
+                            <span id="header-lang-label" class="text-[10px] font-semibold text-slate-400 hidden sm:inline">FR</span>
+                        </div>
+                        <h1 id="header-page-title" class="text-sm sm:text-base font-extrabold text-slate-900 truncate mt-0.5">Tableau de bord</h1>
+                    </div>
+                </div>
+
+                <!-- Contrôles droits : Langue, Devise CDF/USD & Notifications -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <select id="lang-select" onchange="changeLanguage(this.value)" class="bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1.5 rounded-full text-xs font-bold focus:outline-none">
+                        <option value="fr">FR</option>
+                        <option value="ln">LIN</option>
+                        <option value="sw">SWA</option>
+                    </select>
+
+                    <button id="currency-toggle" onclick="toggleCurrency()" class="flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 px-2.5 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95" title="Changer de devise">
+                        <span>🇨🇩</span>
+                        <span id="currency-label">USD</span>
+                        <i data-lucide="arrow-left-right" class="w-3 h-3 text-emerald-600"></i>
+                    </button>
+
+                    <button onclick="openModal('notifications-modal')" class="relative p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                        <i data-lucide="bell" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                        <span id="notif-badge" class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 border-2 border-white rounded-full"></span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- CONTENU PRINCIPAL -->
+            <main class="flex-1 pb-24 lg:pb-10 px-4 sm:px-6 pt-5 space-y-6">
+
+                <!-- ==================================================== -->
+                <!-- ESPACE 1 — LE MEMBRE                                 -->
+                <!-- ==================================================== -->
+                <div id="space-membre" class="space-y-6">
+
+                    <!-- VUE MEMBRE : ACCUEIL / TABLEAU DE BORD -->
+                    <section id="view-accueil" class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <p id="member-greeting" class="text-xs font-medium text-slate-500">Mbote, Bienvenue 👋</p>
+                                <h2 id="member-display-name" class="text-xl font-extrabold text-slate-900">Patrick Mukendi</h2>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openModal('join-group-modal')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-700"></i> Rejoindre (Code)
+                                </button>
+                                <div class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-full border border-slate-200">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span id="member-city-label" class="text-xs font-semibold text-slate-600">Kinshasa, RDC</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carte Principale : Séparation stricte Confirmé vs En attente -->
+                        <div class="emerald-gradient rounded-3xl p-5 sm:p-6 text-white shadow-xl shadow-emerald-950/20 relative overflow-hidden">
+                            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/5 pointer-events-none"></div>
+                            <div class="absolute -left-6 -bottom-10 w-32 h-32 rounded-full bg-amber-400/10 pointer-events-none"></div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                                <div>
+                                    <span class="text-[11px] font-semibold text-emerald-200 uppercase tracking-wider">Cotisations Confirmées (Validées)</span>
+                                    <h3 id="member-confirmed-total" class="text-3xl font-extrabold tracking-tight mt-1">$ 175.00</h3>
+                                    <p id="member-confirmed-sub" class="text-[11px] text-emerald-200/80 mt-0.5">Argent vérifié par le trésorier</p>
+                                </div>
+                                <div class="bg-black/20 rounded-2xl p-3.5 border border-white/10">
+                                    <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Déclarées / En attente de validation</span>
+                                    <p id="member-pending-total" class="text-xl font-extrabold text-white mt-0.5">$ 0.00</p>
+                                    <p class="text-[11px] text-emerald-100/80 mt-0.5">Non comptabilisé comme confirmé</p>
+                                </div>
+                            </div>
+
+                            <!-- Encart Prochain tour -->
+                            <div class="bg-white/10 backdrop-blur-xs rounded-2xl p-3.5 border border-white/10 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-emerald-950 font-bold shadow-md shrink-0">
+                                        <i data-lucide="trophy" class="w-5 h-5"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-[11px] text-emerald-200 font-medium">Prochain tour (Tontine Likelemba Famille)</p>
+                                        <p class="text-sm font-bold text-white">Sarah Kabongo <span class="text-amber-300 font-normal text-xs">(Tour #4)</span></p>
+                                    </div>
+                                </div>
+                                <span class="bg-amber-400/20 text-amber-300 text-xs font-bold px-2.5 py-1 rounded-lg border border-amber-400/30 shrink-0">
+                                    J - 4
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Rappel pédagogique des 5 statuts de cotisation -->
+                        <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold text-slate-900">Comprendre les 5 statuts d'une cotisation</h3>
+                                <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full">Règle de transparence</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Une cotisation en attente n'est <strong>jamais</strong> affichée comme de l'argent déjà confirmé.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 text-xs">
+                                <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-200/70">
+                                    <span class="font-bold text-sky-800 block">1. Déclarée</span>
+                                    <span class="text-[11px] text-sky-700">Soumise avec justificatif.</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200/70">
+                                    <span class="font-bold text-amber-800 block">2. En attente</span>
+                                    <span class="text-[11px] text-amber-700">Vérification trésorier.</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200/70">
+                                    <span class="font-bold text-emerald-800 block">3. Confirmée</span>
+                                    <span class="text-[11px] text-emerald-700">Validée et encaissée.</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200/70">
+                                    <span class="font-bold text-rose-800 block">4. Rejetée</span>
+                                    <span class="text-[11px] text-rose-700">Refusée avec motif.</span>
+                                </div>
+                                <div class="p-2.5 rounded-xl bg-red-50 border border-red-200/70">
+                                    <span class="font-bold text-red-800 block">5. En retard</span>
+                                    <span class="text-[11px] text-red-700">Échéance dépassée.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions Rapides -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button onclick="openModal('create-group-modal')" class="bg-white hover:bg-emerald-50/60 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 text-center">Créer une tontine</span>
+                            </button>
+
+                            <button onclick="switchSubView('membre', 'cotiser')" class="bg-white hover:bg-amber-50/60 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 text-center">Déclarer cotisation</span>
+                            </button>
+
+                            <button onclick="switchSubView('membre', 'echeances')" class="bg-white hover:bg-slate-100 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 group-hover:bg-slate-800 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 text-center">Échéances & Tours</span>
+                            </button>
+
+                            <button onclick="openModal('claim-modal')" class="bg-white hover:bg-rose-50/60 border border-slate-200/80 rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 transition-all active:scale-95 group">
+                                <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 group-hover:bg-rose-600 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 text-center">Réclamation</span>
+                            </button>
+                        </div>
+
+                        <!-- Mes Groupes + Annonces -->
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                            <div class="lg:col-span-2 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-slate-900 text-base">Mes Tontines & Cotisations</h3>
+                                    <button onclick="switchSubView('membre', 'tontines')" class="text-xs font-bold text-emerald-700 hover:underline">Voir tout</button>
+                                </div>
+                                <div id="groups-list-container" class="space-y-3"></div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <h3 class="font-bold text-slate-900 text-base">Annonces des groupes</h3>
+                                <div id="announcements-list" class="bg-white rounded-2xl p-4 border border-slate-200/80 space-y-3"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VUE MEMBRE : MES TONTINES -->
+                    <section id="view-tontines" class="hidden space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">Mes Groupes</h2>
+                                <p class="text-xs text-slate-500">Codes d'invitation, montants, membres et ordre des bénéficiaires</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="openModal('join-group-modal')" class="bg-white border border-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold">Code</button>
+                                <button onclick="openModal('create-group-modal')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Créer
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-2 overflow-x-auto pb-1">
+                            <button onclick="filterGroups('all')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-800 text-white" data-filter="all">Tous</button>
+                            <button onclick="filterGroups('Tontine rotative')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200" data-filter="Tontine rotative">Likelemba</button>
+                            <button onclick="filterGroups('Cotisation organisation')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200" data-filter="Cotisation organisation">Organisations</button>
+                            <button onclick="filterGroups('Cagnotte événement')" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200" data-filter="Cagnotte événement">Cagnottes</button>
+                        </div>
+
+                        <div id="all-groups-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </section>
+
+                    <!-- VUE MEMBRE : DÉCLARER UNE COTISATION & HISTORIQUE -->
+                    <section id="view-cotiser" class="hidden space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Déclarer une cotisation</h2>
+                            <p class="text-xs text-slate-500">Ajoutez un justificatif fictif (référence Mobile Money / capture). La validation finale revient au trésorier.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <form onsubmit="handleDeclareContribution(event)" class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Groupe concerné</label>
+                                    <select id="declare-group-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800"></select>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Canal de paiement</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <button type="button" onclick="selectOperator('M-Pesa', this)" class="op-btn border-2 border-emerald-600 bg-emerald-50/50 rounded-xl p-2.5 text-xs font-bold text-slate-800">M-Pesa</button>
+                                        <button type="button" onclick="selectOperator('Airtel Money', this)" class="op-btn border border-slate-200 bg-white rounded-xl p-2.5 text-xs font-bold text-slate-800">Airtel</button>
+                                        <button type="button" onclick="selectOperator('Orange Money', this)" class="op-btn border border-slate-200 bg-white rounded-xl p-2.5 text-xs font-bold text-slate-800">Orange</button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Justificatif fictif (Référence / Fichier)</label>
+                                    <input type="text" id="declare-proof-input" required value="MPESA-DRC-884120.jpg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-800" placeholder="Ex: MPESA-REF-12345.png">
+                                </div>
+
+                                <button type="submit" class="w-full emerald-gradient text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4 text-amber-300"></i>
+                                    <span>Déclarer (Passe en attente de validation)</span>
+                                </button>
+                            </form>
+
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-bold text-slate-900 text-sm">État de mes cotisations & Reçus</h3>
+                                    <span class="text-[11px] text-slate-500">Cliquez sur un reçu pour l'imprimer</span>
+                                </div>
+                                <div id="transactions-list" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- VUE MEMBRE : CALENDRIER DES ÉCHÉANCES & ORDRE DES BÉNÉFICIAIRES -->
+                    <section id="view-echeances" class="hidden space-y-5">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-900">Calendrier des échéances & Bénéficiaires</h2>
+                            <p class="text-xs text-slate-500">Suivez les dates limites et l'ordre de passage par groupe</p>
+                        </div>
+                        <div id="schedules-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </section>
+
+                    <!-- VUE MEMBRE : MEMBRES & RÉCLAMATIONS -->
+                    <section id="view-membres" class="hidden space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-xl font-bold text-slate-900">Membres & Réclamations</h2>
+                                <p class="text-xs text-slate-500">Participants des groupes et suivi de vos réclamations</p>
+                            </div>
+                            <button onclick="openModal('claim-modal')" class="bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Nouvelle réclamation
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <div class="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-2" id="directory-members-list"></div>
+                            <div class="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-3">
+                                <h3 class="font-bold text-slate-900 text-sm">Mes réclamations envoyées</h3>
+                                <div id="member-claims-list" class="space-y-2.5"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================================================== -->
+                <!-- ESPACE 2 — LE PRÉSIDENT ET LE TRÉSORIER              -->
+                <!-- ==================================================== -->
+                <div id="space-bureau" class="hidden space-y-6">
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Gestion du groupe</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Président & Trésorier</h2>
+                            <p class="text-xs text-slate-500">Rôles distincts, cumul encadré par les règles du groupe et double validation pour opérations sensibles.</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200">
+                            <span class="text-xs font-bold text-slate-700">Cumul Président + Trésorier :</span>
+                            <button id="toggle-cumul-btn" onclick="toggleCumulRule()" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                                Autorisé (selon règles)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Onglets internes Espace 2 -->
+                    <div class="flex gap-2 overflow-x-auto pb-1">
+                        <button onclick="switchSubView('bureau', 'bureau-overview')" class="bureau-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-800 text-white" data-btab="bureau-overview">Vue Président</button>
+                        <button onclick="switchSubView('bureau', 'bureau-tresorier')" class="bureau-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200" data-btab="bureau-tresorier">Volet Trésorier (Validation)</button>
+                        <button onclick="switchSubView('bureau', 'bureau-sensible')" class="bureau-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200" data-btab="bureau-sensible">Règles, Tours & Opérations sensibles</button>
+                    </div>
+
+                    <!-- Sous-vue Président -->
+                    <section id="view-bureau-overview" class="space-y-5">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- Publier une annonce -->
+                            <form onsubmit="handlePublishAnnouncement(event)" class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                                <h3 class="font-bold text-slate-900 text-sm">Publier une annonce au groupe</h3>
+                                <select id="announce-group-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold"></select>
+                                <input type="text" id="announce-title" required placeholder="Titre (ex: Réunion mensuelle ou rappel tour #4)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                                <textarea id="announce-body" required rows="2" placeholder="Message aux membres..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
+                                <button type="submit" class="w-full emerald-gradient text-white font-bold py-2.5 rounded-xl text-xs">Publier l'annonce</button>
+                            </form>
+
+                            <!-- Suivi des retards & réclamations de groupe -->
+                            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                                <h3 class="font-bold text-slate-900 text-sm">Suivi des retards & Réclamations du groupe</h3>
+                                <div id="president-late-list" class="space-y-2"></div>
+                                <div id="president-claims-list" class="space-y-2 pt-2 border-t border-slate-100"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Sous-vue Trésorier -->
+                    <section id="view-bureau-tresorier" class="hidden space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase">Recettes Déclarées (Non confirmées)</span>
+                                <p id="treasurer-declared-sum" class="text-2xl font-extrabold text-amber-600 mt-1">$ 0.00</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                                <span class="text-[11px] font-bold text-slate-500 uppercase">Recettes Confirmées (Encaissées)</span>
+                                <p id="treasurer-confirmed-sum" class="text-2xl font-extrabold text-emerald-700 mt-1">$ 175.00</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm">Déclarations à vérifier (Justificatifs)</h3>
+                            <div id="treasurer-declarations-list" class="space-y-3"></div>
+                        </div>
+                    </section>
+
+                    <!-- Sous-vue Règles, Tours & Opérations sensibles -->
+                    <section id="view-bureau-sensible" class="hidden space-y-5">
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm">Opérations sensibles (Validation supplémentaire requise)</h3>
+                                    <p class="text-xs text-slate-500">Changement d'ordre des bénéficiaires, modification du montant de cotisation ou décaissement du tour.</p>
+                                </div>
+                                <span class="text-[11px] font-bold bg-rose-50 text-rose-700 px-2.5 py-1 rounded-full">Double contrôle</span>
+                            </div>
+                            <div id="sensitive-ops-list" class="space-y-2.5"></div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ==================================================== -->
+                <!-- ESPACE 3 — L'ADMINISTRATEUR GÉNÉRAL                  -->
+                <!-- ==================================================== -->
+                <div id="space-admin" class="hidden space-y-6">
+                    <div class="bg-slate-900 text-white rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300">Supervision Plateforme</span>
+                            <h2 class="text-xl font-extrabold mt-1">Administrateur Général</h2>
+                            <p class="text-xs text-slate-300">Supervise l'ensemble de la plateforme Tontine+ (distinct de la gestion d'un groupe par un président).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="bg-white/10 px-3 py-1.5 rounded-xl text-xs font-bold">Statut : Opérationnel</span>
+                        </div>
+                    </div>
+
+                    <!-- KPIs Globaux -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-500">Utilisateurs actifs</span>
+                            <p class="text-2xl font-extrabold text-slate-900 mt-1">1 284</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-500">Groupes enregistrés</span>
+                            <p id="admin-groups-count" class="text-2xl font-extrabold text-emerald-700 mt-1">3</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-500">Abonnements simulés</span>
+                            <p class="text-2xl font-extrabold text-amber-600 mt-1">42 Pro/ASBL</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-500">Signalements ouverts</span>
+                            <p id="admin-reports-count" class="text-2xl font-extrabold text-rose-600 mt-1">2</p>
+                        </div>
+                    </div>
+
+                    <!-- Grille supervision : Groupes & Responsables, Signalements, Langues & Catégories, Journal -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm">Tous les groupes & Responsables</h3>
+                            <div id="admin-groups-table" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm">Signalements & Réclamations globales</h3>
+                            <div id="admin-reports-list" class="space-y-2.5"></div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm">Langues & Catégories de tontines</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Français (Actif)</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Lingala (Actif)</span>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Kiswahili (Actif)</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Tontine rotative (Likelemba)</span>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Cotisation organisation</span>
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700">Cagnotte événement</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 space-y-3">
+                            <h3 class="font-bold text-slate-900 text-sm">Journal d'activité plateforme</h3>
+                            <div id="admin-activity-log" class="space-y-2 text-xs text-slate-600"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALES (DÉTAILS, CRÉATION, CODE, PROFIL)  -->
+    <!-- ========================================== -->
+
+    <!-- Modal Détails Groupe -->
+    <div id="group-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="emerald-gradient p-5 text-white relative">
+                <button onclick="closeModal('group-detail-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span id="modal-group-type" class="bg-amber-400/20 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase">Tontine rotative</span>
+                    <span id="modal-group-code" class="bg-white/15 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">Code : KIN-2026</span>
+                </div>
+                <h3 id="modal-group-title" class="text-xl font-extrabold">Titre</h3>
+                <p id="modal-group-subtitle" class="text-xs text-emerald-100 mt-0.5">Sous-titre</p>
+            </div>
+            <div id="modal-members-list" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Modal Créer un Groupe -->
+    <div id="create-group-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Créer une tontine / cotisation</h3>
+                <button onclick="closeModal('create-group-modal')" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="handleCreateGroup(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nom du groupe</label>
+                    <input type="text" id="new-group-name" required placeholder="Ex: Likelemba Collègues Gombe" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Type</label>
+                    <select id="new-group-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                        <option value="Tontine rotative">Tontine rotative</option>
+                        <option value="Cotisation organisation">Cotisation organisation</option>
+                        <option value="Cagnotte événement">Cagnotte événement</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Montant (USD)</label>
+                        <input type="number" id="new-group-amount" required min="5" value="50" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Fréquence</label>
+                        <select id="new-group-freq" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold">
+                            <option value="Mensuelle">Mensuelle</option>
+                            <option value="Hebdomadaire">Hebdomadaire</option>
+                            <option value="Bimensuelle">Bimensuelle</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full emerald-gradient text-white font-bold py-3 rounded-2xl">Créer le groupe</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Rejoindre avec code -->
+    <div id="join-group-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Rejoindre avec un code d'invitation</h3>
+                <button onclick="closeModal('join-group-modal')" class="p-1 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Codes disponibles en démo : <strong>KIN-2026</strong>, <strong>ASBL-243</strong>, <strong>GOMBE-50</strong>.</p>
+            <form onsubmit="handleJoinGroup(event)" class="space-y-3">
+                <input type="text" id="join-code-input" required placeholder="Ex: KIN-2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold uppercase">
+                <button type="submit" class="w-full emerald-gradient text-white font-bold py-2.5 rounded-xl text-sm">Rejoindre le groupe</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Profil / Compte de démonstration -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Profil & Compte Démo</h3>
+                <button onclick="closeModal('profile-modal')" class="p-1 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="space-y-2">
+                <p class="text-xs font-bold text-slate-500">Connexion rapide (profil fictif)</p>
+                <button onclick="switchDemoProfile('Patrick Mukendi', 'Kinshasa, RDC')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold">Patrick Mukendi (Kinshasa)</button>
+                <button onclick="switchDemoProfile('Sarah Kabongo', 'Lubumbashi, RDC')" class="w-full text-left px-3 py-2 rounded-xl bg-slate-50 hover:bg-emerald-50 text-xs font-bold">Sarah Kabongo (Lubumbashi)</button>
+            </div>
+            <form onsubmit="handleUpdateProfile(event)" class="space-y-3 pt-2 border-t border-slate-100">
+                <p class="text-xs font-bold text-slate-500">Modifier / Créer un compte démo</p>
+                <input type="text" id="edit-profile-name" required value="Patrick Mukendi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                <input type="text" id="edit-profile-city" required value="Kinshasa, RDC" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                <button type="submit" class="w-full emerald-gradient text-white font-bold py-2.5 rounded-xl text-xs">Enregistrer le profil</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Réclamation -->
+    <div id="claim-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Envoyer une réclamation</h3>
+                <button onclick="closeModal('claim-modal')" class="p-1 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="handleSubmitClaim(event)" class="space-y-3">
+                <input type="text" id="claim-subject" required placeholder="Objet (ex: Justificatif non vérifié)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                <textarea id="claim-message" required rows="3" placeholder="Décrivez votre réclamation..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"></textarea>
+                <button type="submit" class="w-full bg-amber-500 text-white font-bold py-2.5 rounded-xl text-xs">Envoyer</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Notifications -->
+    <div id="notifications-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold text-slate-900">Notifications simulées</h3>
+                <button onclick="closeModal('notifications-modal')" class="p-1 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="notifications-list" class="space-y-2 text-xs"></div>
+        </div>
+    </div>
+
+    <!-- Modal Reçu imprimable -->
+    <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-dashed border-slate-300 pb-3 no-print">
+                <span class="text-xs font-extrabold uppercase text-emerald-800">Reçu de démonstration</span>
+                <button onclick="closeModal('receipt-modal')" class="p-1 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="receipt-content" class="space-y-2 text-xs text-slate-700"></div>
+            <button onclick="window.print()" class="w-full emerald-gradient text-white font-bold py-2.5 rounded-xl text-xs no-print">Imprimer / Enregistrer PDF</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 w-[90%] max-w-xs pointer-events-none space-y-2 no-print"></div>
+
+    <script>
+        const EXCHANGE_RATE = 2850;
+        let currentCurrency = 'USD';
+        let currentLang = 'fr';
+        let activeSpace = 'membre';
+        let activeSubView = 'accueil';
+        let selectedOperator = 'M-Pesa';
+        let allowCumulPresidentTreasurer = true;
+
+        let currentUser = {
+            name: "Patrick Mukendi",
+            city: "Kinshasa, RDC"
+        };
+
+        let groupsData = [
+            {
+                id: 1,
+                code: "KIN-2026",
+                name: "Tontine Likelemba Famille",
+                type: "Tontine rotative",
+                president: "Jean-Marc Mukendi",
+                treasurer: "Chantal Mbuyi",
+                amountUSD: 100,
+                frequency: "Mensuelle",
+                nextDueDate: "09 Déc. 2026",
+                currentCycle: 4,
+                totalCycles: 6,
+                nextBeneficiary: "Sarah Kabongo",
+                daysLeft: 4,
+                members: [
+                    { name: "Jean-Marc Mukendi", turn: 1, status: "Confirmée", role: "Président • Tour 1" },
+                    { name: "Maman Esther", turn: 2, status: "Confirmée", role: "Tour 2" },
+                    { name: "Dr. Christian Ilunga", turn: 3, status: "Confirmée", role: "Tour 3" },
+                    { name: "Sarah Kabongo", turn: 4, status: "Confirmée", role: "Bénéficiaire Actuel 🌟" },
+                    { name: "Patrick Mukendi (Vous)", turn: 5, status: "En attente de validation", role: "Tour 5" },
+                    { name: "Grâce Ngalula", turn: 6, status: "En retard", role: "Tour 6" }
+                ]
+            },
+            {
+                id: 2,
+                code: "ASBL-243",
+                name: "Cotisation Association Kinshasa",
+                type: "Cotisation organisation",
+                president: "Rodrigue Kasongo",
+                treasurer: "Patrick Mukendi",
+                amountUSD: 25,
+                frequency: "Mensuelle",
+                nextDueDate: "16 Déc. 2026",
+                currentCycle: 8,
+                totalCycles: 12,
+                nextBeneficiary: "Fonds Social ASBL",
+                daysLeft: 11,
+                members: [
+                    { name: "Patrick Mukendi (Vous)", turn: 1, status: "Confirmée", role: "Trésorier" },
+                    { name: "Chantal Mbuyi", turn: 2, status: "Confirmée", role: "Secrétaire" },
+                    { name: "Rodrigue Kasongo", turn: 3, status: "Confirmée", role: "Président" },
+                    { name: "Bénédicte Lumbu", turn: 4, status: "Déclarée", role: "Membre" },
+                    { name: "Yves Tshisekedi", turn: 5, status: "En retard", role: "Membre" }
+                ]
+            },
+            {
+                id: 3,
+                code: "GOMBE-50",
+                name: "Cagnotte Amis Gombe",
+                type: "Cagnotte événement",
+                president: "Junior Kalala",
+                treasurer: "Nadine Bofasa",
+                amountUSD: 50,
+                frequency: "Bimensuelle",
+                nextDueDate: "14 Déc. 2026",
+                currentCycle: 1,
+                totalCycles: 1,
+                nextBeneficiary: "Mariage de Kévin",
+                daysLeft: 9,
+                members: [
+                    { name: "Patrick Mukendi (Vous)", turn: 1, status: "Confirmée", role: "Membre" },
+                    { name: "Junior Kalala", turn: 2, status: "Confirmée", role: "Président" },
+                    { name: "Nadine Bofasa", turn: 3, status: "Confirmée", role: "Trésorière" },
+                    { name: "Cédric Mutombo", turn: 4, status: "Rejetée", role: "Membre" }
+                ]
+            }
+        ];
+
+        let contributionsData = [
+            { id: 101, groupName: "Tontine Likelemba Famille", member: "Patrick Mukendi", operator: "M-Pesa", proof: "MPESA-01.jpg", amountUSD: 100, date: "02 Déc. 2026", status: "Confirmée", reason: "" },
+            { id: 102, groupName: "Cotisation Association Kinshasa", member: "Patrick Mukendi", operator: "Airtel Money", proof: "AIRTEL-09.jpg", amountUSD: 25, date: "28 Nov. 2026", status: "Confirmée", reason: "" },
+            { id: 103, groupName: "Cagnotte Amis Gombe", member: "Patrick Mukendi", operator: "Orange Money", proof: "ORANGE-22.jpg", amountUSD: 50, date: "15 Nov. 2026", status: "Confirmée", reason: "" },
+            { id: 104, groupName: "Cotisation Association Kinshasa", member: "Bénédicte Lumbu", operator: "M-Pesa", proof: "MPESA-BEN-77.png", amountUSD: 25, date: "05 Déc. 2026", status: "Déclarée", reason: "" },
+            { id: 105, groupName: "Cagnotte Amis Gombe", member: "Cédric Mutombo", operator: "Orange Money", proof: "FLOU-04.jpg", amountUSD: 50, date: "03 Déc. 2026", status: "Rejetée", reason: "Capture illisible, montant non visible" }
+        ];
+
+        let announcementsData = [
+            { group: "Tontine Likelemba Famille", title: "Tour #4 : Sarah Kabongo", body: "Merci de déclarer vos cotisations avant le 9 décembre.", date: "Aujourd'hui" },
+            { group: "Cotisation Association Kinshasa", title: "Rapport trimestriel ASBL", body: "Le point des cotisations confirmées est disponible.", date: "Hier" }
+        ];
+
+        let claimsData = [
+            { id: 1, subject: "Justificatif Tour #5 en attente", message: "J'ai envoyé ma capture M-Pesa ce matin.", status: "En cours" }
+        ];
+
+        let reportsData = [
+            { id: 1, group: "Cagnotte Amis Gombe", reason: "Justificatif rejeté contesté par un membre", status: "Ouvert" },
+            { id: 2, group: "Tontine Likelemba Famille", reason: "Retard récurrent signalé sur le Tour #6", status: "Ouvert" }
+        ];
+
+        let sensitiveOpsData = [
+            { id: 1, label: "Modification de l'ordre des bénéficiaires (Tour #5 / #6)", approvedByPresident: true, approvedByTreasurer: false },
+            { id: 2, label: "Décaissement de la cagnotte du Tour #4 (Sarah Kabongo)", approvedByPresident: false, approvedByTreasurer: false }
+        ];
+
+        let activityLogData = [
+            "05/12 • Déclaration cotisation enregistrée (Association Kinshasa)",
+            "04/12 • Annonce publiée dans Tontine Likelemba Famille",
+            "02/12 • Cotisation confirmée par le trésorier (100 USD)"
+        ];
+
+        let notificationsData = [
+            "Rappel : Échéance Tontine Likelemba Famille dans 4 jours.",
+            "Règle : Une cotisation en attente n'est pas encore confirmée."
+        ];
+
+        function formatMoney(amountUSD) {
+            if (currentCurrency === 'USD') {
+                return `$ ${amountUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+            return `${Math.round(amountUSD * EXCHANGE_RATE).toLocaleString('fr-FR')} CDF`;
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('main-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function switchSpace(space, subView) {
+            activeSpace = space;
+            activeSubView = subView;
+
+            ['membre', 'bureau', 'admin'].forEach(s => {
+                document.getElementById(`space-${s}`).classList.toggle('hidden', s !== space);
+                const btn = document.getElementById(`space-btn-${s}`);
+                if (s === space) {
+                    btn.className = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-emerald-100 hover:bg-emerald-900/80 transition-all";
+                }
+            });
+
+            const badge = document.getElementById('header-space-badge');
+            const subnavTitle = document.getElementById('sidebar-subnav-title');
+            const subnavContainer = document.getElementById('sidebar-subnav-container');
+
+            if (space === 'membre') {
+                badge.textContent = "Espace 1 : Membre";
+                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+                subnavTitle.textContent = "Navigation Membre";
+                subnavContainer.innerHTML = [
+                    { id: 'accueil', label: 'Tableau de bord', icon: 'home' },
+                    { id: 'tontines', label: 'Mes tontines', icon: 'layers' },
+                    { id: 'cotiser', label: 'Déclarer & Reçus', icon: 'file-check-2' },
+                    { id: 'echeances', label: 'Échéances & Tours', icon: 'calendar-days' },
+                    { id: 'membres', label: 'Membres & Réclamations', icon: 'users' }
+                ].map(item => `
+                    <button onclick="switchSubView('membre', '${item.id}'); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${subView === item.id ? 'bg-emerald-900 text-amber-300' : 'text-emerald-100/80 hover:bg-emerald-900/50'}">
+                        <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        <span>${item.label}</span>
+                    </button>
+                `).join('');
+                switchSubView('membre', subView);
+            } else if (space === 'bureau') {
+                badge.textContent = "Espace 2 : Président & Trésorier";
+                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
+                subnavTitle.textContent = "Gestion de Groupe";
+                subnavContainer.innerHTML = [
+                    { id: 'bureau-overview', label: 'Vue Président', icon: 'crown' },
+                    { id: 'bureau-tresorier', label: 'Volet Trésorier', icon: 'wallet' },
+                    { id: 'bureau-sensible', label: 'Opérations sensibles', icon: 'lock' }
+                ].map(item => `
+                    <button onclick="switchSubView('bureau', '${item.id}'); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${subView === item.id ? 'bg-emerald-900 text-amber-300' : 'text-emerald-100/80 hover:bg-emerald-900/50'}">
+                        <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                        <span>${item.label}</span>
+                    </button>
+                `).join('');
+                switchSubView('bureau', subView);
+            } else {
+                badge.textContent = "Espace 3 : Admin Général";
+                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-amber-300";
+                subnavTitle.textContent = "Supervision Globale";
+                subnavContainer.innerHTML = `
+                    <button onclick="toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-900 text-amber-300">
+                        <i data-lucide="activity" class="w-4 h-4"></i>
+                        <span>Supervision & Statistiques</span>
+                    </button>
+                `;
+                document.getElementById('header-page-title').textContent = "Supervision Plateforme";
+            }
+
+            updateAllDisplays();
+        }
+
+        function switchSubView(space, viewId) {
+            activeSubView = viewId;
+            if (space === 'membre') {
+                ['accueil', 'tontines', 'cotiser', 'echeances', 'membres'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
+                });
+                const titles = {
+                    accueil: "Tableau de bord",
+                    tontines: "Mes tontines",
+                    cotiser: "Déclarer une cotisation",
+                    echeances: "Calendrier des échéances",
+                    membres: "Membres & Réclamations"
+                };
+                document.getElementById('header-page-title').textContent = titles[viewId] || "Espace Membre";
+            } else if (space === 'bureau') {
+                ['bureau-overview', 'bureau-tresorier', 'bureau-sensible'].forEach(v => {
+                    document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
+                });
+                document.querySelectorAll('.bureau-tab').forEach(btn => {
+                    const active = btn.dataset.btab === viewId;
+                    btn.className = active
+                        ? "bureau-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-800 text-white"
+                        : "bureau-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+                });
+                const titles = {
+                    'bureau-overview': "Espace Président",
+                    'bureau-tresorier': "Espace Trésorier",
+                    'bureau-sensible': "Opérations sensibles"
+                };
+                document.getElementById('header-page-title').textContent = titles[viewId] || "Président & Trésorier";
+            }
+            lucide.createIcons();
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('header-lang-label').textContent = lang.toUpperCase();
+            const greetings = {
+                fr: "Mbote, Bienvenue 👋",
+                ln: "Mbote, Boyei malamu 👋",
+                sw: "Jambo, Karibu 👋"
+            };
+            document.getElementById('member-greeting').textContent = greetings[lang] || greetings.fr;
+            showToast(`Langue mise à jour : ${lang.toUpperCase()}`);
+        }
+
+        function toggleCurrency() {
+            currentCurrency = currentCurrency === 'USD' ? 'CDF' : 'USD';
+            document.getElementById('currency-label').textContent = currentCurrency;
+            updateAllDisplays();
+        }
+
+        function statusBadge(status) {
+            const map = {
+                "Confirmée": "bg-emerald-100 text-emerald-800",
+                "En attente de validation": "bg-amber-100 text-amber-800",
+                "Déclarée": "bg-sky-100 text-sky-800",
+                "Rejetée": "bg-rose-100 text-rose-800",
+                "En retard": "bg-red-100 text-red-800"
+            };
+            return `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${map[status] || 'bg-slate-100 text-slate-700'}">${status}</span>`;
+        }
+
+        function updateAllDisplays() {
+            document.getElementById('member-display-name').textContent = currentUser.name;
+            document.getElementById('member-city-label').textContent = currentUser.city;
+            document.getElementById('sidebar-user-name').textContent = currentUser.name;
+            document.getElementById('sidebar-user-role').textContent = `Membre • ${currentUser.city}`;
+
+            // Calcul strict Confirmé vs Déclarée/En attente
+            const confirmedSum = contributionsData.filter(c => c.status === "Confirmée").reduce((acc, c) => acc + c.amountUSD, 0);
+            const pendingSum = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation").reduce((acc, c) => acc + c.amountUSD, 0);
+
+            document.getElementById('member-confirmed-total').textContent = formatMoney(confirmedSum);
+            document.getElementById('member-pending-total').textContent = formatMoney(pendingSum);
+            document.getElementById('treasurer-declared-sum').textContent = formatMoney(pendingSum);
+            document.getElementById('treasurer-confirmed-sum').textContent = formatMoney(confirmedSum);
+
+            renderGroupsList('groups-list-container', groupsData);
+            renderGroupsList('all-groups-container', groupsData);
+            renderAnnouncements();
+            renderDeclareSelects();
+            renderContributions();
+            renderSchedules();
+            renderDirectory();
+            renderMemberClaims();
+            renderBureauViews();
+            renderAdminViews();
+            renderNotifications();
+            lucide.createIcons();
+        }
+
+        function renderGroupsList(containerId, list) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = list.map(g => {
+                const confirmedCount = g.members.filter(m => m.status === "Confirmée").length;
+                const pct = Math.round((confirmedCount / g.members.length) * 100);
+                return `
+                <div onclick="openGroupDetail(${g.id})" class="bg-white hover:border-emerald-400 border border-slate-200/80 rounded-2xl p-4 cursor-pointer transition-all space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${g.type} • Code ${g.code}</span>
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${g.name}</h4>
+                            <p class="text-xs text-slate-500">${formatMoney(g.amountUSD)} / ${g.frequency.toLowerCase()} • Échéance : ${g.nextDueDate}</p>
+                        </div>
+                        <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">${pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="h-full emerald-gradient rounded-full" style="width:${pct}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                        <span>Bénéficiaire : <strong class="text-slate-700">${g.nextBeneficiary}</strong></span>
+                        <span class="text-emerald-700 font-bold">Voir membres & tours →</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function filterGroups(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === cat;
+                btn.className = active
+                    ? "filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-800 text-white"
+                    : "filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200";
+            });
+            const filtered = cat === 'all' ? groupsData : groupsData.filter(g => g.type === cat);
+            renderGroupsList('all-groups-container', filtered);
+            lucide.createIcons();
+        }
+
+        function openGroupDetail(id) {
+            const g = groupsData.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('modal-group-type').textContent = g.type;
+            document.getElementById('modal-group-code').textContent = `Code : ${g.code}`;
+            document.getElementById('modal-group-title').textContent = g.name;
+            document.getElementById('modal-group-subtitle').textContent = `Président : ${g.president} • Trésorier : ${g.treasurer}`;
+            document.getElementById('modal-members-list').innerHTML = g.members.map(m => `
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-emerald-950 text-amber-300 font-extrabold text-xs flex items-center justify-center">#${m.turn}</span>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${m.name}</p>
+                            <p class="text-[10px] text-slate-500">${m.role}</p>
+                        </div>
+                    </div>
+                    ${statusBadge(m.status)}
+                </div>
+            `).join('');
+            openModal('group-detail-modal');
+        }
+
+        function renderAnnouncements() {
+            document.getElementById('announcements-list').innerHTML = announcementsData.map(a => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
+                    <div class="flex items-center justify-between text-[10px] font-bold text-emerald-700">
+                        <span>${a.group}</span>
+                        <span class="text-slate-400">${a.date}</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-800">${a.title}</p>
+                    <p class="text-[11px] text-slate-600">${a.body}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderDeclareSelects() {
+            const options = groupsData.map(g => `<option value="${g.id}">${g.name} (${formatMoney(g.amountUSD)})</option>`).join('');
+            document.getElementById('declare-group-select').innerHTML = options;
+            document.getElementById('announce-group-select').innerHTML = options;
+        }
+
+        function selectOperator(op, btn) {
+            selectedOperator = op;
+            document.querySelectorAll('.op-btn').forEach(b => {
+                b.className = "op-btn border border-slate-200 bg-white rounded-xl p-2.5 text-xs font-bold text-slate-800";
+            });
+            btn.className = "op-btn border-2 border-emerald-600 bg-emerald-50/50 rounded-xl p-2.5 text-xs font-bold text-slate-800";
+        }
+
+        function handleDeclareContribution(e) {
+            e.preventDefault();
+            const gid = parseInt(document.getElementById('declare-group-select').value);
+            const proof = document.getElementById('declare-proof-input').value.trim();
+            const g = groupsData.find(x => x.id === gid);
+            if (!g) return;
+
+            contributionsData.unshift({
+                id: Date.now(),
+                groupName: g.name,
+                member: currentUser.name,
+                operator: selectedOperator,
+                proof,
+                amountUSD: g.amountUSD,
+                date: "Aujourd'hui",
+                status: "Déclarée",
+                reason: ""
+            });
+
+            const me = g.members.find(m => m.name.includes('(Vous)'));
+            if (me) me.status = "En attente de validation";
+
+            activityLogData.unshift(`Aujourd'hui • Déclaration soumise pour ${g.name} (${proof})`);
+            updateAllDisplays();
+            showToast("Cotisation déclarée avec justificatif (en attente de validation).");
+        }
+
+        function renderContributions() {
+            document.getElementById('transactions-list').innerHTML = contributionsData.map(tx => `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${tx.groupName}</p>
+                            <p class="text-[11px] text-slate-500">${tx.member} • ${tx.operator} • Justificatif : <strong>${tx.proof}</strong></p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-extrabold text-slate-900">${formatMoney(tx.amountUSD)}</p>
+                            ${statusBadge(tx.status)}
+                        </div>
+                    </div>
+                    ${tx.reason ? `<p class="text-[11px] text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">Motif du rejet : ${tx.reason}</p>` : ''}
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
+                        <span class="text-slate-400">${tx.date}</span>
+                        <button onclick="openReceipt(${tx.id})" class="text-emerald-700 font-bold hover:underline">Reçu démo</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openReceipt(id) {
+            const tx = contributionsData.find(x => x.id === id);
+            if (!tx) return;
+            document.getElementById('receipt-content').innerHTML = `
+                <p class="font-extrabold text-sm text-emerald-950">TONTINE+ — REÇU DE DÉMONSTRATION</p>
+                <p>Référence : <strong>#REC-${tx.id}</strong></p>
+                <p>Groupe : <strong>${tx.groupName}</strong></p>
+                <p>Membre : <strong>${tx.member}</strong></p>
+                <p>Montant : <strong>${formatMoney(tx.amountUSD)}</strong> (${tx.operator})</p>
+                <p>Justificatif : <strong>${tx.proof}</strong></p>
+                <p>Statut : <strong>${tx.status}</strong></p>
+                <p class="text-[10px] text-slate-400 pt-2">Document fictif généré pour démonstration PWA.</p>
+            `;
+            openModal('receipt-modal');
+        }
+
+        function renderSchedules() {
+            document.getElementById('schedules-container').innerHTML = groupsData.map(g => `
+                <div class="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900 text-sm">${g.name}</h4>
+                        <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">Échéance : ${g.nextDueDate}</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${g.members.map(m => `
+                            <div class="flex items-center justify-between text-xs py-1 border-b border-slate-50">
+                                <span><strong>#${m.turn}</strong> ${m.name}</span>
+                                ${statusBadge(m.status)}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDirectory() {
+            const names = [...new Set(groupsData.flatMap(g => g.members.map(m => m.name)))];
+            document.getElementById('directory-members-list').innerHTML = names.map(n => `
+                <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
+                    <span class="font-bold text-slate-800">${n}</span>
+                    <span class="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-semibold">Membre vérifié</span>
+                </div>
+            `).join('');
+        }
+
+        function renderMemberClaims() {
+            document.getElementById('member-claims-list').innerHTML = claimsData.map(c => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                    <div class="flex justify-between font-bold">
+                        <span>${c.subject}</span>
+                        <span class="text-amber-700">${c.status}</span>
+                    </div>
+                    <p class="text-slate-600">${c.message}</p>
+                </div>
+            `).join('');
+        }
+
+        function toggleCumulRule() {
+            allowCumulPresidentTreasurer = !allowCumulPresidentTreasurer;
+            const btn = document.getElementById('toggle-cumul-btn');
+            btn.textContent = allowCumulPresidentTreasurer ? "Autorisé (selon règles)" : "Interdit (rôles séparés)";
+            btn.className = allowCumulPresidentTreasurer
+                ? "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-100 text-emerald-800"
+                : "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-100 text-rose-800";
+            showToast("Règle de cumul mise à jour.");
+        }
+
+        function renderBureauViews() {
+            const lateMembers = groupsData.flatMap(g => g.members.filter(m => m.status === "En retard").map(m => ({ group: g.name, name: m.name })));
+            document.getElementById('president-late-list').innerHTML = lateMembers.length
+                ? lateMembers.map(l => `<div class="p-2.5 rounded-xl bg-red-50 text-red-800 text-xs font-semibold flex justify-between"><span>${l.name} (${l.group})</span><span>En retard</span></div>`).join('')
+                : `<p class="text-xs text-slate-400">Aucun retard signalé.</p>`;
+
+            document.getElementById('president-claims-list').innerHTML = claimsData.map(c => `
+                <div class="p-2.5 rounded-xl bg-slate-50 text-xs flex items-center justify-between">
+                    <span><strong>${c.subject}</strong> — ${c.message}</span>
+                    <button onclick="resolveClaim(${c.id})" class="text-emerald-700 font-bold ml-2">Traiter</button>
+                </div>
+            `).join('');
+
+            const toVerify = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation");
+            document.getElementById('treasurer-declarations-list').innerHTML = toVerify.length
+                ? toVerify.map(c => `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div>
+                            <p class="font-bold text-slate-900">${c.member} • ${c.groupName}</p>
+                            <p class="text-slate-500">${formatMoney(c.amountUSD)} via ${c.operator} • Justificatif : <strong>${c.proof}</strong></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="treasurerConfirm(${c.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl">Confirmer</button>
+                            <button onclick="treasurerReject(${c.id})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-xl">Rejeter</button>
+                        </div>
+                    </div>
+                `).join('')
+                : `<p class="text-xs text-slate-400">Aucune cotisation déclarée en attente de vérification.</p>`;
+
+            document.getElementById('sensitive-ops-list').innerHTML = sensitiveOpsData.map(op => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                        <p class="font-bold text-slate-900">${op.label}</p>
+                        <p class="text-slate-500 mt-0.5">
+                            Président : <strong>${op.approvedByPresident ? 'Validé' : 'En attente'}</strong> •
+                            Trésorier : <strong>${op.approvedByTreasurer ? 'Validé' : 'En attente'}</strong>
+                        </p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="approveSensitive(${op.id}, 'pres')" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 font-bold">Visa Président</button>
+                        <button onclick="approveSensitive(${op.id}, 'tres')" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-white font-bold">Visa Trésorier</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function treasurerConfirm(id) {
+            const c = contributionsData.find(x => x.id === id);
+            if (!c) return;
+            c.status = "Confirmée";
+            activityLogData.unshift(`Aujourd'hui • Trésorier a confirmé ${formatMoney(c.amountUSD)} (${c.member})`);
+            updateAllDisplays();
+            showToast("Cotisation confirmée et ajoutée aux recettes confirmées.");
+        }
+
+        function treasurerReject(id) {
+            const c = contributionsData.find(x => x.id === id);
+            if (!c) return;
+            c.status = "Rejetée";
+            c.reason = "Justificatif non conforme ou référence introuvable";
+            activityLogData.unshift(`Aujourd'hui • Trésorier a rejeté la déclaration de ${c.member}`);
+            updateAllDisplays();
+            showToast("Déclaration rejetée avec motif.");
+        }
+
+        function approveSensitive(id, role) {
+            const op = sensitiveOpsData.find(x => x.id === id);
+            if (!op) return;
+            if (role === 'pres') op.approvedByPresident = true;
+            if (role === 'tres') op.approvedByTreasurer = true;
+            if (op.approvedByPresident && op.approvedByTreasurer) {
+                showToast("Double validation complète : opération sensible exécutée !");
+            } else {
+                showToast("Visa enregistré. Deuxième validation requise.");
+            }
+            updateAllDisplays();
+        }
+
+        function resolveClaim(id) {
+            const cl = claimsData.find(x => x.id === id);
+            if (cl) cl.status = "Résolue";
+            updateAllDisplays();
+            showToast("Réclamation marquée comme résolue.");
+        }
+
+        function handlePublishAnnouncement(e) {
+            e.preventDefault();
+            const gid = parseInt(document.getElementById('announce-group-select').value);
+            const g = groupsData.find(x => x.id === gid);
+            announcementsData.unshift({
+                group: g ? g.name : "Groupe",
+                title: document.getElementById('announce-title').value.trim(),
+                body: document.getElementById('announce-body').value.trim(),
+                date: "À l'instant"
+            });
+            e.target.reset();
+            updateAllDisplays();
+            showToast("Annonce publiée aux membres.");
+        }
+
+        function renderAdminViews() {
+            document.getElementById('admin-groups-count').textContent = groupsData.length;
+            const openReports = reportsData.filter(r => r.status === "Ouvert").length;
+            document.getElementById('admin-reports-count').textContent = openReports;
+
+            document.getElementById('admin-groups-table').innerHTML = groupsData.map(g => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-slate-900">${g.name} <span class="text-slate-400">(${g.code})</span></p>
+                        <p class="text-slate-500">Président : ${g.president} • Trésorier : ${g.treasurer}</p>
+                    </div>
+                    <span class="font-bold text-emerald-700">${formatMoney(g.amountUSD)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('admin-reports-list').innerHTML = reportsData.map(r => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-bold text-slate-900">${r.group}</p>
+                        <p class="text-slate-500">${r.reason}</p>
+                    </div>
+                    ${r.status === "Ouvert"
+                        ? `<button onclick="closeReport(${r.id})" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold shrink-0">Clôturer</button>`
+                        : `<span class="text-emerald-700 font-bold">Clôturé</span>`}
+                </div>
+            `).join('');
+
+            document.getElementById('admin-activity-log').innerHTML = activityLogData.map(line => `
+                <div class="py-1.5 border-b border-slate-100 last:border-0">${line}</div>
+            `).join('');
+        }
+
+        function closeReport(id) {
+            const r = reportsData.find(x => x.id === id);
+            if (r) r.status = "Clôturé";
+            updateAllDisplays();
+            showToast("Signalement clôturé par l'administrateur général.");
+        }
+
+        function renderNotifications() {
+            document.getElementById('notifications-list').innerHTML = notificationsData.map(n => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">${n}</div>
+            `).join('');
+        }
+
+        function handleCreateGroup(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-group-name').value.trim();
+            const type = document.getElementById('new-group-type').value;
+            const amountUSD = parseFloat(document.getElementById('new-group-amount').value);
+            const frequency = document.getElementById('new-group-freq').value;
+            const code = "RDC-" + Math.floor(100 + Math.random() * 900);
+
+            groupsData.unshift({
+                id: Date.now(),
+                code,
+                name,
+                type,
+                president: currentUser.name,
+                treasurer: currentUser.name,
+                amountUSD,
+                frequency,
+                nextDueDate: "15 Déc. 2026",
+                currentCycle: 1,
+                totalCycles: 4,
+                nextBeneficiary: currentUser.name,
+                daysLeft: 10,
+                members: [
+                    { name: `${currentUser.name} (Vous)`, turn: 1, status: "Confirmée", role: "Créateur • Tour 1" },
+                    { name: "Membre Invité 2", turn: 2, status: "Déclarée", role: "Tour 2" }
+                ]
+            });
+
+            closeModal('create-group-modal');
+            e.target.reset();
+            updateAllDisplays();
+            showToast(`Groupe "${name}" créé (Code : ${code}).`);
+        }
+
+        function handleJoinGroup(e) {
+            e.preventDefault();
+            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+            let g = groupsData.find(x => x.code === code);
+            if (!g) {
+                g = {
+                    id: Date.now(),
+                    code,
+                    name: `Groupe rejoint (${code})`,
+                    type: "Tontine rotative",
+                    president: "Clarisse Kabeya",
+                    treasurer: "Emmanuel Tshibangu",
+                    amountUSD: 40,
+                    frequency: "Mensuelle",
+                    nextDueDate: "18 Déc. 2026",
+                    currentCycle: 1,
+                    totalCycles: 4,
+                    nextBeneficiary: "Clarisse Kabeya",
+                    daysLeft: 13,
+                    members: [
+                        { name: "Clarisse Kabeya", turn: 1, status: "Confirmée", role: "Présidente" },
+                        { name: `${currentUser.name} (Vous)`, turn: 2, status: "Déclarée", role: "Nouveau membre" }
+                    ]
+                };
+                groupsData.unshift(g);
+            }
+            closeModal('join-group-modal');
+            e.target.reset();
+            updateAllDisplays();
+            showToast(`Vous avez rejoint le groupe avec le code ${code}.`);
+        }
+
+        function switchDemoProfile(name, city) {
+            currentUser = { name, city };
+            document.getElementById('edit-profile-name').value = name;
+            document.getElementById('edit-profile-city').value = city;
+            closeModal('profile-modal');
+            updateAllDisplays();
+            showToast(`Connecté en tant que ${name}.`);
+        }
+
+        function handleUpdateProfile(e) {
+            e.preventDefault();
+            currentUser.name = document.getElementById('edit-profile-name').value.trim();
+            currentUser.city = document.getElementById('edit-profile-city').value.trim();
+            closeModal('profile-modal');
+            updateAllDisplays();
+            showToast("Profil de démonstration mis à jour.");
+        }
+
+        function handleSubmitClaim(e) {
+            e.preventDefault();
+            claimsData.unshift({
+                id: Date.now(),
+                subject: document.getElementById('claim-subject').value.trim(),
+                message: document.getElementById('claim-message').value.trim(),
+                status: "Envoyée"
+            });
+            closeModal('claim-modal');
+            e.target.reset();
+            updateAllDisplays();
+            showToast("Réclamation enregistrée.");
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const div = document.createElement('div');
+            div.className = "bg-emerald-950 text-white border border-emerald-700 px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2";
+            div.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span>${msg}</span>`;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        window.onload = function () {
+            switchSpace('membre', 'accueil');
+        };
+    </script>
+</body>
+</html>
