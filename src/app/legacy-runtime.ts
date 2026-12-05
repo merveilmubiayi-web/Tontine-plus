@@ -272,7 +272,7 @@ function setText(id, value) {
             const label = document.getElementById('currency-label');
             if (label) label.textContent = currentCurrency;
             updateAllDisplays();
-            window.dispatchEvent(new CustomEvent('tontine:currency-change', { detail: { currency: currentCurrency, rate: demoExchangeRate } }));
+            window.dispatchEvent(new CustomEvent('tontine:currency-change', { detail: currentCurrency }));
             showToast(currentCurrency === 'USD' ? 'Affichage en dollars US (taux démo : 1 USD = 2 800 CDF).' : 'Affichage en francs congolais.');
         }
 
