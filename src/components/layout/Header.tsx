@@ -34,14 +34,12 @@ export function Header() {
       if (detail?.view) setView(detail.view);
     };
     const saved = window.localStorage.getItem("tontine-language");
-    const savedLanguage: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    const savedLanguage: AppLanguage = saved === "ln" ? "ln" : "fr";
     const savedCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
     setLanguage(savedLanguage);
     setCurrency(savedCurrency);
     observeLanguageChanges();
     applyLanguageToDocument(savedLanguage);
-    window.changeLanguage?.(savedLanguage);
-    window.changeCurrency?.(savedCurrency);
     window.addEventListener("tontine:navigation-change", onNavigation);
     window.addEventListener("tontine:language-change", (event) => setLanguage((event as CustomEvent<AppLanguage>).detail));
     window.addEventListener("tontine:currency-change", (event) => { const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail; setCurrency(typeof detail === "string" ? detail : detail?.currency ?? "CDF"); });
