@@ -188,7 +188,7 @@ const EXCHANGE_RATE = 2850;
 
             updateAllDisplays();
             renderBottomNavigation();
-            if (window.lucide) window.if (window.lucide) window.lucide.createIcons();
+            if (window.lucide) if (window.lucide) window.lucide.createIcons();
         }
 
         function switchSubView(space, viewId) {
@@ -772,7 +772,7 @@ function renderBottomNavigation() {
             </button>
         `;
     }).join('');
-    if (window.lucide) window.if (window.lucide) window.lucide.createIcons();
+    if (window.lucide) if (window.lucide) window.lucide.createIcons();
 }
 
 
