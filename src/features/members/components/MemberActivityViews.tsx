@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { CalendarDays, CheckCircle2, Clock3, FileUp, MessageSquareWarning, Send, Users } from "lucide-react";
-import { demoGroups } from "../../../mocks/groups";
+import { demoGroups } from "../../../mocks/groups";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type ContributionStatus = "Confirmée" | "Déclarée" | "Rejetée" | "En attente de validation";
 type Contribution = { id: number; groupId: number; amountCdf: number; operator: string; reference: string; date: string; status: ContributionStatus; proof: string };
@@ -15,7 +15,7 @@ const initialContributions: Contribution[] = [
   { id: 105, groupId: 3, amountCdf: 142500, operator: "Orange Money", reference: "ORANGE-22", date: "03 déc. 2026", status: "Rejetée", proof: "capture-floue.jpg" },
 ];
 
-const cdf = (amount: number) => `${amount.toLocaleString("fr-FR")} CDF`;
+
 const statusClass: Record<ContributionStatus, string> = {
   "Confirmée": "bg-emerald-100 text-emerald-800",
   "Déclarée": "bg-sky-100 text-sky-800",
@@ -23,7 +23,7 @@ const statusClass: Record<ContributionStatus, string> = {
   "Rejetée": "bg-rose-100 text-rose-800",
 };
 
-export function MemberContributionsView() {
+export function MemberContributionsView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   const [items, setItems] = useState(initialContributions);
   const [groupId, setGroupId] = useState(String(demoGroups[0].id));
   const [operator, setOperator] = useState("M-Pesa");
@@ -101,7 +101,7 @@ export function MemberContributionsView() {
               const group = demoGroups.find((entry) => entry.id === item.groupId);
               return <article key={item.id} className="rounded-2xl border border-slate-200 bg-white p-3.5">
                 <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-xs font-bold text-slate-900">{group?.name ?? "Groupe"}</p><p className="mt-1 text-[11px] text-slate-500">{item.operator} · {item.date}</p></div><span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ${statusClass[item.status]}`}>{item.status}</span></div>
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5"><div><p className="text-sm font-extrabold text-slate-900">{cdf(item.amountCdf)}</p><p className="text-[10px] text-slate-500">Réf. {item.reference} · {item.proof}</p></div>{item.status === "Rejetée" && <span className="text-[10px] font-semibold text-rose-700">À régulariser</span>}</div>
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5"><div><p className="text-sm font-extrabold text-slate-900">{money(item.amountCdf)}</p><p className="text-[10px] text-slate-500">Réf. {item.reference} · {item.proof}</p></div>{item.status === "Rejetée" && <span className="text-[10px] font-semibold text-rose-700">À régulariser</span>}</div>
               </article>;
             })}
           </div>
@@ -111,14 +111,14 @@ export function MemberContributionsView() {
   );
 }
 
-export function MemberScheduleView() {
+export function MemberScheduleView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   return <div className="space-y-5">
     <header><h2 className="text-xl font-extrabold text-slate-900">Échéances et ordre des bénéficiaires</h2><p className="mt-1 text-xs text-slate-500">Calendrier de démonstration des prochains versements et des tours.</p></header>
     <div className="grid gap-4 md:grid-cols-2">
       {demoGroups.map((group) => <article key={group.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-start justify-between gap-3 bg-emerald-950 p-4 text-white"><div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">{group.type}</p><h3 className="mt-1 text-sm font-extrabold">{group.name}</h3></div><CalendarDays className="h-5 w-5 text-amber-300" /></div>
         <div className="space-y-3 p-4"><div className="flex items-center justify-between rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><span className="flex items-center gap-2"><Clock3 className="h-4 w-4" /> Prochaine échéance</span><strong>{group.nextDueDate}</strong></div>
-          <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Montant attendu</span><strong className="text-slate-900">{cdf(group.amountCdf)}</strong></div>
+          <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Montant attendu</span><strong className="text-slate-900">{money(group.amountCdf)}</strong></div>
           <div className="flex items-center justify-between text-xs"><span className="text-slate-500">Bénéficiaire prévu</span><strong className="text-emerald-800">{group.nextBeneficiary}</strong></div>
           <div className="space-y-2 border-t border-slate-100 pt-3"><div className="flex items-center justify-between"><h4 className="text-xs font-extrabold text-slate-800">Ordre de passage</h4><span className="text-[10px] text-slate-500">Cycle {group.currentCycle}/{group.totalCycles}</span></div>
             {group.members.slice().sort((a,b)=>a.turn-b.turn).map((member) => <div key={member.turn} className="flex items-center gap-2 text-xs"><span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-extrabold text-slate-700">#{member.turn}</span><span className="min-w-0 flex-1 truncate text-slate-700">{member.name}</span><span className="text-[10px] font-semibold text-slate-500">{member.status}</span></div>)}
@@ -129,7 +129,7 @@ export function MemberScheduleView() {
   </div>;
 }
 
-export function MemberCommunityView() {
+export function MemberCommunityView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   const [claims, setClaims] = useState([{ id: 1, subject: "Justificatif du tour #5 en attente", message: "J'ai transmis ma capture M-Pesa.", status: "En cours" }]);
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
