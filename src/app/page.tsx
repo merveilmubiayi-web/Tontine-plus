@@ -5,7 +5,6 @@ import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { LegacyMainContent } from "../components/layout/LegacyMainContent";
 import { BottomNavigation } from "../components/navigation/BottomNavigation";
-import "./legacy-runtime";
 
 declare global {
   interface Window {
