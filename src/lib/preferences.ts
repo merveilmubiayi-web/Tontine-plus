@@ -101,6 +101,9 @@ const dictionary: Record<string, string> = {
   "Rejoignez TONTINE PLUS":"Yaka na TONTINE PLUS",
   "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.":"Connexion ya démonstration: authentification ekosalema tango serveur ekokɔtisama.",
   "Inscription de démonstration : aucun compte réel n'a été créé.":"Inscription ya démonstration: compte ya solo esalemi naino te.",
+  "Adresse e-mail":"Adresse ya email",
+  "(facultative)":"(soki olingi)",
+  "8 caractères minimum":"Mikanda 8 to koleka",
 };
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
