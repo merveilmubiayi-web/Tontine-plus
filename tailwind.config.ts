@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./public/**/*.js"],
+  content: ["./src/**/*.{js,ts,jsx,tsx,mdx}", "./public/**/*.js"],
   theme: {
     extend: {
       fontFamily: { sans: ["Inter", "Arial", "sans-serif"] },
