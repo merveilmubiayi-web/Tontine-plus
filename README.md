@@ -231,3 +231,16 @@ Exécuter les commandes de validation après chaque étape importante. Ne décla
 ## Documentation et décisions
 
 En cas de changement d'architecture, mettre à jour ce README dans le même travail. L'architecture cible ci-dessus reste le point de référence tant qu'une nouvelle décision n'a pas été explicitement validée.
+
+
+## Avancement de la migration
+
+- [x] Socle Next.js déplacé de `app/` vers `src/app/`.
+- [x] Prototype HTML et moteur JavaScript historique conservés temporairement dans `src/app/legacy-markup.ts` et `src/app/legacy-runtime.ts`.
+- [x] Configuration TypeScript et Tailwind orientée vers `src/`.
+- [ ] Extraction progressive des vues en composants React typés.
+- [ ] Création des dossiers `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
+- [ ] Harmonisation stricte CDF uniquement et français/lingala.
+- [ ] Mise en place et vérification de la PWA.
+
+La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
