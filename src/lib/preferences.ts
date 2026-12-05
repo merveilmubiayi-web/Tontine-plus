@@ -266,6 +266,24 @@ Object.assign(dictionary, {
   "Réclamations des membres": "Bambela ya bandimi"
 });
 
+Object.assign(dictionary, {
+  "Réclamations ouvertes": "Bambela oyo efungwami",
+  "Statut plateforme": "Lolenge ya plateforme",
+  "Déclaration de cotisation reçue": "Lisakola ya lifuti eyambami",
+  "Annonce publiée dans Tontine Likelemba Famille": "Nsango ebimisami na Tontine Likelemba Famille",
+  "Cotisation confirmée par le trésorier": "Lifuti endimami na mobombi mbongo",
+  "Membres en retard": "Bandimi oyo batindi nsima",
+  "Membres à relancer": "Bandimi ya kokundwela",
+  "Groupes actifs": "Bituluku oyo ezali kosala",
+  "Type": "Lolenge",
+  "Membres": "Bandimi",
+  "Responsable": "Mokambi",
+  "Ex. MPESA-2026-00125": "Ndakisa MPESA-2026-00125",
+  "Aujourd'hui": "Lelo",
+  "Opérations": "Misala",
+  "Annonces": "Mayebisi"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
