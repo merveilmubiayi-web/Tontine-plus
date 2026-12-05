@@ -814,6 +814,7 @@ function renderBottomNavigation() {
 // Enregistrement des fonctions globales uniquement dans le navigateur.
 if (typeof window !== "undefined") {
     window.initializeTontineLegacy = function () {
+        updateGroupAmountDisplay(currentCurrency);
         switchSpace('membre', 'accueil');
         renderBottomNavigation();
     };
