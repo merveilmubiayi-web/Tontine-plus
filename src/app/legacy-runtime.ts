@@ -6,7 +6,7 @@ function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
 }
-        let currentLang = typeof window !== 'undefined' ? (window.localStorage.getItem('tontine-language') === 'ln' ? 'ln' : 'fr') : 'fr';
+        let currentLang = typeof window !== 'undefined' ? (['ln', 'sw'].includes(window.localStorage.getItem('tontine-language')) ? window.localStorage.getItem('tontine-language') : 'fr') : 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
         let selectedOperator = 'M-Pesa';
@@ -258,10 +258,10 @@ function formatMoney(amountCdf) {
         }
 
         function changeLanguage(lang) {
-            currentLang = lang === 'ln' ? 'ln' : 'fr';
+            currentLang = lang === 'ln' || lang === 'sw' ? lang : 'fr';
             try { localStorage.setItem('tontine-language', currentLang); } catch {}
             window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
-            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : 'Monɔkɔ ebongwani na Lingala');
+            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : currentLang === 'ln' ? 'Monɔkɔ ebongwani na Lingala' : 'Lugha imebadilishwa: Kiswahili');
         }
 
         function changeCurrency(currency) {
