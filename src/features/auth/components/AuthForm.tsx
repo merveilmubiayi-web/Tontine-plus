@@ -4,7 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
-import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 
 type AuthMode = "login" | "register" | "reset";
 
@@ -23,15 +22,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    if (saved === "ln" || saved === "sw") setLanguage(saved);
+    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    setLanguage(next);
     observeLanguageChanges();
-  }, []);
-  const [language, setLanguage] = useState<AppLanguage>("fr");
-  useEffect(() => {
-    const saved = window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
-    setLanguage(saved);
-    observeLanguageChanges();
-    applyLanguageToDocument(saved);
+    applyLanguageToDocument(next);
   }, []);
   const content = copy[mode];
 
