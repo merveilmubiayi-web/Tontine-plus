@@ -7,7 +7,7 @@ Ce dépôt contient le code source de TONTINE PLUS. **L'architecture cible décr
 ## Vision et règles du projet
 
 - Application web **PWA installable** sur les appareils compatibles (Android, iOS et ordinateur).
-- Interface en français, lingala et swahili.
+- Interface disponible en français et en lingala, avec traduction de l'ensemble des écrans, formulaires, menus et messages.
 - Devises disponibles : **franc congolais (CDF) et dollar américain (USD)**. Les montants sources sont conservés en CDF ; l'affichage USD utilise un taux de démonstration de 1 USD = 2 800 CDF, à remplacer par un taux actualisé avant mise en production.
 - Interface responsive, pensée en priorité pour les téléphones.
 - Navigation fluide côté client avec Next.js/React, sans rechargement complet inutile.
@@ -157,7 +157,7 @@ tontine-plus/
 - `src/lib/` : utilitaires partagés, stockage, formatage, validation, dates et constantes.
 - `src/mocks/` : données fictives réservées au développement et aux tests. Elles ne doivent pas être confondues avec des données réelles.
 - `src/types/` : types TypeScript partagés.
-- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala/swahili et formatage CDF/USD.
+- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala/ et formatage CDF/USD.
 - `tests/` : tests unitaires, d'intégration et de bout en bout.
 - `public/` : ressources statiques, logos, icônes PWA et manifeste.
 
@@ -168,7 +168,7 @@ tontine-plus/
 3. La logique métier et les accès aux données propres à un domaine vont dans le dossier correspondant de `src/features/`.
 4. Les types partagés vont dans `src/types/`. Éviter les types `any` et typer les réponses des services.
 5. Les données de démonstration restent dans `src/mocks/` et doivent être clairement identifiées.
-6. Les textes visibles doivent être compatibles avec le français, le lingala et le swahili ; ne pas disperser les traductions dans les composants.
+6. Les textes visibles doivent être compatibles avec le français, le lingala et le  ; ne pas disperser les traductions dans les composants.
 7. Les montants sont stockés dans une unité de référence documentée (CDF) et affichés dans la devise choisie (CDF ou USD). La conversion USD de démonstration n'est pas un taux financier garanti.
 8. Les accès sensibles sont vérifiés côté serveur et protégés par des politiques RLS Supabase. Masquer un bouton dans l'interface ne constitue pas une mesure de sécurité.
 9. Ne jamais exposer une clé secrète Supabase dans le navigateur.
@@ -219,7 +219,7 @@ La couche historique reste temporairement présente uniquement pour assurer la c
 5. Implémenter les fonctionnalités Membre, Responsable et Administration selon les dossiers prévus.
 6. Connecter Supabase : Auth, tables, Storage et politiques RLS strictes.
 7. Remplacer les données fictives par les données réelles ; conserver les mocks uniquement pour les tests et la démonstration.
-8. Finaliser les traductions complètes français/lingala/swahili et l'affichage CDF/USD.
+8. Finaliser les traductions complètes français/lingala/ et l'affichage CDF/USD.
 9. Compléter les éléments PWA et tester l'installation, le cache et le mode hors ligne.
 10. Ajouter les tests unitaires, d'intégration et E2E, puis vérifier le lint et le build de production.
 
@@ -257,7 +257,7 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Extraction progressive des vues en composants React typés.
 - [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
 - [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
-- [ ] Harmonisation des devises CDF/USD et des langues français/lingala/swahili.
+- [ ] Harmonisation des devises CDF/USD et des langues français/lingala/.
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
@@ -274,7 +274,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 **Décisions de référence :**
 - Public cible : utilisateurs de tontines et de likelemba en République démocratique du Congo.
 - Espaces : Membre, Responsable (Président/Trésorier) et Administration générale.
-- Langues prévues : français, lingala et swahili.
+- Langues prévues : français et lingala.
 - Devises affichées : CDF et USD ; les montants de référence restent en CDF.
 - Produit : application web mobile-first, installable en PWA.
 - Backend cible : Supabase, avec authentification, autorisations côté serveur et RLS.
@@ -367,7 +367,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
 - [x] Synchronisation des vues par événements React.
 - [x] Conservation des montants sources en CDF et affichage dans la devise choisie (CDF ou USD).
-- [x] Sélecteur de langue français/lingala/swahili avec traduction des écrans, menus, formulaires et contenus dynamiques.
+- [x] Sélecteur de langue français/lingala/ avec traduction des écrans, menus, formulaires et contenus dynamiques.
 
 **Résultat attendu :** une interface mobile-first cohérente, avec choix CDF/USD et navigation entre les trois espaces.
 
@@ -408,7 +408,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 | 8. Administration | Utilisateurs, groupes, réclamations, abonnements, statistiques, audit et paramètres | L'administrateur supervise la plateforme sans contourner les autorisations |
 | 9. Modèle de données | Types métier, validations, règles de calcul et données CDF | Les données métier sont cohérentes, validées et indépendantes des écrans |
 | 10. Supabase | Auth, schéma SQL, Storage, RLS, migrations et gestion des erreurs | Les données sont persistées et chaque rôle n'accède qu'à ce qu'il est autorisé à voir |
-| 11. Internationalisation | Dictionnaires français/lingala/swahili et vérification des textes | Tous les parcours sont utilisables dans les trois langues |
+| 11. Internationalisation | Dictionnaires français/lingala/ et vérification des textes | Tous les parcours sont utilisables dans les trois langues |
 | 12. PWA | Manifeste, icônes validées, Service Worker, installation et mode dégradé | L'application est installable et n'expose pas de données privées dans le cache |
 | 13. Qualité et sécurité | Tests unitaires, intégration, E2E, revue RLS, accessibilité et performance | Les parcours critiques sont testés et les défauts bloquants sont corrigés |
 | 14. Préproduction et livraison | Configuration des environnements, sauvegardes, documentation et déploiement | Une version de production vérifiée est disponible avec procédure d'exploitation |
