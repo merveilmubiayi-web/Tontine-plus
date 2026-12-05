@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { legacyBackdropMarkup, legacyModalsMarkup } from "./legacy-shell-markup";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
@@ -15,10 +14,6 @@ declare global {
 }
 
 export default function HomePage() {
-  useEffect(() => {
-    window.initializeTontineLegacy?.();
-  }, []);
-
   return (
     <div id="tontine-plus-app">
       <div dangerouslySetInnerHTML={{ __html: legacyBackdropMarkup }} />
