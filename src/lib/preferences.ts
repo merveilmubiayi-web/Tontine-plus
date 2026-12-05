@@ -228,6 +228,13 @@ Object.assign(dictionary, {
   "Rejoindre (Code)":"Kokota (Code)", "Membres et réclamations":"Bandimi mpe bambela"
 });
 
+Object.assign(dictionary, {
+  "Connexion | TONTINE PLUS":"Kokota | TONTINE PLUS",
+  "Inscription | TONTINE PLUS":"Komikoma | TONTINE PLUS",
+  "Récupération du mot de passe | TONTINE PLUS":"Kozongisa mot de passe | TONTINE PLUS",
+  "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.":"Boyangeli ba tontine, ba cotisations mpe molongo ya ba bénéficiaires na TONTINE+."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
