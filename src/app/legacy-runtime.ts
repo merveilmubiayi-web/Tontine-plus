@@ -3,7 +3,7 @@ import { bottomNavigationBySpace, spaceNavigationConfig } from "../components/na
 // Couche de compatibilité temporaire : les interactions du prototype sont conservées
 // pendant leur migration progressive vers des composants React/TypeScript.
 const EXCHANGE_RATE = 2850;
-        let currentCurrency = 'USD';
+        let currentCurrency = 'CDF';
         let currentLang = 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
