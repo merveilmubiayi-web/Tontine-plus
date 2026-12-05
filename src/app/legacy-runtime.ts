@@ -6,7 +6,7 @@ function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
 }
-        let currentLang = typeof window !== 'undefined' && window.localStorage.getItem('tontine-language') === 'sw' ? 'sw' : window.localStorage.getItem('tontine-language') === 'ln' ? 'ln' : 'fr';
+        let currentLang = typeof window !== 'undefined' && window.localStorage.getItem('tontine-language') === 'sw' ? 'sw' : window.localStorage.getItem('tontine-language') === 'sw' ? 'sw' : window.localStorage.getItem('tontine-language') === 'ln' ? 'ln' : 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
         let selectedOperator = 'M-Pesa';
