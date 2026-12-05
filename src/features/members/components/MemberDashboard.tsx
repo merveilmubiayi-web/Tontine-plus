@@ -113,7 +113,7 @@ export function MemberDashboard() {
           </span>
         </div>
         <p className="text-xs text-slate-500">
-          Une cotisation en attente n&apos;est <strong>jamais</strong> affichée comme de l'argent déjà confirmé.
+          Une cotisation en attente n&apos;est <strong>jamais</strong> affichée comme de l&apos;argent déjà confirmé.
         </p>
         <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-5">
           <StatusCard title="1. Déclarée" description="Soumise avec justificatif." color="sky" />
