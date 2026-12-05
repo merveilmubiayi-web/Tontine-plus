@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export type AppLanguage = "fr" | "ln";
+export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
@@ -103,14 +103,111 @@ const dictionary: Record<string, string> = {
   "Inscription de démonstration : aucun compte réel n'a été créé.":"Inscription ya démonstration: compte ya solo esalemi naino te.",
 };
 
-const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+const swahiliDictionary: Record<string, string> = {
+  "Espace de la plateforme":"Eneo la jukwaa",
+  "Espaces de la plateforme":"Maeneo ya jukwaa",
+  "Espace 1 — Membre":"Eneo 1 — Mwanachama",
+  "Espace 2 — Président & Trésorier":"Eneo 2 — Mwenyekiti na Mweka Hazina",
+  "Espace 3 — Admin Général":"Eneo 3 — Msimamizi Mkuu",
+  "Tableau de bord":"Dashibodi",
+  "Mes tontines":"Tontine zangu",
+  "Déclarer une cotisation":"Wasilisha mchango",
+  "Déclarer & Reçus":"Michango na risiti",
+  "Échéances & Tours":"Tarehe za malipo na zamu",
+  "Membres & Réclamations":"Wanachama na malalamiko",
+  "Accueil":"Nyumbani",
+  "Tontines":"Tontine",
+  "Cotiser":"Changia",
+  "Tours":"Zamu",
+  "Membres":"Wanachama",
+  "Navigation Membre":"Menyu ya mwanachama",
+  "Gestion de Groupe":"Usimamizi wa kikundi",
+  "Supervision Globale":"Usimamizi wa jumla",
+  "Vue Président":"Muhtasari wa mwenyekiti",
+  "Volet Trésorier":"Sehemu ya mweka hazina",
+  "Trésorerie":"Hazina",
+  "Opérations sensibles":"Shughuli nyeti",
+  "Gérer les groupes":"Simamia vikundi",
+  "Gestion des groupes":"Usimamizi wa vikundi",
+  "Groupes actifs":"Vikundi vinavyotumika",
+  "Membres à relancer":"Wanachama wa kukumbushwa",
+  "Contrôle des cotisations":"Ukaguzi wa michango",
+  "Confirmer":"Thibitisha",
+  "Rejeter":"Kataa",
+  "Double validation obligatoire":"Uthibitisho wa viongozi wawili unahitajika",
+  "Administration générale":"Usimamizi mkuu",
+  "Supervision de TONTINE PLUS":"Usimamizi wa TONTINE PLUS",
+  "Vue globale":"Muhtasari wa jumla",
+  "Utilisateurs":"Watumiaji",
+  "Groupes":"Vikundi",
+  "Réclamations":"Malalamiko",
+  "Journal d'audit":"Rekodi ya ukaguzi",
+  "Paramètres":"Mipangilio",
+  "Tous":"Zote",
+  "Créer une tontine":"Unda tontine",
+  "Rejoindre une tontine":"Jiunge na tontine",
+  "Détails et tours":"Maelezo na zamu",
+  "Montant versé (CDF)":"Kiasi kilicholipwa (CDF)",
+  "Référence de transaction":"Nambari ya muamala",
+  "Envoyer la déclaration":"Tuma taarifa",
+  "Annuaire des membres":"Orodha ya wanachama",
+  "Nouvelle réclamation":"Malalamiko mapya",
+  "Objet de la réclamation":"Mada ya malalamiko",
+  "Envoyer":"Tuma",
+  "Mes réclamations":"Malalamiko yangu",
+  "Membre actif":"Mwanachama hai",
+  "En retard":"Imechelewa",
+  "Confirmée":"Imethibitishwa",
+  "Rejetée":"Imekataliwa",
+  "Déclarée":"Imewasilishwa",
+  "En attente de validation":"Inasubiri uthibitisho",
+  "Français":"Kifaransa",
+  "Devise :":"Sarafu:",
+  "Code invitation":"Msimbo wa mwaliko",
+  "Profil / Démo":"Wasifu",
+  "Notifications":"Arifa",
+  "Montant attendu":"Kiasi kinachotarajiwa",
+  "Bénéficiaire":"Mnufaika",
+  "Calendrier des échéances":"Kalenda ya malipo",
+  "Espace Responsable":"Eneo la msimamizi",
+  "Espace Président":"Eneo la mwenyekiti",
+  "Espace Trésorier":"Eneo la mweka hazina",
+  "Rechercher":"Tafuta",
+  "Enregistrer":"Hifadhi",
+  "Annuler":"Ghairi",
+  "Fermer":"Funga",
+  "Statut":"Hali",
+  "Date":"Tarehe",
+  "Montant":"Kiasi",
+  "Actions":"Vitendo",
+  "Créer un compte":"Fungua akaunti",
+  "Connectez-vous":"Ingia",
+  "Numéro de téléphone":"Nambari ya simu",
+  "Mot de passe":"Nenosiri",
+  "Confirmer le mot de passe":"Thibitisha nenosiri",
+  "Adresse e-mail (facultatif)":"Barua pepe (si lazima)",
+  "Se connecter":"Ingia",
+  "Créer mon compte":"Fungua akaunti yangu",
+  "Vous avez déjà un compte ?":"Tayari una akaunti?",
+  "Vous n'avez pas encore de compte ?":"Bado huna akaunti?",
+  "Mot de passe oublié ?":"Umesahau nenosiri?",
+  "Retour à l'application":"Rudi kwenye programu",
+  "Bon retour":"Karibu tena",
+  "Rejoignez TONTINE PLUS":"Jiunge na TONTINE PLUS",
+  "Transparence des cotisations":"Uwazi wa michango",
+  "Likelemba & cotisations en RDC":"Likelemba na michango nchini DRC",
+  "Aucune cotisation":"Hakuna mchango",
+  "Aucune cotisation déclarée en attente de vérification.":"Hakuna mchango uliowasilishwa unaosubiri ukaguzi."
+};
+
+const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));\nconst reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
+const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "sw" ? "sw" : window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const translated = language === "ln" ? dictionary[clean] : reverseDictionary[clean];
+  const translated = language === "ln" ? (dictionary[clean] ?? reverseSwahiliDictionary[clean]) : language === "sw" ? (swahiliDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? reverseDictionary[clean]) : (reverseDictionary[clean] ?? reverseSwahiliDictionary[clean]);
   return translated ? value.replace(clean, translated) : value;
 }
 
