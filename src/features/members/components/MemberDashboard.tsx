@@ -14,7 +14,7 @@ declare global {
   interface Window {
     openModal?: (id: string) => void;
     switchSubView?: (space: string, viewId: string) => void;
-    updateAllDisplays?: () => void;
+    initializeTontineLegacy?: () => void;
   }
 }
 
@@ -23,11 +23,11 @@ export function MemberDashboard() {
   useEffect(() => {
     // Les données de démonstration sont encore gérées par le moteur historique.
     // On lui demande de remplir les emplacements conservés pendant la migration.
-    window.updateAllDisplays?.();
+    window.initializeTontineLegacy?.();
   }, []);
 
   return (
-    <section id="view-accueil" className="space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p id="member-greeting" className="text-xs font-medium text-slate-500">
