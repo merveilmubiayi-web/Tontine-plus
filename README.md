@@ -257,7 +257,7 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Extraction progressive des vues en composants React typés.
 - [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
 - [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
-- [ ] Harmonisation des devises CDF/USD et des langues français/lingala/swahili.
+- [ ] Harmonisation des devises CDF/USD et des langues français/lingala.
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
