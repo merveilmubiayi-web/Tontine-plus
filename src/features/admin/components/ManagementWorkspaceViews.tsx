@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardList, Crown, FileCheck2, LockKeyhole, ShieldCheck, Users, Wallet } from "lucide-react";
-import { demoGroups } from "../../../mocks/groups";
+import { demoGroups } from "../../../mocks/groups";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type BureauTab = "bureau-overview" | "bureau-tresorier" | "bureau-sensible";
 type AdminTab = "overview" | "users" | "groups" | "claims" | "audit" | "settings";
 type ReviewStatus = "À vérifier" | "Confirmée" | "Rejetée";
 
-const money = (amount: number) => `${amount.toLocaleString("fr-FR")} CDF`;
+
 
 const initialReviews = [
   { id: 1, member: "Bénédicte Lumbu", group: "Cotisation Association Kinshasa", amount: 71250, reference: "MPESA-BEN-77", status: "À vérifier" as ReviewStatus },
@@ -21,7 +21,7 @@ const initialSensitive = [
   { id: 2, title: "Validation du décaissement du tour #4", president: false, treasurer: false, approved: false },
 ];
 
-export function BureauWorkspaceView() {
+export function BureauWorkspaceView() {\n  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
   const [tab, setTab] = useState<BureauTab>("bureau-overview");
   const [reviews, setReviews] = useState(initialReviews);
   const [sensitive, setSensitive] = useState(initialSensitive);
