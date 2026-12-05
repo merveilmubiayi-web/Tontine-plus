@@ -170,7 +170,7 @@ export function MemberDashboard() {
           <div id="announcements-list" className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4" />
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
