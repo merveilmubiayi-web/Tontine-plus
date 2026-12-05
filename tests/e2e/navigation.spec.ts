@@ -327,3 +327,29 @@ test("la navigation s’adapte aux formats téléphone, tablette et ordinateur",
   await expect(page.locator("#bottom-navigation")).toBeHidden();
   await expect(page.locator("#main-sidebar")).toBeVisible();
 });
+
+
+test("le swahili traduit les trois espaces et reste sélectionné après navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("sw");
+  await expect(page.locator("#header-lang-label")).toHaveText("SW");
+  await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
+  await page.locator("#space-btn-bureau").click();
+  await expect(page.getByRole("heading", { name: "Usimamizi wa vikundi" })).toBeVisible();
+  await page.locator("#space-btn-admin").click();
+  await expect(page.getByRole("heading", { name: "Uangalizi wa TONTINE PLUS" })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("#lang-select")).toHaveValue("sw");
+  await expect(page.getByRole("heading", { name: "Dashibodi" })).toBeVisible();
+  await page.locator("#lang-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
+});
+
+test("le formulaire de connexion propose aussi le swahili", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.locator("#auth-language-select").selectOption("sw");
+  await expect(page.getByRole("heading", { name: "Ingia" })).toBeVisible();
+  await expect(page.getByText("Nambari ya simu")).toBeVisible();
+  await page.locator("#auth-language-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
+});
