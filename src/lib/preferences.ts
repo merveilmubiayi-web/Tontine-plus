@@ -63,7 +63,7 @@ const dictionary: Record<string, string> = {
   "Membre actif":"Mondimi oyo azali kosala",
   "En retard":"Na retard",
   "Confirmée":"Endimami",
-  "Rejetée":"Eb की? ",
+  "Rejetée":"Eboyi",
   "Déclarée":"Esakolami",
   "En attente de validation":"Ezali kozela bondimi",
   "Français":"Lingala",
