@@ -8,7 +8,7 @@ Ce dépôt contient le code source de TONTINE PLUS. **L'architecture cible décr
 
 - Application web **PWA installable** sur les appareils compatibles (Android, iOS et ordinateur).
 - Interface en français et en lingala.
-- Devise de référence : **CDF uniquement**.
+- Devises disponibles : **franc congolais (CDF) et dollar américain (USD)**. Les montants sources sont conservés en CDF ; l'affichage USD utilise un taux de démonstration de 1 USD = 2 800 CDF, à remplacer par un taux actualisé avant mise en production.
 - Interface responsive, pensée en priorité pour les téléphones.
 - Navigation fluide côté client avec Next.js/React, sans rechargement complet inutile.
 - Backend prévu avec Supabase : authentification, base de données et stockage.
@@ -169,7 +169,7 @@ tontine-plus/
 4. Les types partagés vont dans `src/types/`. Éviter les types `any` et typer les réponses des services.
 5. Les données de démonstration restent dans `src/mocks/` et doivent être clairement identifiées.
 6. Les textes visibles doivent être compatibles avec le français et le lingala ; ne pas disperser les traductions dans les composants.
-7. Tous les montants affichés et enregistrés dans le périmètre fonctionnel doivent respecter la devise CDF.
+7. Les montants sont stockés dans une unité de référence documentée (CDF) et affichés dans la devise choisie (CDF ou USD). La conversion USD de démonstration n'est pas un taux financier garanti.
 8. Les accès sensibles sont vérifiés côté serveur et protégés par des politiques RLS Supabase. Masquer un bouton dans l'interface ne constitue pas une mesure de sécurité.
 9. Ne jamais exposer une clé secrète Supabase dans le navigateur.
 10. Toute évolution doit préserver le comportement existant, être testée et être documentée.
@@ -219,7 +219,7 @@ La couche historique reste temporairement présente uniquement pour assurer la c
 5. Implémenter les fonctionnalités Membre, Responsable et Administration selon les dossiers prévus.
 6. Connecter Supabase : Auth, tables, Storage et politiques RLS strictes.
 7. Remplacer les données fictives par les données réelles ; conserver les mocks uniquement pour les tests et la démonstration.
-8. Finaliser les traductions français/lingala et l'affichage CDF uniquement.
+8. Finaliser les traductions complètes français/lingala et l'affichage CDF/USD.
 9. Compléter les éléments PWA et tester l'installation, le cache et le mode hors ligne.
 10. Ajouter les tests unitaires, d'intégration et E2E, puis vérifier le lint et le build de production.
 
@@ -257,7 +257,7 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Extraction progressive des vues en composants React typés.
 - [x] Initialisation des dossiers racine `components/`, `features/`, `lib/`, `mocks/`, `types/`, `i18n/` et `tests/`.
 - [ ] Création des sous-dossiers métier et des premières pages de chaque espace.
-- [ ] Harmonisation stricte CDF uniquement et français/lingala.
+- [ ] Harmonisation des devises CDF/USD et des langues français/lingala.
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
@@ -275,7 +275,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - Public cible : utilisateurs de tontines et de likelemba en République démocratique du Congo.
 - Espaces : Membre, Responsable (Président/Trésorier) et Administration générale.
 - Langues prévues : français et lingala.
-- Devise affichée et utilisée par l'application : CDF uniquement.
+- Devises affichées : CDF et USD ; les montants de référence restent en CDF.
 - Produit : application web mobile-first, installable en PWA.
 - Backend cible : Supabase, avec authentification, autorisations côté serveur et RLS.
 - Les opérations financières sont suivies et justifiées dans la plateforme ; la plateforme ne détient pas automatiquement les fonds des membres.
@@ -313,7 +313,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Présentation des cinq statuts de cotisation reprise en composants React.
 - [x] Actions rapides reliées aux modales et vues historiques existantes.
 - [x] Emplacements des tontines et annonces conservés pour l'alimentation par les données de démonstration.
-- [x] Affichage initial de la devise fixé à CDF et bascule vers USD neutralisée dans le moteur de compatibilité.
+- [x] Sélecteur CDF/USD intégré ; conversion USD de démonstration au taux indicatif de 1 USD = 2 800 CDF.
 
 **Résultat attendu :**
 1. Le tableau de bord Membre est rendu par React/JSX, sans injection de son ancienne section HTML.
@@ -361,7 +361,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 
 **Validation :** composants ajoutés ; validation E2E finale en cours.
 
-### Étape 7 — Navigation native et CDF uniquement
+### Étape 7 — Navigation native et devises CDF/USD
 
 **Travaux livrés :**
 - [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
@@ -369,7 +369,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Suppression des références USD dans les écrans de démonstration et stockage des montants de démonstration en CDF.
 - [x] Sélecteur de langue limité au français et au lingala.
 
-**Résultat attendu :** une interface mobile-first cohérente, avec CDF uniquement et navigation entre les trois espaces.
+**Résultat attendu :** une interface mobile-first cohérente, avec choix CDF/USD et navigation entre les trois espaces.
 
 **Validation :** lint, TypeScript, tests unitaires et build déjà passés sur un état récent ; tests navigateur à finaliser après les derniers changements.
 
