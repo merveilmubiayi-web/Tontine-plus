@@ -170,3 +170,26 @@ test("le changement de langue s'applique aux pages et revient au français", asy
   await page.locator("#lang-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Mes tontines et groupes" })).toBeVisible();
 });
+
+test("les montants saisis en USD sont convertis en CDF dans la démonstration", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#currency-select").selectOption("USD");
+  await page.getByRole("button", { name: "Créer une tontine" }).click();
+  await expect(page.locator("#new-group-amount-label")).toHaveText("Montant (USD)");
+  await page.locator("#new-group-name").fill("Tontine USD test");
+  await page.locator("#new-group-amount").fill("100");
+  await page.getByRole("button", { name: "Créer le groupe" }).click();
+  await page.locator("#currency-select").selectOption("CDF");
+  await expect(page.locator("#groups-list-container")).toContainText("280 000 CDF");
+});
+
+test("le formulaire de cotisation adapte le montant à la devise choisie", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#currency-select").selectOption("USD");
+  await page.locator('#bottom-navigation button[aria-label="Cotiser"]').click();
+  await expect(page.getByLabel("Montant versé (USD)")).toBeVisible();
+  await page.getByLabel("Montant versé (USD)").fill("100");
+  await page.getByLabel("Référence de transaction").fill("USD-TEST-100");
+  await page.getByRole("button", { name: "Envoyer la déclaration" }).click();
+  await expect(page.getByText("$100,00 USD", { exact: true })).toBeVisible();
+});
