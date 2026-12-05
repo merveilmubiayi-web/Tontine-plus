@@ -119,8 +119,13 @@ const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.l
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const translated = language === "ln" ? dictionary[clean] : reverseDictionary[clean];
-  return translated ? value.replace(clean, translated) : value;
+  const french = reverseDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? clean;
+  const translated = language === "fr"
+    ? french
+    : language === "ln"
+      ? (dictionary[clean] ?? dictionary[french] ?? clean)
+      : (swahiliDictionary[clean] ?? swahiliDictionary[french] ?? clean);
+  return translated === clean ? value : value.replace(clean, translated);
 }
 
 export function applyLanguageToDocument(language: AppLanguage) {
