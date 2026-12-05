@@ -23,7 +23,8 @@ const initialSensitive = [
 ];
 
 export function BureauWorkspaceView() {
-  const currency = useAppCurrency();\n  const money = (amount: number) => formatCdf(amount, currency);
+  const currency = useAppCurrency();
+  const money = (amount: number) => formatCdf(amount, currency);
   const [tab, setTab] = useState<BureauTab>("bureau-overview");
   const [reviews, setReviews] = useState(initialReviews);
   const [sensitive, setSensitive] = useState(initialSensitive);
