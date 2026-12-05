@@ -27,6 +27,12 @@ export function LegacyMainContent() {
     setAdminRoot(document.getElementById("admin-workspace-react-root"));
   }, []);
 
+  useEffect(() => {
+    if (!dashboardRoot) return;
+    const frame = window.requestAnimationFrame(() => window.initializeTontineLegacy?.());
+    return () => window.cancelAnimationFrame(frame);
+  }, [dashboardRoot]);
+
   return (
     <main className={legacyMainClassName}>
       <div dangerouslySetInnerHTML={{ __html: legacyMainContentMarkup }} />
