@@ -260,3 +260,22 @@ test("le menu latéral donne accès aux annonces du bureau et à toutes les rubr
   await page.getByRole("button", { name: "Paramètres", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Paramètres généraux" })).toBeVisible();
 });
+
+
+test("la navigation mobile donne accès aux quatre raccourcis du bureau et de l'administration", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.locator("#space-btn-bureau").click();
+  await expect(page.locator('#bottom-navigation button[aria-label="Annonces"]')).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Annonces"]').click();
+  await expect(page.getByRole("heading", { name: "Publier une annonce" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.locator("#space-btn-admin").click();
+  await expect(page.locator('#bottom-navigation button[aria-label="Utilisateurs"]')).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Utilisateurs"]').click();
+  await expect(page.getByRole("heading", { name: "Gestion des utilisateurs" })).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Groupes"]').click();
+  await expect(page.getByRole("heading", { name: "Tous les groupes" })).toBeVisible();
+});
