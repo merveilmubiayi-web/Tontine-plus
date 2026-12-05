@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import {
   CalendarDays,
   FileCheck2,
@@ -20,15 +19,6 @@ declare global {
 
 /** Tableau de bord membre converti en JSX natif, en conservant les points d'intégration historiques. */
 export function MemberDashboard() {
-  useEffect(() => {
-    // Le moteur historique est initialisé seulement après le montage des éléments JSX
-    // dont il met encore à jour les données pendant la migration.
-    const frame = window.requestAnimationFrame(() => {
-      window.initializeTontineLegacy?.();
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
