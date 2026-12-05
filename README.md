@@ -198,11 +198,11 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Extraction du menu latéral (`Sidebar.tsx`), de l'en-tête (`Header.tsx`) et de la navigation mobile (`BottomNavigation.tsx`) en composants React.
 - [x] Assemblage de la page d'accueil à partir des composants React, avec conservation temporaire des vues historiques.
 - [x] Ajout de tests unitaires de configuration de navigation et d'un workflow CI.
-- [x] Validation CI : ESLint, vérification TypeScript, 4 tests unitaires et build Next.js réussis.
-- [ ] Migration progressive des écrans Membre, Responsable et Administration vers des vues React natives.
-- [ ] Tests d'intégration et tests end-to-end des parcours utilisateur.
+- [x] Validation CI : ESLint, vérification TypeScript, 4 tests unitaires, build Next.js et 3 tests navigateur Playwright réussis.
+- [ ] Migration progressive des écrans Membre, Responsable et Administration vers des vues JSX/React natives.
+- [ ] Extension des tests navigateur aux parcours de cotisation, validation, réclamation et administration.
 
-La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide actuellement le lint, les types, les tests unitaires et le build.
+La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide le lint, les types, les 4 tests unitaires, le build de production et les 3 tests navigateur Playwright (affichage initial, changement d'espace et navigation mobile).
 
 ## Feuille de route
 
