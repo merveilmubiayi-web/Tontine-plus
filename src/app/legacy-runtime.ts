@@ -6,7 +6,7 @@ function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
 }
-        let currentLang = 'fr';
+        let currentLang = typeof window !== 'undefined' && window.localStorage.getItem('tontine-language') === 'ln' ? 'ln' : 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
         let selectedOperator = 'M-Pesa';
@@ -124,8 +124,8 @@ function setText(id, value) {
             "Règle : Une cotisation en attente n'est pas encore confirmée."
         ];
 
-        let currentCurrency = typeof window !== 'undefined' && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
-        const demoExchangeRate = 2800; // Taux indicatif de démonstration, modifiable avant la mise en production.
+        let currentCurrency = typeof window !== "undefined" && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
+        const demoExchangeRate = 2800; // Taux indicatif de démonstration, à confirmer avant mise en production.
         function formatMoney(amountCdf) {
             const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
             return currentCurrency === 'USD'
