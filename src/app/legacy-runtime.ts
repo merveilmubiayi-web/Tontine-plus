@@ -353,6 +353,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderAnnouncements() {
+            if (!document.getElementById('announcements-list')) return;
             document.getElementById('announcements-list').innerHTML = announcementsData.map(a => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1">
                     <div class="flex items-center justify-between text-[10px] font-bold text-emerald-700">
@@ -366,6 +367,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderDeclareSelects() {
+            if (!document.getElementById('declare-group-select') || !document.getElementById('announce-group-select')) return;
             const options = groupsData.map(g => `<option value="${g.id}">${g.name} (${formatMoney(g.amountUSD)})</option>`).join('');
             document.getElementById('declare-group-select').innerHTML = options;
             document.getElementById('announce-group-select').innerHTML = options;
@@ -407,6 +409,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderContributions() {
+            if (!document.getElementById('transactions-list')) return;
             document.getElementById('transactions-list').innerHTML = contributionsData.map(tx => `
                 <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 space-y-2">
                     <div class="flex items-start justify-between gap-2">
@@ -445,6 +448,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderSchedules() {
+            if (!document.getElementById('schedules-container')) return;
             document.getElementById('schedules-container').innerHTML = groupsData.map(g => `
                 <div class="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-3">
                     <div class="flex items-center justify-between">
@@ -464,6 +468,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderDirectory() {
+            if (!document.getElementById('directory-members-list')) return;
             const names = [...new Set(groupsData.flatMap(g => g.members.map(m => m.name)))];
             document.getElementById('directory-members-list').innerHTML = names.map(n => `
                 <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
@@ -474,6 +479,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderMemberClaims() {
+            if (!document.getElementById('member-claims-list')) return;
             document.getElementById('member-claims-list').innerHTML = claimsData.map(c => `
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                     <div class="flex justify-between font-bold">
@@ -496,6 +502,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderBureauViews() {
+            if (!document.getElementById('president-late-list') || !document.getElementById('treasurer-declarations-list') || !document.getElementById('sensitive-ops-list')) return;
             const lateMembers = groupsData.flatMap(g => g.members.filter(m => m.status === "En retard").map(m => ({ group: g.name, name: m.name })));
             document.getElementById('president-late-list').innerHTML = lateMembers.length
                 ? lateMembers.map(l => `<div class="p-2.5 rounded-xl bg-red-50 text-red-800 text-xs font-semibold flex justify-between"><span>${l.name} (${l.group})</span><span>En retard</span></div>`).join('')
@@ -596,6 +603,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderAdminViews() {
+            if (!document.getElementById('admin-groups-table') || !document.getElementById('admin-reports-list') || !document.getElementById('admin-activity-log')) return;
             setText('admin-groups-count', groupsData.length);
             const openReports = reportsData.filter(r => r.status === "Ouvert").length;
             setText('admin-reports-count', openReports);
@@ -635,6 +643,7 @@ const EXCHANGE_RATE = 2850;
         }
 
         function renderNotifications() {
+            if (!document.getElementById('notifications-list')) return;
             document.getElementById('notifications-list').innerHTML = notificationsData.map(n => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">${n}</div>
             `).join('');
