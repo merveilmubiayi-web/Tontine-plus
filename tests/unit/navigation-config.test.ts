@@ -9,6 +9,9 @@ test("les trois espaces disposent d'une configuration de navigation", () => {
     assert.ok(spaceNavigationConfig[space], `configuration absente pour ${space}`);
     assert.ok(bottomNavigationBySpace[space].length > 0, `navigation mobile vide pour ${space}`);
   }
+  for (const id of ["admin-overview", "admin-users", "admin-groups", "admin-claims"]) {
+    assert.ok(bottomNavigationBySpace.admin.some((item) => item.id === id), `${id} absent de la navigation mobile admin`);
+  }
 });
 
 test("les identifiants des menus mobiles sont uniques dans chaque espace", () => {
@@ -40,6 +43,7 @@ test("les éléments de navigation possèdent un libellé et une icône", () => 
 test("les vues secondaires du bureau et de l'administration sont accessibles depuis le menu latéral", () => {
   const bureauIds = spaceNavigationConfig.bureau.sidebarItems.map((item) => item.id);
   assert.ok(bureauIds.includes("bureau-community"));
+  assert.ok(bottomNavigationBySpace.bureau.some((item) => item.id === "bureau-community"));
 
   const adminIds = spaceNavigationConfig.admin.sidebarItems.map((item) => item.id);
   for (const id of ["admin-overview", "admin-users", "admin-groups", "admin-claims", "admin-audit", "admin-settings"]) {
