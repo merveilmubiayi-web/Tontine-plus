@@ -178,12 +178,12 @@ tontine-plus/
 
 La livraison doit rester une PWA. À mettre en place et à maintenir :
 
-- un manifeste web valide avec nom, nom court, couleurs, URL de démarrage et mode d'affichage `standalone` ;
-- les vraies icônes de marque en formats 192×192 et 512×512 ;
-- un Service Worker avec stratégie de cache prudente ;
-- une expérience de repli hors ligne si une page hors ligne dédiée est ajoutée ;
-- l'enregistrement du Service Worker côté client ;
-- aucune mise en cache des réponses privées ou des données Supabase sensibles ;
+- [x] Manifeste web avec nom, nom court, couleurs, URL de démarrage et mode `standalone` (`public/manifest.json`).
+- [x] Icônes SVG 192×192 et 512×512 de démonstration (`public/icons/`). Les fichiers officiels de marque pourront les remplacer lorsqu'ils seront fournis.
+- [x] Service Worker avec cache limité aux ressources statiques publiques (`public/sw.js`).
+- [x] Page de repli hors ligne (`public/offline.html`).
+- [x] Enregistrement du Service Worker côté client (`PwaRegister.tsx`).
+- [x] aucune mise en cache des réponses privées ou des données Supabase sensibles ;
 - vérification de l'installation et du comportement sur mobile.
 
 Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore. Les ressources graphiques doivent être fournies ou validées avant d'être considérées comme finalisées.
@@ -359,6 +359,30 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 **Résultat attendu :** une interface mobile-first cohérente, avec CDF uniquement et navigation entre les trois espaces.
 
 **Validation :** lint, TypeScript, tests unitaires et build déjà passés sur un état récent ; tests navigateur à finaliser après les derniers changements.
+
+### Étape 8 — Authentification (interface uniquement)
+
+**Travaux livrés :**
+- [x] Écran de connexion par numéro de téléphone et mot de passe.
+- [x] Écran de création de compte avec validation des champs et confirmation du mot de passe.
+- [x] Écran de récupération du mot de passe.
+- [x] Messages explicites indiquant que les opérations restent simulées jusqu'à l'intégration du backend.
+
+**Résultat attendu :** les parcours d'authentification sont présentés et utilisables en démonstration sans créer de faux comptes réels.
+
+**Validation :** tests navigateur ajoutés ; pipeline CI à finaliser.
+
+### Étape 9 — PWA installable
+
+**Travaux livrés :**
+- [x] Manifeste et icônes de démonstration.
+- [x] Enregistrement du Service Worker.
+- [x] Repli hors ligne sans mise en cache des pages privées.
+- [ ] Vérification d'installation réelle sur Android et iOS avec les icônes officielles de marque.
+
+**Résultat attendu :** l'application peut être proposée à l'installation sur les navigateurs compatibles et affiche un message clair en cas de perte de connexion.
+
+**Validation :** tests de présence du manifeste ajoutés ; installation réelle à vérifier sur appareils.
 
 ### Étapes suivantes — résultats attendus
 
