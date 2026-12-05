@@ -195,11 +195,14 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Dossiers racines de composants, fonctionnalités, bibliothèques, mocks, types, i18n et tests initialisés.
 - [x] Configuration commune des espaces, du menu latéral et de la navigation mobile centralisée dans `src/components/navigation/navigation-config.ts`.
 - [x] Menus historiques du prototype branchés sur cette configuration partagée.
-- [ ] Extraction du menu latéral et de l'en-tête en composants React.
-- [ ] Migration progressive des écrans Membre, Responsable et Administration.
-- [ ] Validation complète par build, lint et tests.
+- [x] Extraction du menu latéral (`Sidebar.tsx`), de l'en-tête (`Header.tsx`) et de la navigation mobile (`BottomNavigation.tsx`) en composants React.
+- [x] Assemblage de la page d'accueil à partir des composants React, avec conservation temporaire des vues historiques.
+- [x] Ajout de tests unitaires de configuration de navigation et d'un workflow CI.
+- [x] Validation CI : ESLint, vérification TypeScript, 4 tests unitaires et build Next.js réussis.
+- [ ] Migration progressive des écrans Membre, Responsable et Administration vers des vues React natives.
+- [ ] Tests d'intégration et tests end-to-end des parcours utilisateur.
 
-La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Les composants React seront introduits progressivement, espace par espace.
+La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide actuellement le lint, les types, les tests unitaires et le build.
 
 ## Feuille de route
 
