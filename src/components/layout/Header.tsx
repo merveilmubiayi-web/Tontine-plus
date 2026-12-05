@@ -39,7 +39,9 @@ export function Header() {
     setLanguage(savedLanguage);
     setCurrency(savedCurrency);
     observeLanguageChanges();
-    applyLanguageToDocument(savedLanguage);\n    window.changeLanguage?.(savedLanguage);\n    window.changeCurrency?.(savedCurrency);
+    applyLanguageToDocument(savedLanguage);
+    window.changeLanguage?.(savedLanguage);
+    window.changeCurrency?.(savedCurrency);
     window.addEventListener("tontine:navigation-change", onNavigation);
     window.addEventListener("tontine:language-change", (event) => setLanguage((event as CustomEvent<AppLanguage>).detail));
     window.addEventListener("tontine:currency-change", (event) => { const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail; setCurrency(typeof detail === "string" ? detail : detail?.currency ?? "CDF"); });
