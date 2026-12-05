@@ -215,3 +215,16 @@ test("le responsable publie une annonce et traite une réclamation", async ({ pa
   await page.getByRole("button", { name: "Marquer comme résolue" }).click();
   await expect(page.getByText("Résolue")).toBeVisible();
 });
+
+test("la langue Lingala couvre aussi les espaces Responsable et Administration", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await page.locator("#space-btn-bureau").click();
+  await expect(page.getByRole("heading", { name: "Boyangeli ya bituluku" })).toBeVisible();
+  await page.getByRole("button", { name: "Mayebisi mpe bambela" }).click();
+  await expect(page.getByRole("heading", { name: "Publier une annonce" })).toHaveCount(0);
+  await page.locator("#space-btn-admin").click();
+  await expect(page.getByRole("heading", { name: "Bolandi ya TONTINE PLUS" })).toBeVisible();
+  await page.locator("#lang-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Supervision de TONTINE PLUS" })).toBeVisible();
+});
