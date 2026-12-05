@@ -528,7 +528,7 @@ const swahiliDictionary: Record<string, string> = {
 };
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
 
-const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
+const reverseDictionary = Object.fromEntries([...Object.entries(dictionary), ...Object.entries(swahiliDictionary)].map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" || saved === "sw" ? saved : "fr"; };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
@@ -560,12 +560,13 @@ export function translateText(value: string, language: AppLanguage) {
   return output;
 }
 
-function translateAttributes(root: ParentNode, language: AppLanguage) {
+function translateAttributes(root: ParentNode, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
   root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
     for (const attr of ["placeholder", "aria-label", "title"]) {
       const value = element.getAttribute(attr);
       if (value) {
-        const translated = translateText(value, language);
+        const sourceText = sourceLanguage === "fr" ? value : translateText(value, "fr");
+        const translated = translateText(sourceText, language);
         if (translated !== value) element.setAttribute(attr, translated);
       }
     }
@@ -574,19 +575,25 @@ function translateAttributes(root: ParentNode, language: AppLanguage) {
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
+  const previousLanguage = (document.documentElement.lang === "ln" || document.documentElement.lang === "sw" ? document.documentElement.lang : "fr") as AppLanguage;
   document.documentElement.lang = language;
-  document.title = translateText(document.title, language);
+  const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr");
+  document.title = translateText(frenchTitle, language);
   const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (description?.content) description.content = translateText(description.content, language);
+  if (description?.content) {
+    const frenchDescription = previousLanguage === "fr" ? description.content : translateText(description.content, "fr");
+    description.content = translateText(frenchDescription, language);
+  }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
     if (node.parentElement?.closest("script,style,svg,[data-no-translate]")) continue;
     const current = node.nodeValue ?? "";
-    const next = translateText(current, language);
+    const frenchText = previousLanguage === "fr" ? current : translateText(current, "fr");
+    const next = translateText(frenchText, language);
     if (next !== current) node.nodeValue = next;
   }
-  translateAttributes(document, language);
+  translateAttributes(document, language, previousLanguage);
   window.localStorage.setItem("tontine-language", language);
   window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: language }));
 }
