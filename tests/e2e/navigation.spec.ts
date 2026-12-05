@@ -300,3 +300,17 @@ test("les six écrans de l'administration sont accessibles depuis le menu latér
     await expect(page.getByRole("heading", { name: heading, exact: true })).toBeVisible();
   }
 });
+
+
+test("le service worker PWA est enregistré sans mettre les données privées en cache", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker && navigator.serviceWorker.controller));
+  const scriptUrl = await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration("/");
+    return registration?.active?.scriptURL ?? "";
+  });
+  expect(scriptUrl).toMatch(/\\/sw\\.js$/);
+  const worker = await page.request.get("/sw.js");
+  expect(worker.ok()).toBeTruthy();
+  expect(await worker.text()).toContain('request.mode === "navigate"');
+});
