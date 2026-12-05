@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardList, Crown, FileCheck2, LockKeyhole, ShieldCheck, Users, Wallet } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardList, Crown, FileCheck2, LockKeyhole, Megaphone, ShieldCheck, Users, Wallet } from "lucide-react";
 import { demoGroups } from "../../../mocks/groups";
 import { applyLanguageToDocument, formatCdf, useAppCurrency, type AppLanguage } from "../../../lib/preferences";
 
-type BureauTab = "bureau-overview" | "bureau-tresorier" | "bureau-sensible";
+type BureauTab = "bureau-overview" | "bureau-tresorier" | "bureau-sensible" | "bureau-community";
 type AdminTab = "overview" | "users" | "groups" | "claims" | "audit" | "settings";
 type ReviewStatus = "À vérifier" | "Confirmée" | "Rejetée";
 
@@ -28,15 +28,34 @@ export function BureauWorkspaceView() {
   const [reviews, setReviews] = useState(initialReviews);
   const [sensitive, setSensitive] = useState(initialSensitive);
   const [feedback, setFeedback] = useState("");
+  const [selectedGroupId, setSelectedGroupId] = useState(String(demoGroups[0].id));
+  const [announcementTitle, setAnnouncementTitle] = useState("");
+  const [announcementBody, setAnnouncementBody] = useState("");
+  const [announcements, setAnnouncements] = useState([{ id: 1, group: demoGroups[0].name, title: "Tour #4 : Sarah Kabongo", body: "Merci de déclarer vos cotisations avant le 9 décembre." }]);
+  const [memberClaims, setMemberClaims] = useState([{ id: 1, subject: "Justificatif du tour #5 en attente", message: "J’ai envoyé ma capture M-Pesa ce matin.", status: "En cours" }]);
 
   useEffect(() => {
     const onTab = (event: Event) => {
       const next = (event as CustomEvent<string>).detail;
-      if (next === "bureau-overview" || next === "bureau-tresorier" || next === "bureau-sensible") setTab(next);
+      if (next === "bureau-overview" || next === "bureau-tresorier" || next === "bureau-sensible" || next === "bureau-community") setTab(next);
     };
     window.addEventListener("tontine:bureau-tab", onTab);
     return () => window.removeEventListener("tontine:bureau-tab", onTab);
   }, []);
+
+  const publishAnnouncement = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const group = demoGroups.find((item) => item.id === Number(selectedGroupId));
+    if (!group || !announcementTitle.trim() || !announcementBody.trim()) return;
+    setAnnouncements((current) => [{ id: Date.now(), group: group.name, title: announcementTitle.trim(), body: announcementBody.trim() }, ...current]);
+    setAnnouncementTitle("");
+    setAnnouncementBody("");
+    setFeedback("Annonce publiée dans cette démonstration.");
+  };
+
+  const resolveMemberClaim = (id: number) => {
+    setMemberClaims((current) => current.map((claim) => claim.id === id ? { ...claim, status: "Résolue" } : claim));
+  };
 
   const updateReview = (id: number, status: ReviewStatus) => {
     setReviews((current) => current.map((item) => item.id === id ? { ...item, status } : item));
@@ -54,7 +73,7 @@ export function BureauWorkspaceView() {
   return <div className="space-y-5">
     <header className="flex flex-wrap items-start justify-between gap-3"><div><span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold uppercase text-amber-800">Espace Responsable</span><h2 className="mt-2 text-xl font-extrabold text-slate-900">Gestion des groupes</h2><p className="mt-1 text-xs text-slate-500">Outils du président et du trésorier. Toutes les actions sont simulées.</p></div><div className="rounded-xl bg-emerald-950 px-3 py-2 text-right text-white"><p className="text-[10px] text-emerald-200">Groupes suivis</p><p className="text-lg font-extrabold">{demoGroups.length}</p></div></header>
     <nav className="flex flex-wrap gap-2" aria-label="Navigation responsable">
-      {([{id:"bureau-overview",label:"Vue Président",icon:Crown},{id:"bureau-tresorier",label:"Trésorerie",icon:Wallet},{id:"bureau-sensible",label:"Opérations sensibles",icon:LockKeyhole}] as const).map((item)=>{const Icon=item.icon;return <button key={item.id} type="button" aria-pressed={tab===item.id} onClick={()=>setTab(item.id)} className={tab===item.id?"flex items-center gap-2 rounded-xl bg-emerald-900 px-3.5 py-2.5 text-xs font-bold text-white":"flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600"}><Icon className="h-4 w-4"/>{item.label}</button>;})}
+      {([{id:"bureau-overview",label:"Vue Président",icon:Crown},{id:"bureau-tresorier",label:"Trésorerie",icon:Wallet},{id:"bureau-sensible",label:"Opérations sensibles",icon:LockKeyhole},{id:"bureau-community",label:"Annonces & réclamations",icon:Megaphone}] as const).map((item)=>{const Icon=item.icon;return <button key={item.id} type="button" aria-pressed={tab===item.id} onClick={()=>setTab(item.id)} className={tab===item.id?"flex items-center gap-2 rounded-xl bg-emerald-900 px-3.5 py-2.5 text-xs font-bold text-white":"flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600"}><Icon className="h-4 w-4"/>{item.label}</button>;})}
     </nav>
     {tab === "bureau-overview" && <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[
@@ -69,6 +88,23 @@ export function BureauWorkspaceView() {
       {reviews.map((review)=><article key={review.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{review.member}</p><p className="mt-1 text-[11px] text-slate-500">{review.group}</p></div><strong className="text-sm text-slate-900">{formatCdf(review.amount, currency)}</strong></div><p className="mt-2 text-[10px] text-slate-500">Référence : {review.reference}</p><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><span className={review.status==="Confirmée"?"rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800":review.status==="Rejetée"?"rounded-full bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800":"rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800"}>{review.status}</span>{review.status==="À vérifier"&&<div className="flex gap-2"><button type="button" onClick={()=>updateReview(review.id,"Rejetée")} className="rounded-lg border border-rose-200 px-3 py-1.5 text-[10px] font-bold text-rose-700">Rejeter</button><button type="button" onClick={()=>updateReview(review.id,"Confirmée")} className="rounded-lg bg-emerald-800 px-3 py-1.5 text-[10px] font-bold text-white">Confirmer</button></div>}</div></article>)}
       {feedback&&<p role="status" className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{feedback}</p>}
     </section>}
+    {tab === "bureau-community" && <div className="grid gap-4 xl:grid-cols-2">
+      <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div><h3 className="text-sm font-extrabold text-slate-900">Publier une annonce</h3><p className="mt-1 text-[11px] text-slate-500">Informez les membres d’un groupe sur les échéances et les décisions</p></div>
+        <form onSubmit={publishAnnouncement} className="space-y-3">
+          <label className="block text-xs font-semibold text-slate-700">Groupe<select value={selectedGroupId} onChange={(event)=>setSelectedGroupId(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">{demoGroups.map((group)=><option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
+          <label className="block text-xs font-semibold text-slate-700">Titre<input required value={announcementTitle} onChange={(event)=>setAnnouncementTitle(event.target.value)} placeholder="Ex. Rappel de cotisation" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"/></label>
+          <label className="block text-xs font-semibold text-slate-700">Message<textarea required value={announcementBody} onChange={(event)=>setAnnouncementBody(event.target.value)} rows={3} placeholder="Votre message aux membres..." className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"/></label>
+          <button type="submit" className="rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white">Publier l’annonce</button>
+        </form>
+        {feedback && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{feedback}</p>}
+        <div className="space-y-2">{announcements.map((item)=><article key={item.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><p className="text-[10px] font-bold text-emerald-700">{item.group}</p><h4 className="mt-1 text-xs font-extrabold text-slate-900">{item.title}</h4><p className="mt-1 text-xs text-slate-600">{item.body}</p></article>)}</div>
+      </section>
+      <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div><h3 className="text-sm font-extrabold text-slate-900">Réclamations des membres</h3><p className="mt-1 text-[11px] text-slate-500">Suivez les demandes et clôturez celles qui sont traitées</p></div>
+        {memberClaims.map((claim)=><article key={claim.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{claim.subject}</p><p className="mt-1 text-[11px] text-slate-600">{claim.message}</p></div><span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800">{claim.status}</span></div>{claim.status!=="Résolue"&&<button type="button" onClick={()=>resolveMemberClaim(claim.id)} className="mt-3 rounded-lg bg-slate-900 px-3 py-1.5 text-[10px] font-bold text-white">Marquer comme résolue</button>}</article>)}
+      </section>
+    </div>}
     {tab === "bureau-sensible" && <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><div><h3 className="text-sm font-extrabold text-slate-900">Double validation obligatoire</h3><p className="mt-1 text-[11px] text-slate-500">Une opération sensible ne peut être validée qu&apos;après accord du président et du trésorier.</p></div>
       {sensitive.map((item)=><article key={item.id} className="space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex items-start justify-between gap-2"><p className="text-xs font-bold text-slate-800">{item.title}</p>{item.approved&&<span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800">Validée</span>}</div><div className="grid gap-2 sm:grid-cols-2"><button type="button" aria-pressed={item.president} onClick={()=>updateApproval(item.id,"president")} className={item.president?"rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800":"rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"}><Crown className="mr-1 inline h-4 w-4"/> Accord Président : {item.president?"Oui":"Non"}</button><button type="button" aria-pressed={item.treasurer} onClick={()=>updateApproval(item.id,"treasurer")} className={item.treasurer?"rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800":"rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"}><Wallet className="mr-1 inline h-4 w-4"/> Accord Trésorier : {item.treasurer?"Oui":"Non"}</button></div>{item.approved&&<p className="text-[11px] font-semibold text-emerald-800">Double validation terminée dans la démo.</p>}</article>)}
     </section>}
