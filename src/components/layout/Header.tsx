@@ -33,17 +33,33 @@ export function Header() {
       if (detail?.space) setSpace(detail.space);
       if (detail?.view) setView(detail.view);
     };
-    const saved = window.localStorage.getItem("tontine-language");
-    const savedLanguage: AppLanguage = saved === "ln" ? "ln" : "fr";
-    const savedCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
-    setLanguage(savedLanguage);
-    setCurrency(savedCurrency);
+    const onLanguageChange = (event: Event) => {
+      const detail = (event as CustomEvent<AppLanguage>).detail;
+      setLanguage(detail === "ln" ? "ln" : "fr");
+    };
+    const onCurrencyChange = (event: Event) => {
+      const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail;
+      setCurrency(typeof detail === "string" ? detail : detail?.currency === "USD" ? "USD" : "CDF");
+    };
+
+    const savedLanguage = window.localStorage.getItem("tontine-language");
+    const savedCurrency = window.localStorage.getItem("tontine-currency");
+    const initialLanguage: AppLanguage = savedLanguage === "ln" ? "ln" : "fr";
+    setLanguage(initialLanguage);
+    setCurrency(savedCurrency === "USD" ? "USD" : "CDF");
+
     observeLanguageChanges();
-    applyLanguageToDocument(savedLanguage);
+    applyLanguageToDocument(initialLanguage);
+
     window.addEventListener("tontine:navigation-change", onNavigation);
-    window.addEventListener("tontine:language-change", (event) => setLanguage((event as CustomEvent<AppLanguage>).detail));
-    window.addEventListener("tontine:currency-change", (event) => { const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail; setCurrency(typeof detail === "string" ? detail : detail?.currency ?? "CDF"); });
-    return () => window.removeEventListener("tontine:navigation-change", onNavigation);
+    window.addEventListener("tontine:language-change", onLanguageChange);
+    window.addEventListener("tontine:currency-change", onCurrencyChange);
+
+    return () => {
+      window.removeEventListener("tontine:navigation-change", onNavigation);
+      window.removeEventListener("tontine:language-change", onLanguageChange);
+      window.removeEventListener("tontine:currency-change", onCurrencyChange);
+    };
   }, []);
 
   const config = spaceNavigationConfig[space];
