@@ -197,8 +197,17 @@ function formatMoney(amountCdf) {
             }).join('');
 
             if (space === 'admin') {
+                window.dispatchEvent(new CustomEvent("tontine:admin-tab", { detail: subView }));
                 const pageTitle = document.getElementById('header-page-title');
-                if (pageTitle) pageTitle.textContent = config.pageTitle;
+                const titles = {
+                    "admin-overview": "Supervision plateforme",
+                    "admin-users": "Utilisateurs",
+                    "admin-groups": "Groupes",
+                    "admin-claims": "Réclamations",
+                    "admin-audit": "Journal d’audit",
+                    "admin-settings": "Paramètres"
+                };
+                if (pageTitle) pageTitle.textContent = titles[subView] || config.pageTitle;
             } else {
                 switchSubView(space, subView);
             }
