@@ -184,7 +184,7 @@ const EXCHANGE_RATE = 2850;
 
             updateAllDisplays();
             renderBottomNavigation();
-            if (window.lucide) window.lucide.createIcons();
+            if (window.lucide) window.if (window.lucide) window.lucide.createIcons();
         }
 
         function switchSubView(space, viewId) {
@@ -218,7 +218,7 @@ const EXCHANGE_RATE = 2850;
                 };
                 document.getElementById('header-page-title').textContent = titles[viewId] || "Président & Trésorier";
             }
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
             renderBottomNavigation();
         }
 
@@ -278,7 +278,7 @@ const EXCHANGE_RATE = 2850;
             renderBureauViews();
             renderAdminViews();
             renderNotifications();
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function renderGroupsList(containerId, list) {
@@ -317,7 +317,7 @@ const EXCHANGE_RATE = 2850;
             });
             const filtered = cat === 'all' ? groupsData : groupsData.filter(g => g.type === cat);
             renderGroupsList('all-groups-container', filtered);
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function openGroupDetail(id) {
@@ -730,7 +730,7 @@ const EXCHANGE_RATE = 2850;
 
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
-            lucide.createIcons();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function closeModal(id) {
@@ -766,7 +766,7 @@ function renderBottomNavigation() {
             </button>
         `;
     }).join('');
-    if (window.lucide) window.lucide.createIcons();
+    if (window.lucide) window.if (window.lucide) window.lucide.createIcons();
 }
 
 
