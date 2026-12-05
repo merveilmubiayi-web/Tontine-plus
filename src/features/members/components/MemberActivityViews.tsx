@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { CalendarDays, CheckCircle2, Clock3, FileUp, MessageSquareWarning, Send, Users } from "lucide-react";
 import { demoGroups } from "../../../mocks/groups";
-import { formatCdf, useAppCurrency } from "../../../lib/preferences";
+import { DEMO_CDF_PER_USD, formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type ContributionStatus = "Confirmée" | "Déclarée" | "Rejetée" | "En attente de validation";
 type Contribution = { id: number; groupId: number; amountCdf: number; operator: string; reference: string; date: string; status: ContributionStatus; proof: string };
@@ -27,6 +27,7 @@ const statusClass: Record<ContributionStatus, string> = {
 export function MemberContributionsView() {
   const currency = useAppCurrency();
   const money = (amount: number) => formatCdf(amount, currency);
+  const displayedAmount = currency === "USD" ? (Number(amount) / DEMO_CDF_PER_USD).toFixed(2) : amount;
   const [items, setItems] = useState(initialContributions);
   const [groupId, setGroupId] = useState(String(demoGroups[0].id));
   const [operator, setOperator] = useState("M-Pesa");
@@ -72,8 +73,8 @@ export function MemberContributionsView() {
             </select>
           </div>
           <div>
-            <label htmlFor="contribution-amount" className="mb-1.5 block text-xs font-bold text-slate-700">Montant versé (CDF)</label>
-            <input id="contribution-amount" type="number" min="1" required value={amount} onChange={(event) => setAmount(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold" />
+            <label htmlFor="contribution-amount" className="mb-1.5 block text-xs font-bold text-slate-700">Montant versé ({currency})</label>
+            <input id="contribution-amount" type="number" min={currency === "USD" ? "0.01" : "1"} step={currency === "USD" ? "0.01" : "1"} required value={displayedAmount} onChange={(event) => { const entered = Number(event.target.value); setAmount(String(currency === "USD" ? Math.round(entered * DEMO_CDF_PER_USD) : entered)); }} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold" />
           </div>
           <fieldset>
             <legend className="mb-2 text-xs font-bold text-slate-700">Canal de paiement</legend>
