@@ -199,8 +199,8 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Assemblage de la page d'accueil à partir des composants React, avec conservation temporaire des vues historiques.
 - [x] Ajout de tests unitaires de configuration de navigation et d'un workflow CI.
 - [x] Validation CI : ESLint, vérification TypeScript, 4 tests unitaires, build Next.js et 3 tests navigateur Playwright réussis.
-- [ ] Migration progressive des écrans Membre, Responsable et Administration vers des vues JSX/React natives.
-- [ ] Extension des tests navigateur aux parcours de cotisation, validation, réclamation et administration.
+- [x] Première vue métier convertie en JSX/React natif : tableau de bord Membre (cartes, statuts, actions rapides, listes de tontines et annonces).\n- [ ] Migration progressive des autres écrans Membre, Responsable et Administration vers des vues JSX/React natives.
+- [x] Tests navigateur ajoutés pour le rendu du tableau de bord Membre en CDF et l'ouverture du formulaire de création.\n- [ ] Extension des tests navigateur aux parcours complets de cotisation, validation, réclamation et administration.
 
 La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide le lint, les types, les 4 tests unitaires, le build de production et les 3 tests navigateur Playwright (affichage initial, changement d'espace et navigation mobile).
 
@@ -255,3 +255,92 @@ En cas de changement d'architecture, mettre à jour ce README dans le même trav
 - [ ] Mise en place et vérification de la PWA.
 
 La migration est réalisée par étapes afin de préserver les parcours du prototype. La présence du moteur historique est provisoire ; il sera retiré lorsque toutes ses fonctionnalités auront été reprises et testées dans les composants React.
+
+
+## Journal de conception, réalisation et validation
+
+Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque le travail correspondant est réellement présent dans le dépôt et, lorsqu'un contrôle est prévu, que celui-ci a été exécuté avec succès.
+
+### Étape 0 — Cadrage et conception
+
+**Objectif :** fixer les règles fonctionnelles, l'architecture, les rôles et les contraintes du produit avant d'étendre le développement.
+
+**Décisions de référence :**
+- Public cible : utilisateurs de tontines et de likelemba en République démocratique du Congo.
+- Espaces : Membre, Responsable (Président/Trésorier) et Administration générale.
+- Langues prévues : français et lingala.
+- Devise affichée et utilisée par l'application : CDF uniquement.
+- Produit : application web mobile-first, installable en PWA.
+- Backend cible : Supabase, avec authentification, autorisations côté serveur et RLS.
+- Les opérations financières sont suivies et justifiées dans la plateforme ; la plateforme ne détient pas automatiquement les fonds des membres.
+
+**Résultat attendu :** une architecture lisible, des règles non ambiguës et une feuille de route permettant de livrer progressivement sans perdre les fonctions du prototype.
+
+### Étape 1 — Socle technique et organisation
+
+**Travaux :**
+- [x] Base Next.js App Router organisée sous `src/app/`.
+- [x] Dossiers de composants, fonctionnalités, utilitaires, données de démonstration, types, traductions et tests initialisés.
+- [x] Configuration TypeScript, Tailwind et scripts de validation en place.
+- [x] Workflow GitHub Actions créé pour automatiser les contrôles.
+
+**Résultat attendu :** le projet démarre, se compile et possède une structure qui permet d'ajouter des fonctionnalités sans concentrer tout le code dans une seule page.
+
+**Validation enregistrée :** pipeline GitHub Actions réussi sur le commit `61f772aea95cfaf197cf9aac5a7d09e24c0535f5` : ESLint, TypeScript, 4 tests unitaires, build Next.js et 3 tests Playwright.
+
+### Étape 2 — Coquille React et navigation
+
+**Travaux :**
+- [x] Menu latéral, en-tête et navigation mobile isolés en composants React.
+- [x] Navigation des trois espaces centralisée dans une configuration partagée.
+- [x] Identifiants historiques conservés pour la compatibilité pendant la migration.
+
+**Résultat attendu :** les trois espaces restent accessibles, la navigation mobile fonctionne et le changement d'espace ne casse pas les écrans existants.
+
+**Limite connue :** les autres vues utilisent encore temporairement le balisage et le moteur JavaScript historiques ; elles ne sont pas considérées comme migrées en JSX natif.
+
+### Étape 3 — Tableau de bord Membre en React natif
+
+**Travaux réalisés dans cette étape :**
+- [x] Tableau de bord converti en composant JSX typé `MemberDashboard`.
+- [x] Cartes de cotisations confirmées et en attente conservées avec des identifiants stables.
+- [x] Présentation des cinq statuts de cotisation reprise en composants React.
+- [x] Actions rapides reliées aux modales et vues historiques existantes.
+- [x] Emplacements des tontines et annonces conservés pour l'alimentation par les données de démonstration.
+- [x] Affichage initial de la devise fixé à CDF et bascule vers USD neutralisée dans le moteur de compatibilité.
+
+**Résultat attendu :**
+1. Le tableau de bord Membre est rendu par React/JSX, sans injection de son ancienne section HTML.
+2. Les totaux restent séparés entre cotisations confirmées et déclarées/en attente.
+3. Les montants visibles sont affichés en CDF.
+4. Les tontines, annonces et actions rapides continuent de fonctionner.
+5. Les autres espaces restent accessibles.
+
+**Contrôles à exécuter après intégration :** ESLint, TypeScript, tests unitaires, build de production et tests Playwright. Les résultats seront inscrits ici après retour du pipeline.
+
+### Étapes suivantes — résultats attendus
+
+| Étape | Travaux prévus | Résultat attendu |
+|---|---|---|
+| 4. Tontines Membre | Liste, filtres, détails, membres et tours en JSX | Un membre peut consulter ses groupes et comprendre l'ordre des bénéficiaires |
+| 5. Cotisations Membre | Déclaration, justificatif, historique et reçus | Une déclaration est traçable et reste en attente jusqu'à validation |
+| 6. Échéances et réclamations | Calendrier, notifications, réclamations | Le membre voit ses échéances et suit ses demandes |
+| 7. Espace Responsable | Gestion des membres, cotisations, validations, retards, annonces et rapports | Le bureau gère son groupe avec séparation des rôles et traçabilité |
+| 8. Administration | Utilisateurs, groupes, réclamations, abonnements, statistiques, audit et paramètres | L'administrateur supervise la plateforme sans contourner les autorisations |
+| 9. Modèle de données | Types métier, validations, règles de calcul et données CDF | Les données métier sont cohérentes, validées et indépendantes des écrans |
+| 10. Supabase | Auth, schéma SQL, Storage, RLS, migrations et gestion des erreurs | Les données sont persistées et chaque rôle n'accède qu'à ce qu'il est autorisé à voir |
+| 11. Internationalisation | Dictionnaires français/lingala et vérification des textes | Tous les parcours sont utilisables dans les deux langues |
+| 12. PWA | Manifeste, icônes validées, Service Worker, installation et mode dégradé | L'application est installable et n'expose pas de données privées dans le cache |
+| 13. Qualité et sécurité | Tests unitaires, intégration, E2E, revue RLS, accessibilité et performance | Les parcours critiques sont testés et les défauts bloquants sont corrigés |
+| 14. Préproduction et livraison | Configuration des environnements, sauvegardes, documentation et déploiement | Une version de production vérifiée est disponible avec procédure d'exploitation |
+
+### Règle de suivi des résultats
+
+Pour chaque nouvelle étape, ajouter au journal :
+- la date et le périmètre livré ;
+- les fichiers et composants concernés ;
+- les critères de réussite observables ;
+- les tests réellement exécutés et leur statut ;
+- les limites connues et les tâches reportées.
+
+Ne jamais présenter une fonction comme terminée sur la seule base de son apparence : son comportement doit aussi être vérifié.
