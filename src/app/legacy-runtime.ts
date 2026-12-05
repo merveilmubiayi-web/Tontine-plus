@@ -6,8 +6,6 @@ function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
 }
-const EXCHANGE_RATE = 2850;
-        let currentCurrency = 'CDF';
         let currentLang = 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
@@ -27,7 +25,7 @@ const EXCHANGE_RATE = 2850;
                 type: "Tontine rotative",
                 president: "Jean-Marc Mukendi",
                 treasurer: "Chantal Mbuyi",
-                amountUSD: 100,
+                amountCdf: 285000,
                 frequency: "Mensuelle",
                 nextDueDate: "09 Déc. 2026",
                 currentCycle: 4,
@@ -50,7 +48,7 @@ const EXCHANGE_RATE = 2850;
                 type: "Cotisation organisation",
                 president: "Rodrigue Kasongo",
                 treasurer: "Patrick Mukendi",
-                amountUSD: 25,
+                amountCdf: 71250,
                 frequency: "Mensuelle",
                 nextDueDate: "16 Déc. 2026",
                 currentCycle: 8,
@@ -72,7 +70,7 @@ const EXCHANGE_RATE = 2850;
                 type: "Cagnotte événement",
                 president: "Junior Kalala",
                 treasurer: "Nadine Bofasa",
-                amountUSD: 50,
+                amountCdf: 142500,
                 frequency: "Bimensuelle",
                 nextDueDate: "14 Déc. 2026",
                 currentCycle: 1,
@@ -89,11 +87,11 @@ const EXCHANGE_RATE = 2850;
         ];
 
         let contributionsData = [
-            { id: 101, groupName: "Tontine Likelemba Famille", member: "Patrick Mukendi", operator: "M-Pesa", proof: "MPESA-01.jpg", amountUSD: 100, date: "02 Déc. 2026", status: "Confirmée", reason: "" },
-            { id: 102, groupName: "Cotisation Association Kinshasa", member: "Patrick Mukendi", operator: "Airtel Money", proof: "AIRTEL-09.jpg", amountUSD: 25, date: "28 Nov. 2026", status: "Confirmée", reason: "" },
-            { id: 103, groupName: "Cagnotte Amis Gombe", member: "Patrick Mukendi", operator: "Orange Money", proof: "ORANGE-22.jpg", amountUSD: 50, date: "15 Nov. 2026", status: "Confirmée", reason: "" },
-            { id: 104, groupName: "Cotisation Association Kinshasa", member: "Bénédicte Lumbu", operator: "M-Pesa", proof: "MPESA-BEN-77.png", amountUSD: 25, date: "05 Déc. 2026", status: "Déclarée", reason: "" },
-            { id: 105, groupName: "Cagnotte Amis Gombe", member: "Cédric Mutombo", operator: "Orange Money", proof: "FLOU-04.jpg", amountUSD: 50, date: "03 Déc. 2026", status: "Rejetée", reason: "Capture illisible, montant non visible" }
+            { id: 101, groupName: "Tontine Likelemba Famille", member: "Patrick Mukendi", operator: "M-Pesa", proof: "MPESA-01.jpg", amountCdf: 285000, date: "02 Déc. 2026", status: "Confirmée", reason: "" },
+            { id: 102, groupName: "Cotisation Association Kinshasa", member: "Patrick Mukendi", operator: "Airtel Money", proof: "AIRTEL-09.jpg", amountCdf: 71250, date: "28 Nov. 2026", status: "Confirmée", reason: "" },
+            { id: 103, groupName: "Cagnotte Amis Gombe", member: "Patrick Mukendi", operator: "Orange Money", proof: "ORANGE-22.jpg", amountCdf: 142500, date: "15 Nov. 2026", status: "Confirmée", reason: "" },
+            { id: 104, groupName: "Cotisation Association Kinshasa", member: "Bénédicte Lumbu", operator: "M-Pesa", proof: "MPESA-BEN-77.png", amountCdf: 71250, date: "05 Déc. 2026", status: "Déclarée", reason: "" },
+            { id: 105, groupName: "Cagnotte Amis Gombe", member: "Cédric Mutombo", operator: "Orange Money", proof: "FLOU-04.jpg", amountCdf: 142500, date: "03 Déc. 2026", status: "Rejetée", reason: "Capture illisible, montant non visible" }
         ];
 
         let announcementsData = [
@@ -118,7 +116,7 @@ const EXCHANGE_RATE = 2850;
         let activityLogData = [
             "05/12 • Déclaration cotisation enregistrée (Association Kinshasa)",
             "04/12 • Annonce publiée dans Tontine Likelemba Famille",
-            "02/12 • Cotisation confirmée par le trésorier (100 USD)"
+            "02/12 • Cotisation confirmée par le trésorier (285 000 CDF)"
         ];
 
         let notificationsData = [
@@ -126,11 +124,8 @@ const EXCHANGE_RATE = 2850;
             "Règle : Une cotisation en attente n'est pas encore confirmée."
         ];
 
-        function formatMoney(amountUSD) {
-            if (currentCurrency === 'USD') {
-                return `$ ${amountUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-            }
-            return `${Math.round(amountUSD * EXCHANGE_RATE).toLocaleString('fr-FR')} CDF`;
+        function formatMoney(amountCdf) {
+            return `${Math.round(amountCdf).toLocaleString('fr-FR')} CDF`;
         }
 
         function toggleSidebar(open) {
@@ -248,7 +243,6 @@ const EXCHANGE_RATE = 2850;
         }
 
         function toggleCurrency() {
-            currentCurrency = 'CDF';
             const label = document.getElementById('currency-label');
             if (label) label.textContent = 'CDF';
             updateAllDisplays();
@@ -272,8 +266,8 @@ const EXCHANGE_RATE = 2850;
             setText('sidebar-user-role', `Membre • ${currentUser.city}`);
 
             // Calcul strict Confirmé vs Déclarée/En attente
-            const confirmedSum = contributionsData.filter(c => c.status === "Confirmée").reduce((acc, c) => acc + c.amountUSD, 0);
-            const pendingSum = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation").reduce((acc, c) => acc + c.amountUSD, 0);
+            const confirmedSum = contributionsData.filter(c => c.status === "Confirmée").reduce((acc, c) => acc + c.amountCdf, 0);
+            const pendingSum = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation").reduce((acc, c) => acc + c.amountCdf, 0);
 
             setText('member-confirmed-total', formatMoney(confirmedSum));
             setText('member-pending-total', formatMoney(pendingSum));
@@ -306,7 +300,7 @@ const EXCHANGE_RATE = 2850;
                         <div>
                             <span class="text-[10px] font-bold uppercase text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${g.type} • Code ${g.code}</span>
                             <h4 class="font-bold text-slate-900 text-sm sm:text-base mt-1">${g.name}</h4>
-                            <p class="text-xs text-slate-500">${formatMoney(g.amountUSD)} / ${g.frequency.toLowerCase()} • Échéance : ${g.nextDueDate}</p>
+                            <p class="text-xs text-slate-500">${formatMoney(g.amountCdf)} / ${g.frequency.toLowerCase()} • Échéance : ${g.nextDueDate}</p>
                         </div>
                         <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full">${pct}%</span>
                     </div>
@@ -371,7 +365,7 @@ const EXCHANGE_RATE = 2850;
 
         function renderDeclareSelects() {
             if (!document.getElementById('declare-group-select') || !document.getElementById('announce-group-select')) return;
-            const options = groupsData.map(g => `<option value="${g.id}">${g.name} (${formatMoney(g.amountUSD)})</option>`).join('');
+            const options = groupsData.map(g => `<option value="${g.id}">${g.name} (${formatMoney(g.amountCdf)})</option>`).join('');
             document.getElementById('declare-group-select').innerHTML = options;
             document.getElementById('announce-group-select').innerHTML = options;
         }
@@ -397,7 +391,7 @@ const EXCHANGE_RATE = 2850;
                 member: currentUser.name,
                 operator: selectedOperator,
                 proof,
-                amountUSD: g.amountUSD,
+                amountCdf: g.amountCdf,
                 date: "Aujourd'hui",
                 status: "Déclarée",
                 reason: ""
@@ -421,7 +415,7 @@ const EXCHANGE_RATE = 2850;
                             <p class="text-[11px] text-slate-500">${tx.member} • ${tx.operator} • Justificatif : <strong>${tx.proof}</strong></p>
                         </div>
                         <div class="text-right">
-                            <p class="text-xs font-extrabold text-slate-900">${formatMoney(tx.amountUSD)}</p>
+                            <p class="text-xs font-extrabold text-slate-900">${formatMoney(tx.amountCdf)}</p>
                             ${statusBadge(tx.status)}
                         </div>
                     </div>
@@ -442,7 +436,7 @@ const EXCHANGE_RATE = 2850;
                 <p>Référence : <strong>#REC-${tx.id}</strong></p>
                 <p>Groupe : <strong>${tx.groupName}</strong></p>
                 <p>Membre : <strong>${tx.member}</strong></p>
-                <p>Montant : <strong>${formatMoney(tx.amountUSD)}</strong> (${tx.operator})</p>
+                <p>Montant : <strong>${formatMoney(tx.amountCdf)}</strong> (${tx.operator})</p>
                 <p>Justificatif : <strong>${tx.proof}</strong></p>
                 <p>Statut : <strong>${tx.status}</strong></p>
                 <p class="text-[10px] text-slate-400 pt-2">Document fictif généré pour démonstration PWA.</p>
@@ -524,7 +518,7 @@ const EXCHANGE_RATE = 2850;
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div>
                             <p class="font-bold text-slate-900">${c.member} • ${c.groupName}</p>
-                            <p class="text-slate-500">${formatMoney(c.amountUSD)} via ${c.operator} • Justificatif : <strong>${c.proof}</strong></p>
+                            <p class="text-slate-500">${formatMoney(c.amountCdf)} via ${c.operator} • Justificatif : <strong>${c.proof}</strong></p>
                         </div>
                         <div class="flex gap-2">
                             <button onclick="treasurerConfirm(${c.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-xl">Confirmer</button>
@@ -555,7 +549,7 @@ const EXCHANGE_RATE = 2850;
             const c = contributionsData.find(x => x.id === id);
             if (!c) return;
             c.status = "Confirmée";
-            activityLogData.unshift(`Aujourd'hui • Trésorier a confirmé ${formatMoney(c.amountUSD)} (${c.member})`);
+            activityLogData.unshift(`Aujourd'hui • Trésorier a confirmé ${formatMoney(c.amountCdf)} (${c.member})`);
             updateAllDisplays();
             showToast("Cotisation confirmée et ajoutée aux recettes confirmées.");
         }
@@ -617,7 +611,7 @@ const EXCHANGE_RATE = 2850;
                         <p class="font-bold text-slate-900">${g.name} <span class="text-slate-400">(${g.code})</span></p>
                         <p class="text-slate-500">Président : ${g.president} • Trésorier : ${g.treasurer}</p>
                     </div>
-                    <span class="font-bold text-emerald-700">${formatMoney(g.amountUSD)}</span>
+                    <span class="font-bold text-emerald-700">${formatMoney(g.amountCdf)}</span>
                 </div>
             `).join('');
 
@@ -656,7 +650,7 @@ const EXCHANGE_RATE = 2850;
             e.preventDefault();
             const name = document.getElementById('new-group-name').value.trim();
             const type = document.getElementById('new-group-type').value;
-            const amountUSD = parseFloat(document.getElementById('new-group-amount').value);
+            const amountCdf = parseFloat(document.getElementById('new-group-amount').value);
             const frequency = document.getElementById('new-group-freq').value;
             const code = "RDC-" + Math.floor(100 + Math.random() * 900);
 
@@ -667,7 +661,7 @@ const EXCHANGE_RATE = 2850;
                 type,
                 president: currentUser.name,
                 treasurer: currentUser.name,
-                amountUSD,
+                amountCdf,
                 frequency,
                 nextDueDate: "15 Déc. 2026",
                 currentCycle: 1,
@@ -698,7 +692,7 @@ const EXCHANGE_RATE = 2850;
                     type: "Tontine rotative",
                     president: "Clarisse Kabeya",
                     treasurer: "Emmanuel Tshibangu",
-                    amountUSD: 40,
+                    amountCdf: 114000,
                     frequency: "Mensuelle",
                     nextDueDate: "18 Déc. 2026",
                     currentCycle: 1,
