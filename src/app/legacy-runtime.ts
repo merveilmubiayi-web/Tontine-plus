@@ -124,12 +124,12 @@ function setText(id, value) {
             "Règle : Une cotisation en attente n'est pas encore confirmée."
         ];
 
-        let currentCurrency = 'CDF';
+        let currentCurrency = typeof window !== 'undefined' && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
         const demoExchangeRate = 2800; // Taux indicatif de démonstration, modifiable avant la mise en production.
         function formatMoney(amountCdf) {
             const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
             return currentCurrency === 'USD'
-                ? `${Math.round(amount * 100) / 100 .toLocaleString?.('en-US') ?? amount.toFixed(2)} USD`
+                ? `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
                 : `${Math.round(amount).toLocaleString('fr-FR')} CDF`;
         }
 
@@ -260,10 +260,10 @@ function setText(id, value) {
             if (window.dispatchEvent) window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
         }
         function changeLanguage(lang) {
-            currentLang = ['fr', 'ln', 'sw'].includes(lang) ? lang : 'fr';
+            currentLang = lang === 'ln' ? 'ln' : 'fr';
             try { localStorage.setItem('tontine-language', currentLang); } catch {}
             translatePage();
-            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : currentLang === 'ln' ? 'Monoko ebongwani na Lingala' : 'Lugha imebadilishwa kuwa Kiswahili');
+            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : 'Monɔkɔ ebongwani na Lingala');
         }
 
         function changeCurrency(currency) {
