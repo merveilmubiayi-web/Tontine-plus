@@ -58,7 +58,7 @@ export function MemberContributionsView() {
     <div className="space-y-5">
       <header>
         <h2 className="text-xl font-extrabold text-slate-900">Déclarer une cotisation</h2>
-        <p className="mt-1 text-xs text-slate-500">Déclarez un paiement et suivez son statut. Une déclaration n'est pas encore une cotisation confirmée.</p>
+        <p className="mt-1 text-xs text-slate-500">Déclarez un paiement et suivez son statut. Une déclaration n&apos;est pas encore une cotisation confirmée.</p>
       </header>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <form onSubmit={submit} className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5">
@@ -92,7 +92,7 @@ export function MemberContributionsView() {
           </div>
           <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-900"><Send className="h-4 w-4" /> Envoyer la déclaration</button>
           {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</p>}
-          <p className="text-[11px] leading-relaxed text-slate-500">Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.</p>
+          <p className="text-[11px] leading-relaxed text-slate-500">Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d&apos;argent n&apos;est exécuté par cette interface.</p>
         </form>
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-extrabold text-slate-900">Historique de mes cotisations</h3><span className="text-[11px] text-slate-500">{items.length} opérations</span></div>
