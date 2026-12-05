@@ -235,8 +235,9 @@ const EXCHANGE_RATE = 2850;
         }
 
         function toggleCurrency() {
-            currentCurrency = currentCurrency === 'USD' ? 'CDF' : 'USD';
-            document.getElementById('currency-label').textContent = currentCurrency;
+            currentCurrency = 'CDF';
+            const label = document.getElementById('currency-label');
+            if (label) label.textContent = 'CDF';
             updateAllDisplays();
         }
 
