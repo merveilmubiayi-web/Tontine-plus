@@ -33,3 +33,13 @@ test("les libellés mobiles du bureau et de l'administration sont traduits", () 
   assert.equal(translateText("Réclamations ouvertes", "ln"), "Bambela oyo efungwami");
   assert.equal(translateText("Mayebisi", "fr"), "Annonces");
 });
+
+
+test("le swahili traduit les libellés principaux et permet le retour au français", () => {
+  assert.equal(translateText("Tableau de bord", "sw"), "Dashibodi");
+  assert.equal(translateText("Mes tontines", "sw"), "Vikundi vyangu vya tontine");
+  assert.equal(translateText("Créer un compte", "sw"), "Fungua akaunti");
+  assert.equal(translateText("Gestion des utilisateurs", "sw"), "Usimamizi wa watumiaji");
+  assert.equal(translateText("Dashibodi", "fr"), "Tableau de bord");
+  assert.equal(translateText("Fungua akaunti", "fr"), "Créer un compte");
+});
