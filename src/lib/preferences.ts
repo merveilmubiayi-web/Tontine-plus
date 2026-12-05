@@ -321,7 +321,10 @@ export function observeLanguageChanges() {
       if (record.type === "attributes" && record.target instanceof HTMLElement) {
         const attr = record.attributeName;
         const value = attr ? record.target.getAttribute(attr) : null;
-        if (attr && value) record.target.setAttribute(attr, translateText(value, language));
+        if (attr && value) {
+          const translated = translateText(value, language);
+          if (translated !== value) record.target.setAttribute(attr, translated);
+        }
       }
       if (record.type === "characterData" && record.target.nodeType === Node.TEXT_NODE) {
         const textNode = record.target as Text;
