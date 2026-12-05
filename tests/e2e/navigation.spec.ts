@@ -304,7 +304,7 @@ test("les six écrans de l'administration sont accessibles depuis le menu latér
 
 test("le service worker PWA est enregistré sans mettre les données privées en cache", async ({ page }) => {
   await page.goto("/");
-  await page.waitForFunction(() => Boolean(navigator.serviceWorker && navigator.serviceWorker.controller));
+  await page.waitForFunction(async () => { const registration = await navigator.serviceWorker?.getRegistration("/"); return Boolean(registration?.active); });
   const scriptUrl = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.getRegistration("/");
     return registration?.active?.scriptURL ?? "";
