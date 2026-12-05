@@ -212,6 +212,7 @@ function formatMoney(amountCdf) {
             activeSubView = viewId;
             window.dispatchEvent(new CustomEvent("tontine:navigation-change", { detail: { space, view: viewId } }));
             if (space === "bureau") window.dispatchEvent(new CustomEvent("tontine:bureau-tab", { detail: viewId }));
+            if (space === "admin") window.dispatchEvent(new CustomEvent("tontine:admin-tab", { detail: viewId }));
             if (space === 'membre') {
                 ['accueil', 'tontines', 'cotiser', 'echeances', 'membres'].forEach(v => {
                     document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== viewId);
