@@ -33,7 +33,8 @@ export function Header() {
       if (detail?.space) setSpace(detail.space);
       if (detail?.view) setView(detail.view);
     };
-    const savedLanguage = window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+    const saved = window.localStorage.getItem("tontine-language");
+    const savedLanguage: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
     const savedCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
     setLanguage(savedLanguage);
     setCurrency(savedCurrency);
