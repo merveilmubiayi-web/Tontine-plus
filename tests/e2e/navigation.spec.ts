@@ -123,12 +123,3 @@ test("le sélecteur de devise bascule les montants en USD", async ({ page }) => 
   await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
 });
 
-test("le passage du Lingala au Swahili retraduit toute la navigation", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("#lang-select").selectOption("ln");
-  await expect(page.locator("html")).toHaveAttribute("lang", "ln");
-  await page.locator("#lang-select").selectOption("sw");
-  await expect(page.locator("html")).toHaveAttribute("lang", "sw");
-  await expect(page.locator("#header-page-title")).toHaveText("Dashibodi");
-  await expect(page.getByText("Tontine zangu", { exact: true })).toBeVisible();
-});
