@@ -22,7 +22,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    const next: AppLanguage = saved === "ln" ? "ln" : "fr";
+    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
     setLanguage(next);
     observeLanguageChanges();
     applyLanguageToDocument(next);
@@ -58,7 +58,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300"/><p className="text-sm font-semibold">Transparence des cotisations</p></div><p className="text-sm leading-relaxed text-emerald-100/80">Suivez les déclarations, les validations et l&apos;ordre des bénéficiaires dans un espace clair.</p><p className="text-xs text-emerald-300">Français · Lingala · CDF / USD</p></div>
         </aside>
         <section className="p-6 sm:p-10">
-          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4"/> Retour à l&apos;application</Link><select aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option></select></div>
+          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4"/> Retour à l&apos;application</Link><select aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select></div>
           <div className="mt-8"><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">{content.eyebrow}</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">{content.title}</h2><p className="mt-2 text-sm text-slate-500">{content.description}</p></div>
           <form onSubmit={submit} className="mt-7 space-y-4">
             <div><label htmlFor="auth-phone" className="mb-1.5 block text-xs font-bold text-slate-700">Numéro de téléphone</label><input id="auth-phone" name="phone" required autoComplete="tel" inputMode="tel" placeholder="+243 8XX XXX XXX" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600"/></div>
