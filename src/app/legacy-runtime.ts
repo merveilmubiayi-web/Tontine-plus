@@ -141,7 +141,7 @@ function setText(id, value) {
 function formatMoney(amountCdf) {
             const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
             return currentCurrency === 'USD'
-                ? `${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
+                ? `$${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
                 : `${Math.round(amount).toLocaleString('fr-FR')} CDF`;
         }
 
