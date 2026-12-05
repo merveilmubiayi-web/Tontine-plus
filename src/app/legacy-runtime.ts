@@ -126,7 +126,18 @@ function setText(id, value) {
 
         let currentCurrency = typeof window !== "undefined" && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
         const demoExchangeRate = 2800; // Taux indicatif de démonstration, à confirmer avant mise en production.
-        function formatMoney(amountCdf) {
+        function updateGroupAmountDisplay(currency) {
+            const input = document.getElementById('new-group-amount');
+            const label = document.getElementById('new-group-amount-label');
+            if (!input) return;
+            const raw = Number(input.value || 0);
+            const amountCdf = groupAmountDisplayCurrency === 'USD' ? raw * demoExchangeRate : raw;
+            input.value = currency === 'USD' ? (amountCdf / demoExchangeRate).toFixed(2) : String(Math.round(amountCdf));
+            groupAmountDisplayCurrency = currency;
+            if (label) label.textContent = `Montant (${currency})`;
+        }
+
+function formatMoney(amountCdf) {
             const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
             return currentCurrency === 'USD'
                 ? `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
@@ -679,7 +690,7 @@ function setText(id, value) {
             e.preventDefault();
             const name = document.getElementById('new-group-name').value.trim();
             const type = document.getElementById('new-group-type').value;
-            const amountCdf = parseFloat(document.getElementById('new-group-amount').value);
+            const enteredAmount = parseFloat(document.getElementById('new-group-amount').value);\n            const amountCdf = currentCurrency === 'USD' ? Math.round(enteredAmount * demoExchangeRate) : enteredAmount;
             const frequency = document.getElementById('new-group-freq').value;
             const code = "RDC-" + Math.floor(100 + Math.random() * 900);
 
