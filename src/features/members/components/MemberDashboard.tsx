@@ -23,7 +23,10 @@ export function MemberDashboard() {
   useEffect(() => {
     // Le moteur historique est initialisé seulement après le montage des éléments JSX
     // dont il met encore à jour les données pendant la migration.
-    window.initializeTontineLegacy?.();
+    const frame = window.requestAnimationFrame(() => {
+      window.initializeTontineLegacy?.();
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   return (
