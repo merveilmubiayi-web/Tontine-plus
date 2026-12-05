@@ -27,3 +27,23 @@ test("la navigation mobile ouvre la vue Tontines", async ({ page }) => {
   await page.locator('#bottom-navigation-items button[aria-label="Tontines"]').click();
   await expect(page.locator("#view-tontines")).toBeVisible();
 });
+
+
+test("le tableau de bord membre natif affiche les indicateurs en CDF", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  await expect(page.locator("#member-dashboard-react-root #view-accueil")).toBeVisible();
+  await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
+  await expect(page.locator("#member-pending-total")).toContainText("CDF");
+  await expect(page.getByText("Comprendre les 5 statuts d'une cotisation")).toBeVisible();
+  await expect(page.locator("#groups-list-container > div")).toHaveCount(3);
+});
+
+test("l'action rapide de création ouvre le formulaire existant", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Créer une tontine" }).click();
+  await expect(page.locator("#create-group-modal")).toBeVisible();
+});
