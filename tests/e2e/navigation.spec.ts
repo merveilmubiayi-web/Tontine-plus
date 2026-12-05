@@ -145,7 +145,7 @@ test("le membre peut consulter les échéances et envoyer une réclamation", asy
 test("les opérations sensibles exigent les deux validations dans l'espace responsable", async ({ page }) => {
   await page.goto("/");
   await page.locator("#space-btn-bureau").click();
-  await page.getByRole("button", { name: "Opérations sensibles" }).click();
+  await page.locator("#bureau-workspace-react-root").getByRole("button", { name: "Opérations sensibles" }).click();
   await expect(page.getByRole("heading", { name: "Double validation obligatoire" })).toBeVisible();
   await page.getByRole("button", { name: /Accord Trésorier : Non/ }).first().click();
   await expect(page.getByText("Double validation terminée dans la démo.")).toBeVisible();
