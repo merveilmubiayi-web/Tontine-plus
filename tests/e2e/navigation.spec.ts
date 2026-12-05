@@ -24,7 +24,7 @@ test("la navigation mobile ouvre la vue Tontines", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("#bottom-navigation")).toBeVisible();
-  await page.locator('#bottom-navigation button[aria-label="Tontines"]').click();
+  await page.locator("#bottom-navigation button").nth(1).click();
   await expect(page.locator("#view-tontines")).toBeVisible();
 });
 
