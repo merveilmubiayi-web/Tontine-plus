@@ -37,7 +37,7 @@ export function Header() {
     };
     const onLanguageChange = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" ? "ln" : "fr");
+      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
     };
     const onCurrencyChange = (event: Event) => {
       const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail;
@@ -46,7 +46,7 @@ export function Header() {
 
     const savedLanguage = window.localStorage.getItem("tontine-language");
     const savedCurrency = window.localStorage.getItem("tontine-currency");
-    const initialLanguage: AppLanguage = savedLanguage === "ln" ? "ln" : "fr";
+    const initialLanguage: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr";
     setLanguage(initialLanguage);
     setCurrency(savedCurrency === "USD" ? "USD" : "CDF");
 
@@ -73,7 +73,7 @@ export function Header() {
       </div>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <label className="sr-only" htmlFor="lang-select">Langue</label>
-        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); window.changeLanguage?.(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option></select>
+        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); window.changeLanguage?.(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select>
         <label className="sr-only" htmlFor="currency-select">Devise</label>
         <select id="currency-select" aria-label="Devise" value={currency} onChange={(event) => { const next = event.target.value as AppCurrency; setCurrency(next); setAppCurrency(next); window.changeCurrency?.(next); }} className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-800 focus:outline-none"><option value="CDF">CDF</option><option value="USD">USD</option></select>
         <button type="button" aria-label="Notifications" onClick={() => window.openModal?.("notifications-modal")} className="relative rounded-full bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200"><Bell className="h-4 w-4 sm:h-5 sm:w-5"/><span id="notif-badge" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-amber-500"/></button>
