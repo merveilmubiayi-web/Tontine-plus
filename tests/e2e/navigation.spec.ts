@@ -33,7 +33,7 @@ test("le tableau de bord membre natif affiche les indicateurs en CDF", async ({ 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
 
-  await expect(page.locator("#member-dashboard-react-root #view-accueil")).toBeVisible();
+  await expect(page.locator("#view-accueil")).toBeVisible();
   await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
   await expect(page.locator("#member-pending-total")).toContainText("CDF");
   await expect(page.getByText("Comprendre les 5 statuts d'une cotisation")).toBeVisible();
