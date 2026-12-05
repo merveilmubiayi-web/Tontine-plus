@@ -9,7 +9,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { demoGroups, type GroupType, type TontineGroup } from "../../../mocks/groups";
+import { demoGroups, type GroupType, type TontineGroup } from "../../../mocks/groups";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
 import { formatCdf as formatAmount, useAppCurrency } from "../../../lib/preferences";
 
 declare global {
