@@ -2,7 +2,8 @@
 
 import { useMemo, useState, type FormEvent, type ChangeEvent } from "react";
 import { CalendarDays, CheckCircle2, Clock3, FileUp, MessageSquareWarning, Send, Users } from "lucide-react";
-import { demoGroups } from "../../../mocks/groups";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
+import { demoGroups } from "../../../mocks/groups";
+import { formatCdf, useAppCurrency } from "../../../lib/preferences";\nimport { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type ContributionStatus = "Confirmée" | "Déclarée" | "Rejetée" | "En attente de validation";
 type Contribution = { id: number; groupId: number; amountCdf: number; operator: string; reference: string; date: string; status: ContributionStatus; proof: string };
