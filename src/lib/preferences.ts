@@ -288,7 +288,10 @@ function translateAttributes(root: ParentNode, language: AppLanguage) {
   root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
     for (const attr of ["placeholder", "aria-label", "title"]) {
       const value = element.getAttribute(attr);
-      if (value) element.setAttribute(attr, translateText(value, language));
+      if (value) {
+        const translated = translateText(value, language);
+        if (translated !== value) element.setAttribute(attr, translated);
+      }
     }
   });
 }
