@@ -170,6 +170,23 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["à traiter","ya kosala"], ["Montant versé (USD)","Mbongo efutami (USD)"]
 ]);
 
+Object.assign(dictionary, {
+  "Actif":"Ezali kosala",
+  "Suspendu":"Etɛlɛmisi",
+  "Modifier":"Kobongisa",
+  "Ouvrir le menu":"Kofungola menu",
+  "Fermer le menu":"Kokanga menu",
+  "Afficher le mot de passe":"Komonisa mot de passe",
+  "Masquer le mot de passe":"Kobomba mot de passe",
+  "Titre (ex: Réunion mensuelle ou rappel tour #4)":"Motó (ndakisa: Likita ya sanza to kokundwela tour #4)",
+  "Message aux membres...":"Sango mpo na bandimi...",
+  "Affichage en dollars US (taux démo : 1 USD = 2 800 CDF).":"Kolakisa na dollar US (taux ya démonstration: 1 USD = 2 800 CDF).",
+  "Affichage en francs congolais.":"Kolakisa na franc congolais.",
+  "Langue mise à jour : Français":"Monɔkɔ ebongwani: Français",
+  "TONTINE+ | Épargne collaborative en RDC":"TONTINE+ | Kobomba mbongo elongo na RDC",
+  "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.":"Boyangeli ba tontine, ba cotisations mpe ba tours ya TONTINE+."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
@@ -181,9 +198,21 @@ export function translateText(value: string, language: AppLanguage) {
   return translated === clean ? value : value.replace(clean, translated);
 }
 
+function translateAttributes(root: ParentNode, language: AppLanguage) {
+  root.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      const value = element.getAttribute(attr);
+      if (value) element.setAttribute(attr, translateText(value, language));
+    }
+  });
+}
+
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
   document.documentElement.lang = language;
+  document.title = translateText(document.title, language);
+  const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (description?.content) description.content = translateText(description.content, language);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let node: Node | null;
   while ((node = walker.nextNode())) {
@@ -192,12 +221,7 @@ export function applyLanguageToDocument(language: AppLanguage) {
     const next = translateText(current, language);
     if (next !== current) node.nodeValue = next;
   }
-  document.querySelectorAll<HTMLElement>("input[placeholder],textarea[placeholder],button[aria-label],*[title]").forEach((element) => {
-    for (const attr of ["placeholder", "aria-label", "title"]) {
-      const value = element.getAttribute(attr);
-      if (value) element.setAttribute(attr, translateText(value, language));
-    }
-  });
+  translateAttributes(document, language);
   window.localStorage.setItem("tontine-language", language);
   window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: language }));
 }
@@ -208,6 +232,11 @@ export function observeLanguageChanges() {
   observer = new MutationObserver((records) => {
     const language = getLanguage();
     for (const record of records) {
+      if (record.type === "attributes" && record.target instanceof HTMLElement) {
+        const attr = record.attributeName;
+        const value = attr ? record.target.getAttribute(attr) : null;
+        if (attr && value) record.target.setAttribute(attr, translateText(value, language));
+      }
       if (record.type === "characterData" && record.target.nodeType === Node.TEXT_NODE) {
         const textNode = record.target as Text;
         const next = translateText(textNode.nodeValue ?? "", language);
@@ -224,11 +253,12 @@ export function observeLanguageChanges() {
             const next = translateText(child.nodeValue ?? "", language);
             if (next !== child.nodeValue) child.nodeValue = next;
           }
+          translateAttributes(added, language);
         }
       });
     }
   });
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] });
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
