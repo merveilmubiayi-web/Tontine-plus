@@ -149,6 +149,42 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Paramètres enregistrés localement pour cette session.","Bobongisi ebombami na appareil mpo na session oyo."]
 ]);
 
+Object.assign(dictionary, {
+  "Mbote, Bienvenue 👋":"Mbote, Boyei malamu 👋",
+  "jamais":"ata mokolo moko te",
+  "Une cotisation en attente n'est":"Lifuti oyo ezali kozela",
+  "affichée comme de l'argent déjà confirmé.":"emonisami lokola mbongo oyo endimami.",
+  "Échéance":"Mokolo ya kofuta",
+  "Bénéficiaire :":"Mopesi ya litomba :",
+  "Président :":"Mokambi :",
+  "Trésorier :":"Mobombi mbongo :",
+  "Cotisation":"Lifuti",
+  "Cycle":"Cycle",
+  "Ordre des membres et bénéficiaires":"Molongo ya bandimi mpe bato oyo bakozwa mbongo",
+  "Prochaine échéance :":"Mokolo ya kofuta ekoya :",
+  "Les statuts affichés proviennent des données de démonstration.":"Ba statut oyo ezali komonana euti na ba données ya démonstration.",
+  "Important : seul le trésorier peut confirmer le paiement après vérification. Aucun transfert d'argent n'est exécuté par cette interface.":"Ntina: mobombi mbongo kaka nde akoki kondimisa kofuta nsima ya botali. Interface oyo etindaka mbongo te.",
+  "Annuaire des participants et suivi des demandes envoyées.":"Liste ya bandimi mpe bolandi ya masengi oyo etindami.",
+  "à traiter":"ya kosala",
+  "Une opération sensible ne peut être validée qu'après accord du président et du trésorier.":"Mosala ya ntina endimami kaka nsima ya mokambi mpe mobombi mbongo kondima yango.",
+  "Validée":"Endimami",
+  "Accord Président :":"Bondimi ya mokambi :",
+  "Accord Trésorier :":"Bondimi ya mobombi mbongo :",
+  "Oui":"Iyo",
+  "Non":"Te",
+  "Double validation terminée dans la démo.":"Bondimi mibale esili na démonstration.",
+  "Groupe":"Etuluku",
+  "Responsable":"Mokambi",
+  "Clôturer":"Kokanga",
+  "Clôturé":"Ekangami",
+  "Français":"Français",
+  "Lingala":"Lingala",
+  "Zone géographique":"Esika ya géographie",
+  "Rejeter":"Koboya",
+  "Confirmer":"Kondimisa",
+  "Échéance :":"Mokolo ya kofuta :"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
