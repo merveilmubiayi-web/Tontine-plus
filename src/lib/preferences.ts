@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { swahiliDictionary } from "../i18n/sw";
 
-export type AppLanguage = "fr" | "ln";
+export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
 export const DEMO_CDF_PER_USD = 2800;
 
@@ -186,13 +187,17 @@ Object.assign(dictionary, {
 });
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
-const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
+const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, sw]) => [sw, fr]));
+const getLanguage = (): AppLanguage => { if (typeof window === "undefined") return "fr"; const saved = window.localStorage.getItem("tontine-language"); return saved === "ln" || saved === "sw" ? saved : "fr"; };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
   const clean = value.trim();
   if (!clean) return value;
-  const translated = language === "ln" ? (dictionary[clean] ?? clean) : (reverseDictionary[clean] ?? clean);
+  const french = reverseDictionary[clean] ?? reverseSwahiliDictionary[clean] ?? clean;
+  const translated = language === "fr" ? french : language === "ln"
+    ? (dictionary[clean] ?? dictionary[french] ?? clean)
+    : (swahiliDictionary[clean] ?? swahiliDictionary[french] ?? clean);
   return translated === clean ? value : value.replace(clean, translated);
 }
 
