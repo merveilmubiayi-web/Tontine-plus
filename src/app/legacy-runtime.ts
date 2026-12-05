@@ -271,7 +271,7 @@ function formatMoney(amountCdf) {
         function changeLanguage(lang) {
             currentLang = lang === 'ln' ? 'ln' : 'fr';
             try { localStorage.setItem('tontine-language', currentLang); } catch {}
-            translatePage();
+            window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
             showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : 'Monɔkɔ ebongwani na Lingala');
         }
 
