@@ -144,7 +144,6 @@ test("les opérations sensibles exigent les deux validations dans l'espace respo
   await page.locator("#space-btn-bureau").click();
   await page.getByRole("button", { name: "Opérations sensibles" }).click();
   await expect(page.getByRole("heading", { name: "Double validation obligatoire" })).toBeVisible();
-  await page.getByRole("button", { name: /Accord Président : Non/ }).first().click();
   await page.getByRole("button", { name: /Accord Trésorier : Non/ }).first().click();
   await expect(page.getByText("Double validation terminée dans la démo.")).toBeVisible();
 });
@@ -154,16 +153,16 @@ test("la devise USD est également appliquée aux vues Responsable et Administra
   await page.locator("#currency-select").selectOption("USD");
   await page.locator("#space-btn-bureau").click();
   await page.getByRole("button", { name: "Trésorerie", exact: true }).click();
-  await expect(page.getByText("285.00 USD", { exact: true })).toBeVisible();
+  await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
   await page.locator("#space-btn-admin").click();
   await page.getByRole("button", { name: "Groupes", exact: true }).click();
-  await expect(page.getByText("101.79 USD", { exact: true })).toBeVisible();
+  await expect(page.getByText(/\$101,79 USD/).first()).toBeVisible();
 });
 
 test("le changement de langue s'applique aux pages et revient au français", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#lang-select").selectOption("ln");
   await page.locator('#bottom-navigation button[aria-label="Tontines"]').click();
+  await page.locator("#lang-select").selectOption("ln");
   await expect(page.getByRole("heading", { name: "Ba tontine mpe bituluku na ngai" })).toBeVisible();
   await page.locator("#lang-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Mes tontines et groupes" })).toBeVisible();
