@@ -240,3 +240,23 @@ test("le choix du Lingala traduit aussi tout le formulaire d'inscription", async
   await page.locator("#auth-language-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
 });
+
+
+test("le menu latéral donne accès aux annonces du bureau et à toutes les rubriques admin", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+
+  await page.locator("#space-btn-bureau").click();
+  await page.getByRole("button", { name: "Annonces & réclamations", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Publier une annonce" })).toBeVisible();
+
+  await page.locator("#space-btn-admin").click();
+  await page.getByRole("button", { name: "Utilisateurs", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Gestion des utilisateurs" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Journal d’audit", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Journal d'audit de démonstration" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Paramètres", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Paramètres généraux" })).toBeVisible();
+});
