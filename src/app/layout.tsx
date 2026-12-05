@@ -1,11 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { PwaRegister } from "../components/pwa/PwaRegister";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TONTINE+ | Épargne collaborative en RDC",
   description: "Gérez vos tontines, cotisations et tours de bénéficiaires avec TONTINE+.",
   applicationName: "TONTINE+",
+  manifest: "/manifest.json",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "TONTINE+" },
+  icons: { icon: [{ url: "/icons/icon-192.svg", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {
@@ -19,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="fr">
       <body className="font-sans text-slate-800 antialiased min-h-screen bg-slate-100">
         {children}
+        <PwaRegister />
         <Script src="https://unpkg.com/lucide@latest" strategy="beforeInteractive" />
       </body>
     </html>
