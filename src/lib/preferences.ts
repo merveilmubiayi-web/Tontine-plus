@@ -264,7 +264,7 @@ export function translateText(value: string, language: AppLanguage) {
 
   let output = value;
   const entries = Object.entries(map).filter(([source, target]) => source !== target).sort(([a], [b]) => b.length - a.length);
-  const isWordCharacter = (character: string) => /[\\p{L}\\p{N}]/u.test(character);
+  const isWordCharacter = (character: string) => /[A-Za-zÀ-ÿ0-9]/.test(character);
   for (const [source, target] of entries) {
     let cursor = 0;
     while (cursor < output.length) {
