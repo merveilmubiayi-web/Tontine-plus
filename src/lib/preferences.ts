@@ -252,6 +252,17 @@ Object.assign(dictionary, {
   "Connecté en tant que":"Okoti lokola"
 });
 
+Object.assign(dictionary, {
+  "Supervision & Statistiques": "Bolandi mpe mituya",
+  "Journal d’audit": "Buku ya audit",
+  "Administration générale": "Boyangeli monene",
+  "Gestion des utilisateurs": "Boyangeli basaleli",
+  "Tous les groupes": "Bituluku nyonso",
+  "Paramètres généraux": "Bobongisi ya mobimba",
+  "Publier une annonce": "Kobimisa nsango",
+  "Réclamations des membres": "Bambela ya bandimi"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, ln]) => [ln, fr]));
 const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
