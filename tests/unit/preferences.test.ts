@@ -40,6 +40,10 @@ test("le swahili traduit les libellés principaux et permet le retour au frança
   assert.equal(translateText("Mes tontines", "sw"), "Vikundi vyangu vya tontine");
   assert.equal(translateText("Créer un compte", "sw"), "Fungua akaunti");
   assert.equal(translateText("Gestion des utilisateurs", "sw"), "Usimamizi wa watumiaji");
+  assert.equal(translateText("Espace 2 — Président & Trésorier", "sw"), "Eneo la 2 — Mwenyekiti na mweka hazina");
+  assert.equal(translateText("Annonce publiée dans cette démonstration.", "sw"), "Tangazo limechapishwa katika mfano huu.");
+  assert.equal(translateText("Tontine rotative (Likelemba)", "sw"), "Tontine ya mzunguko (Likelemba)");
   assert.equal(translateText("Dashibodi", "fr"), "Tableau de bord");
   assert.equal(translateText("Fungua akaunti", "fr"), "Créer un compte");
+  assert.equal(translateText("Tangazo limechapishwa katika mfano huu.", "fr"), "Annonce publiée dans cette démonstration.");
 });
