@@ -121,7 +121,10 @@ test("le sélecteur de devise bascule les montants en USD", async ({ page }) => 
   await page.locator("#currency-select").selectOption("USD");
   await expect(page.locator("#member-confirmed-total")).toContainText("USD");
   await expect(page.locator("#member-pending-total")).toContainText("USD");
+  await page.locator("#bottom-navigation button[aria-label="Cotiser"]`).click();
+  await expect(page.getByLabel("Montant versé (USD)")).toHaveValue("101.79");
   await page.locator("#currency-select").selectOption("CDF");
+  await expect(page.getByLabel("Montant versé (CDF)")).toHaveValue("285000");
   await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
 });
 
