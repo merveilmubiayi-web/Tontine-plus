@@ -99,11 +99,14 @@ test("les écrans de connexion, inscription et récupération sont accessibles",
   await page.goto("/inscription");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
   await page.getByLabel("Numéro de téléphone").fill("+243 812 000 000");
+  await page.getByLabel(/Adresse e-mail/).fill("test@example.test");
   await page.getByLabel("Adresse e-mail (facultatif)").fill("test@example.com");
   await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
   await page.getByLabel("Confirmer le mot de passe").fill("Tontine2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("aucun compte réel n'a été créé", { exact: false })).toBeVisible();
+  await expect(page.getByText(/aucun compte réel n.a été créé/i)).toBeVisible();
+  await page.getByLabel("Langue").selectOption("sw");
+  await expect(page.locator("html")).toHaveAttribute("lang", "sw");
   await page.goto("/mot-de-passe");
   await expect(page.getByRole("heading", { name: "Mot de passe oublié ?" })).toBeVisible();
 });
