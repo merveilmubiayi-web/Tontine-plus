@@ -18,7 +18,9 @@ const pageTitles: Record<string, string> = {
   accueil: "Tableau de bord", tontines: "Mes tontines", cotiser: "Déclarer une cotisation",
   echeances: "Calendrier des échéances", membres: "Membres & réclamations",
   "bureau-overview": "Espace Président", "bureau-tresorier": "Volet Trésorier",
-  "bureau-sensible": "Opérations sensibles", "admin-overview": "Supervision plateforme",
+  "bureau-sensible": "Opérations sensibles", "bureau-community": "Annonces & réclamations",
+  "admin-overview": "Supervision plateforme", "admin-users": "Utilisateurs", "admin-groups": "Groupes",
+  "admin-claims": "Réclamations", "admin-audit": "Journal d’audit", "admin-settings": "Paramètres",
 };
 
 export function Header() {
