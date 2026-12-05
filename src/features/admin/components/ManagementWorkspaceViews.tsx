@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardList, Crown, FileCheck2, LockKeyhole, ShieldCheck, Users, Wallet, X } from "lucide-react";
+import { Activity, AlertTriangle, Check, CheckCircle2, ClipboardList, Crown, FileCheck2, LockKeyhole, ShieldCheck, Users, Wallet } from "lucide-react";
 import { demoGroups } from "../../../mocks/groups";
 
 type BureauTab = "bureau-overview" | "bureau-tresorier" | "bureau-sensible";
