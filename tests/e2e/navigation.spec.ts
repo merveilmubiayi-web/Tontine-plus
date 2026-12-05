@@ -309,7 +309,7 @@ test("le service worker PWA est enregistré sans mettre les données privées en
     const registration = await navigator.serviceWorker.getRegistration("/");
     return registration?.active?.scriptURL ?? "";
   });
-  expect(scriptUrl).toMatch(/\\/sw\\.js$/);
+  expect(scriptUrl).toMatch(/\/sw\.js$/);
   const worker = await page.request.get("/sw.js");
   expect(worker.ok()).toBeTruthy();
   expect(await worker.text()).toContain('request.mode === "navigate"');
