@@ -1,6 +1,5 @@
-import { bottomNavigationBySpace } from "../components/navigation/navigation-config";
-
 // @ts-nocheck
+import { bottomNavigationBySpace } from "../components/navigation/navigation-config";
 // Couche de compatibilité temporaire : les interactions du prototype sont conservées
 // pendant leur migration progressive vers des composants React/TypeScript.
 const EXCHANGE_RATE = 2850;
