@@ -769,11 +769,14 @@ function renderBottomNavigation() {
 }
 
 
-        window.initializeTontineLegacy = function () {
-            switchSpace('membre', 'accueil');
-            renderBottomNavigation();
-        };
+// Enregistrement des fonctions globales uniquement dans le navigateur.
+if (typeof window !== "undefined") {
+    window.initializeTontineLegacy = function () {
+        switchSpace('membre', 'accueil');
+        renderBottomNavigation();
+    };
 
-// Expose les actions utilisées par les attributs onclick historiques.
-if (typeof window !== "undefined") Object.assign(window, { formatMoney, toggleSidebar, switchSpace, switchSubView, changeLanguage, toggleCurrency, statusBadge, updateAllDisplays, renderGroupsList, filterGroups, openGroupDetail, renderAnnouncements, renderDeclareSelects, selectOperator, handleDeclareContribution, renderContributions, openReceipt, renderSchedules, renderDirectory, renderMemberClaims, toggleCumulRule, renderBureauViews, treasurerConfirm, treasurerReject, approveSensitive, resolveClaim, handlePublishAnnouncement, renderAdminViews, closeReport, renderNotifications, handleCreateGroup, handleJoinGroup, switchDemoProfile, handleUpdateProfile, handleSubmitClaim, openModal, closeModal, showToast, renderBottomNavigation });
+    // Expose les actions utilisées par les attributs onclick historiques.
+    Object.assign(window, { formatMoney, toggleSidebar, switchSpace, switchSubView, changeLanguage, toggleCurrency, statusBadge, updateAllDisplays, renderGroupsList, filterGroups, openGroupDetail, renderAnnouncements, renderDeclareSelects, selectOperator, handleDeclareContribution, renderContributions, openReceipt, renderSchedules, renderDirectory, renderMemberClaims, toggleCumulRule, renderBureauViews, treasurerConfirm, treasurerReject, approveSensitive, resolveClaim, handlePublishAnnouncement, renderAdminViews, closeReport, renderNotifications, handleCreateGroup, handleJoinGroup, switchDemoProfile, handleUpdateProfile, handleSubmitClaim, openModal, closeModal, showToast, renderBottomNavigation });
+}
 
