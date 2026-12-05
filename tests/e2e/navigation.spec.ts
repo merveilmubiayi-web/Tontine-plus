@@ -99,6 +99,8 @@ test("les écrans de connexion, inscription et récupération sont accessibles",
   await page.goto("/inscription");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
   await page.getByLabel("Numéro de téléphone").fill("+243 812 000 000");
+  await expect(page.getByLabel("Adresse e-mail (facultatif)")).toBeVisible();
+  await expect(page.getByLabel("Adresse e-mail (facultatif)")).not.toHaveAttribute("required");
   await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
   await page.getByLabel("Confirmer le mot de passe").fill("Tontine2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
@@ -123,3 +125,46 @@ test("le sélecteur de devise bascule les montants en USD", async ({ page }) => 
   await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
 });
 
+
+test("le membre peut consulter les échéances et envoyer une réclamation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator('#bottom-navigation button[aria-label="Tours"]').click();
+  await expect(page.getByRole("heading", { name: "Échéances et ordre des bénéficiaires" })).toBeVisible();
+  await page.locator('#bottom-navigation button[aria-label="Membres"]').click();
+  await expect(page.getByRole("heading", { name: "Membres et réclamations" })).toBeVisible();
+  await page.getByPlaceholder("Objet de la réclamation").fill("Test de réclamation");
+  await page.getByPlaceholder("Décrivez votre problème...").fill("Je souhaite vérifier le suivi de ma demande.");
+  await page.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByText("Test de réclamation")).toBeVisible();
+});
+
+test("les opérations sensibles exigent les deux validations dans l'espace responsable", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#space-btn-bureau").click();
+  await page.getByRole("button", { name: "Opérations sensibles" }).click();
+  await expect(page.getByRole("heading", { name: "Double validation obligatoire" })).toBeVisible();
+  await page.getByRole("button", { name: /Accord Président : Non/ }).first().click();
+  await page.getByRole("button", { name: /Accord Trésorier : Non/ }).first().click();
+  await expect(page.getByText("Double validation terminée dans la démo.")).toBeVisible();
+});
+
+test("la devise USD est également appliquée aux vues Responsable et Administration", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#currency-select").selectOption("USD");
+  await page.locator("#space-btn-bureau").click();
+  await page.getByRole("button", { name: "Trésorerie", exact: true }).click();
+  await expect(page.getByText("285.00 USD", { exact: true })).toBeVisible();
+  await page.locator("#space-btn-admin").click();
+  await page.getByRole("button", { name: "Groupes", exact: true }).click();
+  await expect(page.getByText("101.79 USD", { exact: true })).toBeVisible();
+});
+
+test("le changement de langue s'applique aux pages et revient au français", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await page.locator('#bottom-navigation button[aria-label="Tontines"]').click();
+  await expect(page.getByRole("heading", { name: "Ba tontine mpe bituluku na ngai" })).toBeVisible();
+  await page.locator("#lang-select").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Mes tontines et groupes" })).toBeVisible();
+});
