@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { bottomNavigationBySpace } from "../components/navigation/navigation-config";
+import { bottomNavigationBySpace, spaceNavigationConfig } from "../components/navigation/navigation-config";
 // Couche de compatibilité temporaire : les interactions du prototype sont conservées
 // pendant leur migration progressive vers des composants React/TypeScript.
 const EXCHANGE_RATE = 2850;
@@ -155,57 +155,36 @@ const EXCHANGE_RATE = 2850;
                 }
             });
 
+            const config = spaceNavigationConfig[space] || spaceNavigationConfig.membre;
             const badge = document.getElementById('header-space-badge');
             const subnavTitle = document.getElementById('sidebar-subnav-title');
             const subnavContainer = document.getElementById('sidebar-subnav-container');
 
-            if (space === 'membre') {
-                badge.textContent = "Espace 1 : Membre";
-                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
-                subnavTitle.textContent = "Navigation Membre";
-                subnavContainer.innerHTML = [
-                    { id: 'accueil', label: 'Tableau de bord', icon: 'home' },
-                    { id: 'tontines', label: 'Mes tontines', icon: 'layers' },
-                    { id: 'cotiser', label: 'Déclarer & Reçus', icon: 'file-check-2' },
-                    { id: 'echeances', label: 'Échéances & Tours', icon: 'calendar-days' },
-                    { id: 'membres', label: 'Membres & Réclamations', icon: 'users' }
-                ].map(item => `
-                    <button onclick="switchSubView('membre', '${item.id}'); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${subView === item.id ? 'bg-emerald-900 text-amber-300' : 'text-emerald-100/80 hover:bg-emerald-900/50'}">
+            badge.textContent = config.badge;
+            badge.className = config.badgeClassName;
+            subnavTitle.textContent = config.sidebarTitle;
+            subnavContainer.innerHTML = config.sidebarItems.map(item => {
+                const active = subView === item.id;
+                const action = space === 'admin'
+                    ? "toggleSidebar(false);"
+                    : `switchSubView('${space}', '${item.id}'); toggleSidebar(false);`;
+                return `
+                    <button onclick="${action}" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${active ? 'bg-emerald-900 text-amber-300' : 'text-emerald-100/80 hover:bg-emerald-900/50'}">
                         <i data-lucide="${item.icon}" class="w-4 h-4"></i>
                         <span>${item.label}</span>
-                    </button>
-                `).join('');
-                switchSubView('membre', subView);
-            } else if (space === 'bureau') {
-                badge.textContent = "Espace 2 : Président & Trésorier";
-                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
-                subnavTitle.textContent = "Gestion de Groupe";
-                subnavContainer.innerHTML = [
-                    { id: 'bureau-overview', label: 'Vue Président', icon: 'crown' },
-                    { id: 'bureau-tresorier', label: 'Volet Trésorier', icon: 'wallet' },
-                    { id: 'bureau-sensible', label: 'Opérations sensibles', icon: 'lock' }
-                ].map(item => `
-                    <button onclick="switchSubView('bureau', '${item.id}'); toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold ${subView === item.id ? 'bg-emerald-900 text-amber-300' : 'text-emerald-100/80 hover:bg-emerald-900/50'}">
-                        <i data-lucide="${item.icon}" class="w-4 h-4"></i>
-                        <span>${item.label}</span>
-                    </button>
-                `).join('');
-                switchSubView('bureau', subView);
-            } else {
-                badge.textContent = "Espace 3 : Admin Général";
-                badge.className = "text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-amber-300";
-                subnavTitle.textContent = "Supervision Globale";
-                subnavContainer.innerHTML = `
-                    <button onclick="toggleSidebar(false);" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-900 text-amber-300">
-                        <i data-lucide="activity" class="w-4 h-4"></i>
-                        <span>Supervision & Statistiques</span>
                     </button>
                 `;
-                document.getElementById('header-page-title').textContent = "Supervision Plateforme";
+            }).join('');
+
+            if (space === 'admin') {
+                document.getElementById('header-page-title').textContent = config.pageTitle;
+            } else {
+                switchSubView(space, subView);
             }
 
             updateAllDisplays();
             renderBottomNavigation();
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function switchSubView(space, viewId) {
