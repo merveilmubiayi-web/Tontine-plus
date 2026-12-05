@@ -8,6 +8,12 @@ import { MemberContributionsView, MemberScheduleView, MemberCommunityView } from
 import { AdminWorkspaceView, BureauWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
 import { legacyMainClassName, legacyMainContentMarkup } from "../../app/legacy-shell-markup";
 
+declare global {
+  interface Window {
+    initializeTontineLegacy?: () => void;
+  }
+}
+
 export function LegacyMainContent() {
   const [dashboardRoot, setDashboardRoot] = useState<HTMLElement | null>(null);
   const [groupsRoot, setGroupsRoot] = useState<HTMLElement | null>(null);
@@ -27,7 +33,9 @@ export function LegacyMainContent() {
     setAdminRoot(document.getElementById("admin-workspace-react-root"));
   }, []);
 
-
+  useEffect(() => {
+    if (dashboardRoot) window.initializeTontineLegacy?.();
+  }, [dashboardRoot]);
 
   return (
     <main className={legacyMainClassName}>
