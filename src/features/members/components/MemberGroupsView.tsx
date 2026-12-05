@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { demoGroups, type GroupType, type TontineGroup } from "../../../mocks/groups";
+import { formatCdf as formatAmount, useAppCurrency } from "../../../lib/preferences";
 
 declare global {
   interface Window {
@@ -32,11 +33,8 @@ const statusStyles: Record<string, string> = {
   "En retard": "bg-red-100 text-red-800",
 };
 
-function formatCdf(amount: number) {
-  return `${amount.toLocaleString("fr-FR")} CDF`;
-}
-
 export function MemberGroupsView() {
+  const currency = useAppCurrency();
   const [activeFilter, setActiveFilter] = useState<"all" | GroupType>("all");
   const [selectedGroup, setSelectedGroup] = useState<TontineGroup | null>(null);
 
@@ -106,7 +104,7 @@ export function MemberGroupsView() {
                     {group.type} · Code {group.code}
                   </span>
                   <h3 className="mt-2 text-sm font-extrabold text-slate-900">{group.name}</h3>
-                  <p className="mt-1 text-xs font-semibold text-slate-600">{formatCdf(group.amountCdf)} / {group.frequency.toLowerCase()}</p>
+                  <p className="mt-1 text-xs font-semibold text-slate-600">{formatAmount(group.amountCdf, currency)} / {group.frequency.toLowerCase()}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-800">
                   {progress}%
@@ -190,7 +188,7 @@ export function MemberGroupsView() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-slate-50 p-3">
                   <p className="text-[10px] font-semibold uppercase text-slate-500">Cotisation</p>
-                  <p className="mt-1 text-sm font-extrabold text-slate-900">{formatCdf(selectedGroup.amountCdf)}</p>
+                  <p className="mt-1 text-sm font-extrabold text-slate-900">{formatAmount(selectedGroup.amountCdf, currency)}</p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-3">
                   <p className="text-[10px] font-semibold uppercase text-slate-500">Cycle</p>
