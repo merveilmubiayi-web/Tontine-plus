@@ -218,3 +218,25 @@ test("la langue Lingala couvre aussi les espaces Responsable et Administration",
   await page.locator("#lang-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Supervision de TONTINE PLUS" })).toBeVisible();
 });
+
+test("le formulaire d'inscription valide le téléphone et la confirmation du mot de passe", async ({ page }) => {
+  await page.goto("/inscription");
+  const phone = page.getByLabel("Numéro de téléphone");
+  await phone.fill("pas-un-numero");
+  await expect(phone).toBeInvalid();
+  await phone.fill("+243 812 000 000");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
+  await page.getByLabel("Confirmer le mot de passe").fill("AutreMotDePasse!");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Les deux mots de passe ne correspondent pas.")).toBeVisible();
+});
+
+test("le choix du Lingala traduit aussi tout le formulaire d'inscription", async ({ page }) => {
+  await page.goto("/inscription");
+  await page.getByLabel("Langue").selectOption("ln");
+  await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
+  await expect(page.getByText("Numéro ya telefone")).toBeVisible();
+  await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
+  await page.getByLabel("Langue").selectOption("fr");
+  await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
+});
