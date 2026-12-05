@@ -157,7 +157,7 @@ tontine-plus/
 - `src/lib/` : utilitaires partagés, stockage, formatage, validation, dates et constantes.
 - `src/mocks/` : données fictives réservées au développement et aux tests. Elles ne doivent pas être confondues avec des données réelles.
 - `src/types/` : types TypeScript partagés.
-- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala/swahili et formatage CDF/USD.
+- `src/lib/preferences.ts` et `src/i18n/` : préférences persistées, dictionnaires français/lingala et formatage CDF/USD.
 - `tests/` : tests unitaires, d'intégration et de bout en bout.
 - `public/` : ressources statiques, logos, icônes PWA et manifeste.
 
@@ -366,7 +366,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 **Travaux livrés :**
 - [x] Barre latérale, en-tête et navigation mobile rendus en JSX.
 - [x] Synchronisation des vues par événements React.
-- [x] Suppression des références USD dans les écrans de démonstration et stockage des montants de démonstration en CDF.
+- [x] Conservation des montants sources en CDF et affichage dans la devise choisie (CDF ou USD).
 - [x] Sélecteur de langue limité au français et au lingala.
 
 **Résultat attendu :** une interface mobile-first cohérente, avec choix CDF/USD et navigation entre les trois espaces.
