@@ -276,6 +276,7 @@ function formatMoney(amountCdf) {
 
         function changeCurrency(currency) {
             currentCurrency = currency === 'USD' ? 'USD' : 'CDF';
+            updateGroupAmountDisplay(currentCurrency);
             try { localStorage.setItem('tontine-currency', currentCurrency); } catch {}
             const label = document.getElementById('currency-label');
             if (label) label.textContent = currentCurrency;
@@ -690,7 +691,8 @@ function formatMoney(amountCdf) {
             e.preventDefault();
             const name = document.getElementById('new-group-name').value.trim();
             const type = document.getElementById('new-group-type').value;
-            const enteredAmount = parseFloat(document.getElementById('new-group-amount').value);\n            const amountCdf = currentCurrency === 'USD' ? Math.round(enteredAmount * demoExchangeRate) : enteredAmount;
+            const enteredAmount = parseFloat(document.getElementById('new-group-amount').value);
+            const amountCdf = currentCurrency === 'USD' ? Math.round(enteredAmount * demoExchangeRate) : enteredAmount;
             const frequency = document.getElementById('new-group-freq').value;
             const code = "RDC-" + Math.floor(100 + Math.random() * 900);
 
@@ -716,6 +718,8 @@ function formatMoney(amountCdf) {
 
             closeModal('create-group-modal');
             e.target.reset();
+            groupAmountDisplayCurrency = 'CDF';
+            updateGroupAmountDisplay(currentCurrency);
             updateAllDisplays();
             showToast(`Groupe "${name}" créé (Code : ${code}).`);
         }
@@ -786,6 +790,7 @@ function formatMoney(amountCdf) {
 
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
+            if (id === 'create-group-modal') updateGroupAmountDisplay(currentCurrency);
             if (window.lucide) window.lucide.createIcons();
         }
 
