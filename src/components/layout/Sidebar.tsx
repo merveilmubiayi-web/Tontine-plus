@@ -1,8 +1,93 @@
 "use client";
 
-import { legacySidebarMarkup } from "../../app/legacy-shell-markup";
+import { useEffect, useState } from "react";
+import {
+  Activity, CalendarDays, Crown, FileCheck2, Home, Layers, LockKeyhole,
+  ShieldCheck, SlidersHorizontal, UserRound, Wallet, Users, X,
+  type LucideIcon,
+} from "lucide-react";
+import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
 
-/** Barre latérale historique isolée dans un composant React. */
+declare global {
+  interface Window {
+    switchSpace?: (space: string, view: string) => void;
+    switchSubView?: (space: string, view: string) => void;
+    toggleSidebar?: (open: boolean) => void;
+    openModal?: (id: string) => void;
+  }
+}
+
+const icons: Record<string, LucideIcon> = {
+  home: Home, house: Home, layers: Layers, "file-check-2": FileCheck2,
+  "calendar-days": CalendarDays, users: Users, crown: Crown, wallet: Wallet,
+  lock: LockKeyhole, activity: Activity, "shield-check": ShieldCheck,
+  sliders: SlidersHorizontal, user: UserRound,
+};
+
 export function Sidebar() {
-  return <div className="contents" dangerouslySetInnerHTML={{ __html: legacySidebarMarkup }} />;
+  const [space, setSpace] = useState<TontineSpace>("membre");
+  const [view, setView] = useState("accueil");
+
+  useEffect(() => {
+    const onNavigation = (event: Event) => {
+      const detail = (event as CustomEvent<{ space: TontineSpace; view: string }>).detail;
+      if (detail?.space) setSpace(detail.space);
+      if (detail?.view) setView(detail.view);
+    };
+    window.addEventListener("tontine:navigation-change", onNavigation);
+    return () => window.removeEventListener("tontine:navigation-change", onNavigation);
+  }, []);
+
+  const navigate = (nextSpace: TontineSpace, nextView: string) => {
+    window.switchSpace?.(nextSpace, nextView);
+    window.toggleSidebar?.(false);
+  };
+
+  return (
+    <aside id="main-sidebar" className="fixed left-0 top-0 z-50 flex h-screen w-72 -translate-x-full shrink-0 flex-col justify-between bg-emerald-950 text-white transition-transform duration-300 lg:sticky lg:z-20 lg:translate-x-0 no-print">
+      <div className="space-y-5 overflow-y-auto p-4">
+        <div className="flex items-center justify-between">
+          <button type="button" onClick={() => navigate("membre", "accueil")} className="flex items-center gap-2.5 text-left">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-700/60 bg-emerald-700 text-2xl font-black text-amber-300">+</span>
+            <span><span className="block text-lg font-extrabold tracking-tight">Tontine<span className="text-amber-400">+</span></span><span className="-mt-1 block text-[10px] font-medium text-emerald-300/80">Likelemba & cotisations RDC</span></span>
+          </button>
+          <button type="button" aria-label="Fermer le menu" onClick={() => window.toggleSidebar?.(false)} className="rounded-lg bg-emerald-900 p-1.5 text-emerald-200 hover:text-white lg:hidden"><X className="h-5 w-5"/></button>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400">Espaces de la plateforme</p>
+          {([
+            { id: "membre", label: "Espace 1 — Membre", view: "accueil", icon: UserRound },
+            { id: "bureau", label: "Espace 2 — Président & Trésorier", view: "bureau-overview", icon: ShieldCheck },
+            { id: "admin", label: "Espace 3 — Admin Général", view: "admin-overview", icon: SlidersHorizontal },
+          ] as const).map((item) => {
+            const Icon = item.icon;
+            const active = space === item.id;
+            return <button key={item.id} id={`space-btn-${item.id}`} type="button" aria-current={active ? "page" : undefined} onClick={() => navigate(item.id, item.view)} className={active ? "flex w-full items-center gap-2.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-left text-xs font-bold text-white shadow-sm" : "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-emerald-100 transition-all hover:bg-emerald-900/80"}>
+              <Icon className="h-4 w-4 shrink-0 text-amber-300"/><span>{item.label}</span>
+            </button>;
+          })}
+        </div>
+
+        <div className="space-y-1 border-t border-emerald-800/70 pt-3">
+          <p className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400">{spaceNavigationConfig[space].sidebarTitle}</p>
+          {spaceNavigationConfig[space].sidebarItems.map((item) => {
+            const Icon = icons[item.icon] ?? Home;
+            const active = view === item.id;
+            return <button key={item.id} type="button" aria-current={active ? "page" : undefined} onClick={() => { window.switchSubView?.(space, item.id); window.toggleSidebar?.(false); }} className={active ? "flex w-full items-center gap-2.5 rounded-lg bg-emerald-900 px-3 py-2 text-left text-xs font-semibold text-amber-300" : "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold text-emerald-100/80 hover:bg-emerald-900/50"}>
+              <Icon className="h-4 w-4"/><span>{item.label}</span>
+            </button>;
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-800 bg-emerald-900/70 p-2.5">
+          <div className="min-w-0"><p id="sidebar-user-name" className="truncate text-xs font-bold text-white">Patrick Mukendi</p><p id="sidebar-user-role" className="truncate text-[10px] text-emerald-300">Membre • Kinshasa, RDC</p></div>
+          <button type="button" onClick={() => window.openModal?.("profile-modal")} className="shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400/30">Profil / Démo</button>
+        </div>
+        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : CDF</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
+      </div>
+    </aside>
+  );
 }
