@@ -190,9 +190,16 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 
 ## État actuel de la migration
 
-Le dépôt a commencé sa migration vers Next.js App Router et TypeScript. Le prototype initial a été conservé temporairement dans une couche de compatibilité, et une navigation inférieure mobile a été ajoutée.
+- [x] Base Next.js déplacée dans `src/app/`.
+- [x] Alias TypeScript et analyse Tailwind configurés pour `src/`.
+- [x] Dossiers racines de composants, fonctionnalités, bibliothèques, mocks, types, i18n et tests initialisés.
+- [x] Configuration commune de navigation mobile centralisée dans `src/components/navigation/navigation-config.ts`.
+- [x] Navigation mobile historique branchée sur cette configuration partagée.
+- [ ] Extraction du menu latéral et de l'en-tête en composants React.
+- [ ] Migration progressive des écrans Membre, Responsable et Administration.
+- [ ] Validation complète par build, lint et tests.
 
-**Attention : cette couche de compatibilité est transitoire.** Elle ne constitue pas l'architecture finale. Au moment de la rédaction de cette documentation, la migration complète vers `src/` et les composants React typés reste à effectuer. Ne pas supposer que tous les dossiers de l'architecture cible existent déjà.
+La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Les composants React seront introduits progressivement, espace par espace.
 
 ## Feuille de route
 
