@@ -30,7 +30,7 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Utilisateurs","Basaleli"], ["Groupes","Bituluku"], ["Réclamations","Bambela"],
   ["Journal d'audit","Registre ya botali"], ["Paramètres","Bobongisi"], ["Tous","Nyonso"],
   ["Créer une tontine","Kosala tontine"], ["Rejoindre une tontine","Kokota na tontine"],
-  ["Détails et tours","Makambo ya sikisiki mpe ba tours"], ["Montant versé (CDF)","Mbongo efutami (CDF)"],
+  ["Détails et tours","Makambo ya sikisiki mpe ba tours"], ["Montant versé (CDF)","Mbongo efutami (CDF)"], ["Montant versé (USD)","Mbongo efutami (USD)"],
   ["Référence de transaction","Référence ya transaction"], ["Envoyer la déclaration","Kotinda lisakola"],
   ["Déclaration enregistrée dans cette démonstration.","Lisakola ekomami na démonstration oyo."],
   ["Annuaire des membres","Liste ya bandimi"], ["Nouvelle réclamation","Mbela ya sika"],
