@@ -95,16 +95,31 @@ test("le manifeste PWA est disponible", async ({ page }) => {
 test("les écrans de connexion, inscription et récupération sont accessibles", async ({ page }) => {
   await page.goto("/connexion");
   await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
+  await expect(page.getByLabel("Numéro de téléphone")).toBeVisible();
   await page.goto("/inscription");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
-  await page.getByLabel("Nom complet").fill("Test Membre");
   await page.getByLabel("Numéro de téléphone").fill("+243 812 000 000");
-  await page.getByLabel("Ville").fill("Kinshasa");
+  await page.getByLabel("Adresse e-mail (facultatif)").fill("test@example.com");
   await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
   await page.getByLabel("Confirmer le mot de passe").fill("Tontine2026!");
-  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByText("aucun compte réel n'a été créé", { exact: false })).toBeVisible();
   await page.goto("/mot-de-passe");
   await expect(page.getByRole("heading", { name: "Mot de passe oublié ?" })).toBeVisible();
+});
+
+test("la langue Lingala traduit les libellés principaux de toute la navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await expect(page.getByText("Ba tontine na ngai", { exact: true })).toBeVisible();
+  await expect(page.getByText("Esika 1 — Mondimi", { exact: true })).toBeVisible();
+});
+
+test("le sélecteur de devise bascule les montants en USD", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#currency-select").selectOption("USD");
+  await expect(page.locator("#member-confirmed-total")).toContainText("USD");
+  await expect(page.locator("#member-pending-total")).toContainText("USD");
+  await page.locator("#currency-select").selectOption("CDF");
+  await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
 });
