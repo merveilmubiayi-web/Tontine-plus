@@ -99,7 +99,6 @@ test("les écrans de connexion, inscription et récupération sont accessibles",
   await page.goto("/inscription");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
   await page.getByLabel("Numéro de téléphone").fill("+243 812 000 000");
-  await page.getByLabel("Adresse e-mail (facultatif)").fill("test@example.com");
   await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
   await page.getByLabel("Confirmer le mot de passe").fill("Tontine2026!");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
@@ -122,4 +121,14 @@ test("le sélecteur de devise bascule les montants en USD", async ({ page }) => 
   await expect(page.locator("#member-pending-total")).toContainText("USD");
   await page.locator("#currency-select").selectOption("CDF");
   await expect(page.locator("#member-confirmed-total")).toContainText("CDF");
+});
+
+test("le passage du Lingala au Swahili retraduit toute la navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#lang-select").selectOption("ln");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ln");
+  await page.locator("#lang-select").selectOption("sw");
+  await expect(page.locator("html")).toHaveAttribute("lang", "sw");
+  await expect(page.locator("#header-page-title")).toHaveText("Dashibodi");
+  await expect(page.getByText("Tontine zangu", { exact: true })).toBeVisible();
 });
