@@ -77,3 +77,32 @@ test("l'administration permet de gérer un compte de démonstration", async ({ p
   await page.getByRole("button", { name: "Actif · Modifier" }).first().click();
   await expect(page.getByRole("button", { name: "Suspendu · Modifier" }).first()).toBeVisible();
 });
+
+
+test("le manifeste PWA est disponible", async ({ page }) => {
+  await page.goto("/");
+  const manifest = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(manifest).toBe("/manifest.json");
+  const response = await page.request.get("/manifest.json");
+  expect(response.ok()).toBeTruthy();
+  const data = await response.json();
+  expect(data.name).toContain("TONTINE PLUS");
+  expect(data.icons).toHaveLength(2);
+});
+
+test("les écrans de connexion, inscription et récupération sont accessibles", async ({ page }) => {
+  await page.goto("/connexion");
+  await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
+  await page.goto("/inscription");
+  await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
+  await page.getByLabel("Nom complet").fill("Test Membre");
+  await page.getByLabel("Numéro de téléphone").fill("+243 812 000 000");
+  await page.getByLabel("Ville").fill("Kinshasa");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("Tontine2026!");
+  await page.getByLabel("Confirmer le mot de passe").fill("Tontine2026!");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("aucun compte réel n'a été créé", { exact: false })).toBeVisible();
+  await page.goto("/mot-de-passe");
+  await expect(page.getByRole("heading", { name: "Mot de passe oublié ?" })).toBeVisible();
+});
