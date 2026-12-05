@@ -233,10 +233,10 @@ test("le formulaire d'inscription valide le téléphone et la confirmation du mo
 
 test("le choix du Lingala traduit aussi tout le formulaire d'inscription", async ({ page }) => {
   await page.goto("/inscription");
-  await page.getByLabel("Langue").selectOption("ln");
+  await page.locator("#auth-language-select").selectOption("ln");
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
-  await page.getByLabel("Langue").selectOption("fr");
+  await page.locator("#auth-language-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
 });
