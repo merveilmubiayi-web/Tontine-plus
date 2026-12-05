@@ -257,10 +257,31 @@ const getLanguage = (): AppLanguage => typeof window !== "undefined" && window.l
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 export function translateText(value: string, language: AppLanguage) {
+  if (!value.trim()) return value;
+  const map = language === "ln" ? dictionary : reverseDictionary;
   const clean = value.trim();
-  if (!clean) return value;
-  const translated = language === "ln" ? (dictionary[clean] ?? clean) : (reverseDictionary[clean] ?? clean);
-  return translated === clean ? value : value.replace(clean, translated);
+  if (map[clean]) return value.replace(clean, map[clean]);
+
+  let output = value;
+  const entries = Object.entries(map).filter(([source, target]) => source !== target).sort(([a], [b]) => b.length - a.length);
+  const isWordCharacter = (character: string) => /[\\p{L}\\p{N}]/u.test(character);
+  for (const [source, target] of entries) {
+    let cursor = 0;
+    while (cursor < output.length) {
+      const index = output.indexOf(source, cursor);
+      if (index < 0) break;
+      const before = index > 0 ? output[index - 1] : "";
+      const afterIndex = index + source.length;
+      const after = afterIndex < output.length ? output[afterIndex] : "";
+      if ((!before || !isWordCharacter(before)) && (!after || !isWordCharacter(after))) {
+        output = output.slice(0, index) + target + output.slice(afterIndex);
+        cursor = index + target.length;
+      } else {
+        cursor = afterIndex;
+      }
+    }
+  }
+  return output;
 }
 
 function translateAttributes(root: ParentNode, language: AppLanguage) {
