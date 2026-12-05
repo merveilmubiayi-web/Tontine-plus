@@ -208,7 +208,7 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Tests navigateur couvrant l'accueil, les groupes, la déclaration de cotisation, l'espace Responsable et l'administration.
 - [ ] Faire passer l'ensemble des tests navigateur et compléter les scénarios de réclamation et double validation.
 
-La couche historique reste temporairement active pour préserver les interactions du prototype pendant la migration. Le menu latéral, l'en-tête et la navigation mobile sont maintenant isolés en composants React, mais leur contenu HTML historique sera converti en JSX natif progressivement. Le workflow GitHub Actions valide le lint, les types, les 4 tests unitaires, le build de production et les 3 tests navigateur Playwright (affichage initial, changement d'espace et navigation mobile).
+La couche historique reste temporairement présente uniquement pour assurer la compatibilité des anciennes modales et des fonctions non encore retirées. Les écrans Membre, Responsable et Administration, ainsi que la barre latérale, l'en-tête et la navigation mobile, sont maintenant rendus en composants React natifs. Les données de démonstration restent locales ; aucun service Supabase n'est connecté à cette étape. La validation E2E finale est en cours.
 
 ## Feuille de route
 
