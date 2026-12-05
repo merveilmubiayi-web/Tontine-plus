@@ -147,7 +147,7 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Paramètres généraux","Bobongisi ya mobimba"], ["Nom de la plateforme","Kombo ya plateforme"],
   ["Devise de référence","Mbongo ya référence"], ["Langue principale","Monoko ya liboso"],
   ["Zone géographique","Esika"], ["Enregistrer les paramètres de démonstration","Kobomba bobongisi ya démonstration"],
-  ["Paramètres enregistrés localement pour cette session.","Bobongisi ebombami na appareil mpo na session oyo."]
+  ["Paramètres enregistrés localement pour cette session.","Bobongisi ebombami na appareil mpo na session oyo."],
   ["Annonces & réclamations","Mayebisi mpe bambela"], ["Publier une annonce","Kobimisa mayebisi"], ["Informez les membres d’un groupe sur les échéances et les décisions","Yebisa bandimi ya etuluku mikolo ya kofuta mpe mikano"], ["Groupe","Etuluku"], ["Titre","Motó"], ["Message","Sango"], ["Publier l’annonce","Kobimisa mayebisi"], ["Votre message aux membres...","Sango na yo mpo na bandimi..."], ["Réclamations des membres","Bambela ya bandimi"], ["Suivez les demandes et clôturez celles qui sont traitées","Landela masengi mpe silisa oyo esili kosalema"], ["Marquer comme résolue","Kotya elembo ete esili"], ["Annonce publiée dans cette démonstration.","Mayebisi ebimisami na démonstration oyo."],
   ["Résolue","Esili"], ["En cours","Ezali kosalema"],
 ]);
