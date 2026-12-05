@@ -8,7 +8,7 @@ declare global {
   interface Window {
     openModal?: (id: string) => void;
     toggleSidebar?: (open: boolean) => void;
-    changeLanguage?: (language: string) => void;
+    changeLanguage?: (language: string) => void;\n    changeCurrency?: (currency: string) => void;
   }
 }
 
@@ -22,7 +22,7 @@ const pageTitles: Record<string, string> = {
 export function Header() {
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
-  const [language, setLanguage] = useState("fr");
+  const [language, setLanguage] = useState("fr");\n  const [currency, setCurrency] = useState("CDF");
 
   useEffect(() => {
     const onNavigation = (event: Event) => {
