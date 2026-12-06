@@ -51,7 +51,7 @@ test("la vérification du téléphone affiche le formulaire de code SMS", async 
 test("le formulaire de connexion est entièrement disponible en lingala", async ({ page }) => {
   await page.goto("/connexion");
   await page.locator("#auth-language-select").selectOption("ln");
-  await expect(page.getByRole("heading", { name: "Kokota" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Kota na compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
   await page.locator("#auth-language-select").selectOption("fr");
   await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
