@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { swahiliDictionary } from "../i18n/sw";
 
-export type AppLanguage = "fr" | "ln" | "sw";
+export type AppLanguage = "fr" | "ln";
 export type AppCurrency = "CDF" | "USD";
 export const DEFAULT_CDF_PER_USD = 2850;
 
@@ -343,10 +342,9 @@ Object.assign(dictionary, {
 });
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
-const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
   const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null;
-  return saved === "ln" || saved === "sw" ? saved : "fr";
+  return saved === "ln" ? "ln" : "fr";
 };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
@@ -376,10 +374,8 @@ function replaceWithDictionary(value: string, map: Record<string, string>) {
 
 export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
   if (!value.trim()) return value;
-  const sourceMap = sourceLanguage === "ln" ? reverseDictionary : sourceLanguage === "sw" ? reverseSwahiliDictionary : null;
-  const frenchValue = sourceMap ? replaceWithDictionary(value, sourceMap) : value;
-  const targetMap = language === "ln" ? dictionary : language === "sw" ? swahiliDictionary : null;
-  return targetMap ? replaceWithDictionary(frenchValue, targetMap) : frenchValue;
+  const frenchValue = sourceLanguage === "ln" ? replaceWithDictionary(value, reverseDictionary) : value;
+  return language === "ln" ? replaceWithDictionary(frenchValue, dictionary) : frenchValue;
 }
 
 function translateAttributes(root: ParentNode, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
@@ -397,7 +393,7 @@ function translateAttributes(root: ParentNode, language: AppLanguage, sourceLang
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
-  const previousLanguage = (["ln", "sw"].includes(document.documentElement.lang) ? document.documentElement.lang : "fr") as AppLanguage;
+  const previousLanguage: AppLanguage = document.documentElement.lang === "ln" ? "ln" : "fr";
   document.documentElement.lang = language;
   const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr");
   document.title = translateText(frenchTitle, language);
@@ -470,7 +466,7 @@ export function useAppLanguage() {
     setLanguage(getLanguage());
     const update = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
+      setLanguage(detail === "ln" ? "ln" : "fr");
     };
     window.addEventListener("tontine:language-change", update);
     return () => window.removeEventListener("tontine:language-change", update);
