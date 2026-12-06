@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
-export const DEMO_CDF_PER_USD = 2800;
+export const DEMO_CDF_PER_USD = 2850;
 
 const dictionary: Record<string, string> = Object.fromEntries([
   ["Espace 1 — Membre","Esika 1 — Mondimi"],
