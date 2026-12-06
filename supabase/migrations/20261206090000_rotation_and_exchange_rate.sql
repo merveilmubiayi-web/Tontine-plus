@@ -219,6 +219,8 @@ begin
     if not found or v_turn.tontine_id <> new.tontine_id or v_turn.status <> 'current' then
       raise exception 'Ce tour n’est pas le tour actif de cette tontine';
     end if;
+    new.due_date := v_turn.due_date;
+    new.period_label := 'Tour #' || v_turn.turn_number;
   elsif new.rotation_turn_id is not null then
     raise exception 'Cette tontine ne possède pas de rotation';
   end if;
@@ -285,7 +287,7 @@ begin
      or not private.has_tontine_role(p_tontine_id, array['president']::text[]) then
     raise exception 'Seul le président connecté peut démarrer la rotation';
   end if;
-  select * into v_group from public.tontines where id = p_tontine_id and status = 'active';
+  select * into v_group from public.tontines where id = p_tontine_id and status = 'active' for update;
   if not found then raise exception 'Tontine active introuvable'; end if;
   if v_group.type <> 'rotative' then raise exception 'Cette tontine n’est pas de type rotatif'; end if;
   select count(*) into v_count from public.tontine_members
