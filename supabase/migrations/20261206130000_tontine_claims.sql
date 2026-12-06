@@ -131,4 +131,5 @@ create trigger tontine_claim_notify
 after insert or update of status on public.tontine_claims
 for each row execute function private.notify_tontine_claim_event();
 
-grant select,insert,update on public.tontine_claims to authenticated;
+grant select,insert on public.tontine_claims to authenticated;
+grant update (status,assigned_to,resolution) on public.tontine_claims to authenticated;
