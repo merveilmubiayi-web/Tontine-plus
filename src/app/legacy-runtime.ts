@@ -126,7 +126,7 @@ function setText(id, value) {
 
         let currentCurrency = typeof window !== "undefined" && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
         let groupAmountDisplayCurrency = 'CDF';
-        const demoExchangeRate = 2800; // Taux indicatif de démonstration, à confirmer avant mise en production.
+        const demoExchangeRate = 2850; // Taux de référence initial Tontine Plus (modifiable par le président de chaque groupe).
         function updateGroupAmountDisplay(currency) {
             const input = document.getElementById('new-group-amount');
             const label = document.getElementById('new-group-amount-label');
