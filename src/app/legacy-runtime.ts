@@ -6,11 +6,11 @@ type Space = "membre" | "bureau" | "admin";
 
 declare global {
   interface Window {
-    switchSpace?: (space: Space, view: string) => void;
-    switchSubView?: (space: Space, view: string) => void;
+    switchSpace?: (space: string, view: string) => void;
+    switchSubView?: (space: string, view: string) => void;
     toggleSidebar?: (open: boolean) => void;
-    changeLanguage?: (language: AppLanguage) => void;
-    changeCurrency?: (currency: AppCurrency) => void;
+    changeLanguage?: (language: string) => void;
+    changeCurrency?: (currency: string) => void;
     initializeTontineLegacy?: () => void;
   }
 }
