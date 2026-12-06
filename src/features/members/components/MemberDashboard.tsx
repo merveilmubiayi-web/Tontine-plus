@@ -7,11 +7,13 @@ import {
   KeyRound,
   MessageSquareWarning,
   PlusCircle,
-  Trophy,
   Users,
   RefreshCw,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
+
+type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
+type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
 
 declare global {
   interface Window {
@@ -26,6 +28,7 @@ declare global {
 export function MemberDashboard() {
   const [myTontines, setMyTontines] = useState<DashboardTontine[]>([]);
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
+  const [rotationSummaries, setRotationSummaries] = useState<Record<string, RotationSummary>>({});
   const [tontinesLoading, setTontinesLoading] = useState(true);
   const [tontinesError, setTontinesError] = useState("");
 
@@ -56,7 +59,7 @@ export function MemberDashboard() {
     } catch (error) {
       setTontinesError(error instanceof Error ? error.message : "Impossible de charger vos tontines.");
       setMyTontines([]);
-      setMemberCounts({});
+      setMemberCounts({});\n      setRotationSummaries({});
     } finally { setTontinesLoading(false); }
   }, []);
 
@@ -211,7 +214,9 @@ export function MemberDashboard() {
               </div>
             ) : myTontines.slice(0, 3).map((group) => {
               const count = memberCounts[group.id] ?? 0;
-              const percent = group.max_members > 0 ? Math.min(100, Math.round((count / group.max_members) * 100)) : 0;
+              const rotation = rotationSummaries[group.id];
+              const rotationPercent = rotation?.total_turns ? Math.round((rotation.paid_turns / rotation.total_turns) * 100) : 0;
+              const capacityPercent = group.max_members > 0 ? Math.min(100, Math.round((count / group.max_members) * 100)) : 0;
               const roleLabel = group.role === "president" ? "Président" : group.role === "treasurer" ? "Trésorier" : "Membre";
               return (
                 <article key={group.id} className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-emerald-300">
@@ -223,13 +228,20 @@ export function MemberDashboard() {
                     </div>
                     <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{roleLabel}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Membres inscrits</span><strong className="text-slate-700">{count} / {group.max_members}</strong>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: percent + "%" }} />
-                  </div>
-                  <p className="text-right text-[10px] font-semibold text-emerald-700">{percent}% de capacité remplie</p>
+                  {group.type === "rotative" ? <>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>{rotation ? `Cycle #${rotation.cycle_number} · tours payés` : "Rotation non démarrée"}</span>
+                      <strong className="text-slate-700">{rotation ? `${rotation.paid_turns}/${rotation.total_turns}` : "—"}</strong>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: rotationPercent + "%" }} />
+                    </div>
+                    <p className="text-right text-[10px] font-semibold text-emerald-700">{rotation ? `${rotationPercent}% de la rotation payée` : `${count} / ${group.max_members} membres inscrits`}</p>
+                  </> : <>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500"><span>Membres inscrits</span><strong className="text-slate-700">{count} / {group.max_members}</strong></div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: capacityPercent + "%" }} /></div>
+                    <p className="text-right text-[10px] font-semibold text-emerald-700">{capacityPercent}% de capacité remplie</p>
+                  </>}
                 </article>
               );
             })}
@@ -238,7 +250,7 @@ export function MemberDashboard() {
         </div>
         <div className="space-y-3">
           <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
-          <div id="announcements-list" className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4" />
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">Les annonces de groupe seront affichées ici lorsqu’elles seront connectées à une table réelle.</div>
         </div>
       </div>
     </div>
