@@ -116,7 +116,10 @@ export function MemberContributionsView() {
       }
       const { data: rotation, error: rotationError } = await supabase.from("tontine_rotations")
         .select("current_turn_id").eq("tontine_id", currentGroup.id).eq("status", "active").maybeSingle();
-      if (rotationError && rotationError.code !== "PGRST116") throw rotationError;
+      if (rotationError) throw rotationError;
+      if (currentGroup.type === "rotative" && !rotation?.current_turn_id) {
+        throw new Error("Le président doit démarrer le premier tour avant que les membres puissent déclarer leurs cotisations.");
+      }
       const { error: insertError } = await supabase.from("contributions").insert({
         tontine_id: currentGroup.id, user_id: auth.user.id, amount: value, currency: currentGroup.currency,
         rotation_turn_id: rotation?.current_turn_id ?? null, proof_path: uploadedPath,
