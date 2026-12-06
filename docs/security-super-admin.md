@@ -58,3 +58,14 @@ Il ne renvoie que `authorized: true` après validation de l'identité, de l'AAL2
 4. Tester toute la matrice ci-dessus, y compris les appels directs à l'API et à la fonction RPC.
 5. Vérifier les journaux et les Supabase Security Advisors.
 6. Seulement après réussite, préparer les routes d'actions et l'interface d'administration.
+
+
+## Observations du pré-audit Supabase existant
+
+Le Security Advisor de la base active a aussi signalé des points antérieurs à cette migration :
+
+- Quatre RPC publiques en `SECURITY DEFINER` sont signalées parce que les utilisateurs authentifiés peuvent les exécuter. Leur code a été relu : les fonctions de rotation et de décaissement vérifient l'identité et le rôle président/trésorier requis; la lecture de progression vérifie l'appartenance active; la recherche par code d'invitation exige un compte non anonyme. Ces RPC doivent rester dans une revue dédiée et être couvertes par des tests d'autorisation.
+- Plusieurs politiques RLS sont signalées comme potentiellement accessibles aux utilisateurs anonymes. Les prédicats existants appellent `private.is_non_anonymous_user()`, qui rejette les sessions portant `is_anonymous = true`. Cette protection doit être confirmée par des tests avec une vraie session anonyme; l'avertissement ne doit pas être ignoré sans ce test.
+- La protection Supabase contre les mots de passe compromis est désactivée dans les paramètres Auth. Il faudra l'activer avant l'ouverture publique, après vérification de son impact sur l'inscription et la connexion.
+
+Ces constats sont distincts du rôle Super Administrateur. Ils ne sont pas modifiés automatiquement dans cette branche afin d'éviter de casser les opérations normales des tontines.
