@@ -37,7 +37,7 @@ export function MemberDashboard() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => window.openModal?.("join-group-modal")}
+            onClick={() => window.switchSubView?.("membre", "tontines")}
             className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
           >
             <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
@@ -126,7 +126,7 @@ export function MemberDashboard() {
           label="Créer une tontine"
           icon={<PlusCircle className="h-5 w-5" />}
           iconClass="bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white"
-          onClick={() => window.openModal?.("create-group-modal")}
+          onClick={() => window.switchSubView?.("membre", "tontines")}
         />
         <QuickAction
           label="Déclarer cotisation"
