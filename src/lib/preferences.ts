@@ -399,11 +399,11 @@ export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
   const previousLanguage = (["ln", "sw"].includes(document.documentElement.lang) ? document.documentElement.lang : "fr") as AppLanguage;
   document.documentElement.lang = language;
-  const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr");
+  const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr", previousLanguage);
   document.title = translateText(frenchTitle, language);
   const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (description?.content) {
-    const frenchDescription = previousLanguage === "fr" ? description.content : translateText(description.content, "fr");
+    const frenchDescription = previousLanguage === "fr" ? description.content : translateText(description.content, "fr", previousLanguage);
     description.content = translateText(frenchDescription, language);
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
