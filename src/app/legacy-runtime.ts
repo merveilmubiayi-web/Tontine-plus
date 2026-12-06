@@ -126,20 +126,20 @@ function setText(id, value) {
 
         let currentCurrency = typeof window !== "undefined" && window.localStorage.getItem('tontine-currency') === 'USD' ? 'USD' : 'CDF';
         let groupAmountDisplayCurrency = 'CDF';
-        const demoExchangeRate = 2850; // Taux de référence initial Tontine Plus (modifiable par le président de chaque groupe).
+        const referenceExchangeRate = 2850; // Taux de référence initial Tontine Plus (modifiable par le président de chaque groupe).
         function updateGroupAmountDisplay(currency) {
             const input = document.getElementById('new-group-amount');
             const label = document.getElementById('new-group-amount-label');
             if (!input) return;
             const raw = Number(input.value || 0);
-            const amountCdf = groupAmountDisplayCurrency === 'USD' ? raw * demoExchangeRate : raw;
-            input.value = currency === 'USD' ? (amountCdf / demoExchangeRate).toFixed(2) : String(Math.round(amountCdf));
+            const amountCdf = groupAmountDisplayCurrency === 'USD' ? raw * referenceExchangeRate : raw;
+            input.value = currency === 'USD' ? (amountCdf / referenceExchangeRate).toFixed(2) : String(Math.round(amountCdf));
             groupAmountDisplayCurrency = currency;
             if (label) label.textContent = `Montant (${currency})`;
         }
 
 function formatMoney(amountCdf) {
-            const amount = currentCurrency === 'USD' ? amountCdf / demoExchangeRate : amountCdf;
+            const amount = currentCurrency === 'USD' ? amountCdf / referenceExchangeRate : amountCdf;
             return currentCurrency === 'USD'
                 ? `$${amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`
                 : `${Math.round(amount).toLocaleString('fr-FR')} CDF`;
@@ -291,32 +291,8 @@ function formatMoney(amountCdf) {
         }
 
         function updateAllDisplays() {
-            setText('member-display-name', currentUser.name);
-            setText('member-city-label', currentUser.city);
-            setText('sidebar-user-name', currentUser.name);
-            setText('sidebar-user-role', `Membre • ${currentUser.city}`);
-
-            // Calcul strict Confirmé vs Déclarée/En attente
-            const confirmedSum = contributionsData.filter(c => c.status === "Confirmée").reduce((acc, c) => acc + c.amountCdf, 0);
-            const pendingSum = contributionsData.filter(c => c.status === "Déclarée" || c.status === "En attente de validation").reduce((acc, c) => acc + c.amountCdf, 0);
-
-            setText('member-confirmed-total', formatMoney(confirmedSum));
-            setText('member-pending-total', formatMoney(pendingSum));
-            setText('treasurer-declared-sum', formatMoney(pendingSum));
-            setText('treasurer-confirmed-sum', formatMoney(confirmedSum));
-
-            renderGroupsList('groups-list-container', groupsData);
-            renderGroupsList('all-groups-container', groupsData);
-            renderAnnouncements();
-            renderDeclareSelects();
-            renderContributions();
-            renderSchedules();
-            renderDirectory();
-            renderMemberClaims();
-            renderBureauViews();
-            renderAdminViews();
-            renderNotifications();
-            if (window.lucide) window.lucide.createIcons();
+            // The visible member, officer and admin screens now load their own authorized
+            // Supabase records. Do not inject the old in-memory demo fixtures into the UI.
         }
 
         function renderGroupsList(containerId, list) {
@@ -682,7 +658,7 @@ function formatMoney(amountCdf) {
             const name = document.getElementById('new-group-name').value.trim();
             const type = document.getElementById('new-group-type').value;
             const enteredAmount = parseFloat(document.getElementById('new-group-amount').value);
-            const amountCdf = currentCurrency === 'USD' ? Math.round(enteredAmount * demoExchangeRate) : enteredAmount;
+            const amountCdf = currentCurrency === 'USD' ? Math.round(enteredAmount * referenceExchangeRate) : enteredAmount;
             const frequency = document.getElementById('new-group-freq').value;
             const code = "RDC-" + Math.floor(100 + Math.random() * 900);
 
