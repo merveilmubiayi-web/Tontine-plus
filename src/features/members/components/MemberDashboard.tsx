@@ -70,15 +70,29 @@ export function MemberDashboard() {
         counts[group.id] = count ?? 0;
       }));
       setMemberCounts(counts);
+      const rotations: Record<string, RotationSummary> = {};
+      await Promise.all(groups.filter((group) => group.type === "rotative").map(async (group) => {
+        const { data: rotation, error: rotationError } = await supabase.from("tontine_rotations")
+          .select("cycle_number,status,turns:tontine_rotation_turns(id,status)")
+          .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
+        if (rotationError) throw rotationError;
+        if (rotation) {
+          const turns = rotation.turns ?? [];
+          rotations[group.id] = { cycle_number: rotation.cycle_number, status: rotation.status, paid_turns: turns.filter((turn: any) => turn.status === "paid").length, total_turns: turns.length };
+        }
+      }));
+      setRotationSummaries(rotations);
     } catch (error) {
       setTontinesError(error instanceof Error ? error.message : "Impossible de charger vos tontines.");
       setMyTontines([]);
-      setMemberCounts({});\n      setRotationSummaries({});
+      setMemberCounts({});
+      setRotationSummaries({});
+      setConfirmedTotalCdf(0);
+      setPendingTotalCdf(0);
     } finally { setTontinesLoading(false); }
   }, []);
 
   useEffect(() => {
-    void import("../../../app/legacy-runtime").then(() => window.initializeTontineLegacy?.());
     void loadMyTontines();
     const onGroupsUpdated = () => { void loadMyTontines(); };
     const onNavigation = (event: Event) => {
@@ -99,9 +113,7 @@ export function MemberDashboard() {
           <p id="member-greeting" className="text-xs font-medium text-slate-500">
             Mbote, Bienvenue 👋
           </p>
-          <h2 id="member-display-name" className="text-xl font-extrabold text-slate-900">
-            Patrick Mukendi
-          </h2>
+          <h2 className="text-xl font-extrabold text-slate-900">{profileName}</h2>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -114,9 +126,7 @@ export function MemberDashboard() {
           </button>
           <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span id="member-city-label" className="text-xs font-semibold text-slate-600">
-              Kinshasa, RDC
-            </span>
+            <span className="text-xs font-semibold text-slate-600">Compte membre</span>
           </div>
         </div>
       </div>
@@ -129,9 +139,7 @@ export function MemberDashboard() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
               Cotisations confirmées (validées)
             </span>
-            <h3 id="member-confirmed-total" className="mt-1 text-3xl font-extrabold tracking-tight">
-              0 CDF
-            </h3>
+            <h3 className="mt-1 text-3xl font-extrabold tracking-tight">{formatCdf(confirmedTotalCdf, currency)}</h3>
             <p className="mt-0.5 text-[11px] text-emerald-200/80">
               Argent vérifié par le trésorier
             </p>
@@ -140,9 +148,7 @@ export function MemberDashboard() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
               Déclarées / En attente de validation
             </span>
-            <p id="member-pending-total" className="mt-0.5 text-xl font-extrabold text-white">
-              0 CDF
-            </p>
+            <p className="mt-0.5 text-xl font-extrabold text-white">{formatCdf(pendingTotalCdf, currency)}</p>
             <p className="mt-0.5 text-[11px] text-emerald-100/80">
               Non comptabilisé comme confirmé
             </p>
