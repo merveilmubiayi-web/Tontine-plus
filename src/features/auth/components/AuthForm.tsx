@@ -2,22 +2,52 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type AuthMode = "login" | "register" | "reset";
 
 const copy = {
   login: { eyebrow: "Bon retour", title: "Connectez-vous", description: "Retrouvez vos groupes, cotisations et échéances.", action: "Se connecter" },
   register: { eyebrow: "Rejoignez TONTINE PLUS", title: "Créer un compte", description: "Votre numéro de téléphone sera votre identifiant principal.", action: "Créer mon compte" },
-  reset: { eyebrow: "Récupération", title: "Mot de passe oublié ?", description: "Indiquez votre numéro pour démarrer la récupération du compte.", action: "Continuer" },
+  reset: { eyebrow: "Récupération", title: "Mot de passe oublié ?", description: "Recevez un code SMS pour définir un nouveau mot de passe.", action: "Envoyer le code SMS" },
 };
 
+function normalizeRdcPhone(value: string) {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+")) return `+${digits}`;
+  if (digits.startsWith("243")) return `+${digits}`;
+  if (digits.startsWith("0")) return `+243${digits.slice(1)}`;
+  if (digits.length === 9) return `+243${digits}`;
+  return `+${digits}`;
+}
+
+function friendlyAuthError(message: string) {
+  const lower = message.toLowerCase();
+  if (lower.includes("phone provider is not enabled") || lower.includes("sms provider")) {
+    return "Supabase Auth est joignable, mais le fournisseur SMS n’est pas encore configuré. Activez Phone dans Authentication > Providers et configurez un fournisseur SMS.";
+  }
+  if (lower.includes("invalid login credentials")) return "Numéro ou mot de passe incorrect.";
+  if (lower.includes("phone not confirmed")) return "Votre numéro n’est pas encore vérifié. Terminez la vérification par SMS.";
+  if (lower.includes("rate limit") || lower.includes("too many requests")) return "Trop de tentatives. Patientez avant de demander un nouveau code.";
+  if (lower.includes("password should be at least")) return "Le mot de passe doit contenir au moins 8 caractères.";
+  return message;
+}
+
 export function AuthForm({ mode }: { mode: AuthMode }) {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [resetCode, setResetCode] = useState("");
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [language, setLanguage] = useState<AppLanguage>("fr");
 
   useEffect(() => {
@@ -27,50 +57,120 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     observeLanguageChanges();
     applyLanguageToDocument(next);
   }, []);
+
   const content = copy[mode];
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (mode === "register" && password !== confirmation) {
-      setMessage("Les deux mots de passe ne correspondent pas.");
+    setMessage("");
+
+    const normalizedPhone = normalizeRdcPhone(phone);
+    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      setMessage("Entrez un numéro valide au format international, par exemple +243 812 345 678.");
       return;
     }
+
     if (mode !== "reset" && password.length < 8) {
       setMessage("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
-    setMessage(
-      mode === "login"
-        ? "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur."
-        : mode === "register"
-          ? "Inscription de démonstration : aucun compte réel n'a été créé."
-          : "Demande de récupération simulée. Le service SMS sera connecté à l'étape backend."
-    );
+    if (mode === "register" && password !== confirmation) {
+      setMessage("Les deux mots de passe ne correspondent pas.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const supabase = getSupabaseBrowserClient();
+
+      if (mode === "register") {
+        const { data, error } = await supabase.auth.signUp({
+          phone: normalizedPhone,
+          password,
+          options: {
+            channel: "sms",
+            data: email.trim() ? { contact_email: email.trim() } : {},
+          },
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error("Supabase n’a pas retourné de compte utilisateur.");
+        if (data.session) {
+          router.replace("/");
+          return;
+        }
+        router.push(`/verification?phone=${encodeURIComponent(normalizedPhone)}`);
+        return;
+      }
+
+      if (mode === "login") {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          phone: normalizedPhone,
+          password,
+        });
+        if (error) throw error;
+        if (!data.session) throw new Error("La connexion n’a pas créé de session. Réessayez.");
+        router.replace("/");
+        return;
+      }
+
+      if (!resetOtpSent) {
+        const { error } = await supabase.auth.signInWithOtp({
+          phone: normalizedPhone,
+          options: { shouldCreateUser: false, channel: "sms" },
+        });
+        if (error) throw error;
+        setResetOtpSent(true);
+        setMessage("Code envoyé si ce numéro correspond à un compte. Saisissez le code SMS et votre nouveau mot de passe.");
+        return;
+      }
+
+      if (!/^\d{6}$/.test(resetCode)) {
+        throw new Error("Le code SMS doit contenir 6 chiffres.");
+      }
+      if (password.length < 8 || password !== confirmation) {
+        throw new Error("Saisissez deux fois le même nouveau mot de passe (8 caractères minimum).");
+      }
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        phone: normalizedPhone,
+        token: resetCode,
+        type: "sms",
+      });
+      if (verifyError) throw verifyError;
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setMessage("Mot de passe mis à jour. Votre session est ouverte.");
+      router.replace("/");
+    } catch (error) {
+      const raw = error instanceof Error ? error.message : "Une erreur inattendue est survenue.";
+      setMessage(friendlyAuthError(raw));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-[32px] border border-slate-200 bg-white shadow-2xl shadow-emerald-950/10 md:grid-cols-[0.9fr_1.1fr]">
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-emerald-950 p-10 text-white md:flex">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5"/>
-          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-700/30"/>
+          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
+          <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-700/30" />
           <div className="relative"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 text-3xl font-black text-amber-300">+</div><h1 className="mt-5 text-3xl font-black tracking-tight">TONTINE<span className="text-amber-400"> PLUS</span></h1><p className="mt-2 text-sm text-emerald-200">Likelemba & cotisations en RDC</p></div>
-          <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300"/><p className="text-sm font-semibold">Transparence des cotisations</p></div><p className="text-sm leading-relaxed text-emerald-100/80">Suivez les déclarations, les validations et l&apos;ordre des bénéficiaires dans un espace clair.</p><p className="text-xs text-emerald-300">Français · Lingala · Swahili · CDF / USD</p></div>
+          <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300" /><p className="text-sm font-semibold">Transparence des cotisations</p></div><p className="text-sm leading-relaxed text-emerald-100/80">Suivez les déclarations, les validations et l&apos;ordre des bénéficiaires dans un espace clair.</p><p className="text-xs text-emerald-300">Français · Lingala · Swahili · CDF / USD</p></div>
         </aside>
         <section className="p-6 sm:p-10">
-          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4"/> Retour à l&apos;application</Link><select id="auth-language-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select></div>
+          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" /> Retour à l&apos;application</Link><select id="auth-language-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select></div>
           <div className="mt-8"><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">{content.eyebrow}</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">{content.title}</h2><p className="mt-2 text-sm text-slate-500">{content.description}</p></div>
           <form onSubmit={submit} className="mt-7 space-y-4">
-            <div><label htmlFor="auth-phone" className="mb-1.5 block text-xs font-bold text-slate-700">Numéro de téléphone</label><input id="auth-phone" name="phone" required autoComplete="tel" inputMode="tel" pattern="^[+0-9][0-9 ().-]{8,19}$" maxLength={20} title="Entrez un numéro de téléphone valide" placeholder="+243 8XX XXX XXX" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600"/></div>
-            {mode === "register" && <div><label htmlFor="auth-email" className="mb-1.5 block text-xs font-bold text-slate-700">Adresse e-mail (facultatif)</label><input id="auth-email" name="email" type="email" autoComplete="email" placeholder="exemple@email.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600"/></div>}
-            {mode !== "reset" && <div><label htmlFor="auth-password" className="mb-1.5 block text-xs font-bold text-slate-700">Mot de passe</label><div className="relative"><input id="auth-password" name="password" required minLength={8} type={showPassword?"text":"password"} autoComplete={mode==="login"?"current-password":"new-password"} value={password} onChange={(event)=>setPassword(event.target.value)} placeholder="8 caractères minimum" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 pr-12 text-sm outline-none focus:border-emerald-600"/><button type="button" aria-label={showPassword?"Masquer le mot de passe":"Afficher le mot de passe"} onClick={()=>setShowPassword((value)=>!value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{showPassword?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div></div>}
-            {mode === "register" && <div><label htmlFor="auth-confirm-password" className="mb-1.5 block text-xs font-bold text-slate-700">Confirmer le mot de passe</label><input id="auth-confirm-password" name="password-confirmation" required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={(event)=>setConfirmation(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600"/></div>}
+            <div><label htmlFor="auth-phone" className="mb-1.5 block text-xs font-bold text-slate-700">Numéro de téléphone</label><input id="auth-phone" name="phone" required autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} pattern="^[+0-9][0-9 ().-]{7,19}$" maxLength={22} title="Entrez un numéro de téléphone valide" placeholder="+243 8XX XXX XXX" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>
+            {mode === "register" && <div><label htmlFor="auth-email" className="mb-1.5 block text-xs font-bold text-slate-700">Adresse e-mail (facultatif)</label><input id="auth-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="exemple@email.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>}
+            {mode === "reset" && resetOtpSent && <div><label htmlFor="reset-code" className="mb-1.5 block text-xs font-bold text-slate-700">Code reçu par SMS</label><input id="reset-code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={resetCode} onChange={(event) => setResetCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-center text-lg font-bold tracking-[0.4em] outline-none focus:border-emerald-600" /></div>}
+            {(mode !== "reset" || resetOtpSent) && <div><label htmlFor="auth-password" className="mb-1.5 block text-xs font-bold text-slate-700">{mode === "reset" ? "Nouveau mot de passe" : "Mot de passe"}</label><div className="relative"><input id="auth-password" name="password" required minLength={8} type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="8 caractères minimum" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 pr-12 text-sm outline-none focus:border-emerald-600" /><button type="button" aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>}
+            {(mode === "register" || (mode === "reset" && resetOtpSent)) && <div><label htmlFor="auth-confirm-password" className="mb-1.5 block text-xs font-bold text-slate-700">Confirmer le mot de passe</label><input id="auth-confirm-password" name="password-confirmation" required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>}
             {mode === "login" && <div className="text-right"><Link href="/mot-de-passe" className="text-xs font-bold text-emerald-700 hover:underline">Mot de passe oublié ?</Link></div>}
-            <button type="submit" className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/10 hover:bg-emerald-900">{content.action}</button>
-            {message && <p role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-800">{message}</p>}
+            <button type="submit" disabled={busy} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/10 hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-60">{busy ? "Traitement en cours…" : mode === "reset" && resetOtpSent ? "Vérifier le code et changer le mot de passe" : content.action}</button>
+            {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900">{message}</p>}
           </form>
-          {mode === "register" && message.startsWith("Inscription de démonstration") && <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Aperçu de l’étape suivante</p><p className="mt-1 text-xs leading-relaxed text-amber-800">L’écran de vérification du numéro est prêt à être raccordé. Aucun SMS n’est envoyé tant que le service d’authentification n’est pas configuré.</p><Link href="/verification" className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100">Voir l’écran de vérification</Link></div>}
-          {mode !== "reset" && <p className="mt-6 text-center text-xs text-slate-500">{mode==="login"?"Vous n'avez pas encore de compte ?":"Vous avez déjà un compte ?"} <Link href={mode==="login"?"/inscription":"/connexion"} className="font-extrabold text-emerald-700 hover:underline">{mode==="login"?"Créer un compte":"Se connecter"}</Link></p>}
+          {mode !== "reset" && <p className="mt-6 text-center text-xs text-slate-500">{mode === "login" ? "Vous n'avez pas encore de compte ?" : "Vous avez déjà un compte ?"} <Link href={mode === "login" ? "/inscription" : "/connexion"} className="font-extrabold text-emerald-700 hover:underline">{mode === "login" ? "Créer un compte" : "Se connecter"}</Link></p>}
         </section>
       </div>
     </main>
