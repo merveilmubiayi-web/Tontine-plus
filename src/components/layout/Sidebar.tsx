@@ -129,8 +129,7 @@ export function Sidebar() {
 
       <div className="space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-800 bg-emerald-900/70 p-2.5">
-          <div className="min-w-0"><p id="sidebar-user-name" className="truncate text-xs font-bold text-white">Patrick Mukendi</p><p id="sidebar-user-role" className="truncate text-[10px] text-emerald-300">Membre • Kinshasa, RDC</p></div>
-          <button type="button" onClick={() => window.openModal?.("profile-modal")} className="shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400/30">Profil / Démo</button>
+          <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{profileName}</p><p className="truncate text-[10px] text-emerald-300">Compte connecté</p></div>
         </div>
         <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => navigate("membre", "tontines")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
         <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">
