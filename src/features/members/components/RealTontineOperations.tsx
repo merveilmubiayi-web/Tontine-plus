@@ -105,6 +105,9 @@ export function MemberContributionsView() {
         throw new Error(`Le montant attendu est exactement ${money(currentGroup.contribution_amount, currentGroup.currency)}.`);
       }
       if (file) {
+        if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
+          throw new Error("Formats acceptés : JPG, PNG ou PDF.");
+        }
         if (file.size > 5 * 1024 * 1024) throw new Error("Le justificatif ne peut pas dépasser 5 Mo.");
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         uploadedPath = `${currentGroup.id}/${auth.user.id}/${crypto.randomUUID()}-${safeName}`;
@@ -156,7 +159,7 @@ export function MemberContributionsView() {
           </label>
           <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-xs text-slate-600">
             <FileUp className="h-5 w-5 text-emerald-700"/><span><strong className="block text-slate-800">{file?.name ?? "Joindre un justificatif"}</strong><span>Image ou PDF · 5 Mo maximum · stockage privé</span></span>
-            <input type="file" accept="image/*,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="sr-only"/>
+            <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="sr-only"/>
           </label>
           <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white disabled:opacity-50"><Send className="h-4 w-4"/>{busy ? "Enregistrement…" : "Envoyer la déclaration"}</button>
         </> : <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-600">Vous devez d’abord rejoindre une tontine active.</p>}
