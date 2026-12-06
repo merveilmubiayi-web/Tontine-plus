@@ -25,7 +25,7 @@ test("le formulaire d'inscription traduit ses libellés en lingala", async ({ pa
   await page.goto("/inscription");
   await page.getByRole("button", { name: "Lingala" }).click();
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
-  await expect(page.getByText("Numéro ya telefone")).toBeVisible();
+  await expect(page.getByText("Numéro ya telefone", { exact: true })).toBeVisible();
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
