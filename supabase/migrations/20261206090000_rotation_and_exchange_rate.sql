@@ -517,6 +517,20 @@ begin
 end;
 $$;
 
+-- Enable Supabase Realtime for the authenticated notification inbox.
+do $
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'notifications'
+  ) then
+    alter publication supabase_realtime add table public.notifications;
+  end if;
+end;
+$;
+
 alter table public.tontine_rotations enable row level security;
 alter table public.tontine_rotation_turns enable row level security;
 alter table public.tontine_exchange_rate_history enable row level security;
