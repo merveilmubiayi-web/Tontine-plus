@@ -34,20 +34,42 @@ export function Sidebar() {
   const [profileName, setProfileName] = useState("Compte connecté");
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
+  const [platformAdminAllowed, setPlatformAdminAllowed] = useState(false);
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem("tontine-language");
     setLanguage(savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr");
     let mounted = true;
+    const supabase = getSupabaseBrowserClient();
     const loadProfile = async () => {
-      const supabase = getSupabaseBrowserClient();
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
       const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle();
       if (mounted) setProfileName(profile?.display_name || auth.user.phone || "Compte connecté");
     };
+    const loadPlatformAdminAccess = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session) {
+          if (mounted) setPlatformAdminAllowed(false);
+          return;
+        }
+        const response = await fetch("/api/platform-admin/access", {
+          headers: { Authorization: `Bearer ${data.session.access_token}` },
+          cache: "no-store",
+        });
+        const result = response.ok ? (await response.json()) as { authorized?: unknown } : null;
+        if (mounted) setPlatformAdminAllowed(result?.authorized === true);
+      } catch {
+        if (mounted) setPlatformAdminAllowed(false);
+      }
+    };
     void loadProfile();
-    const { data: authListener } = getSupabaseBrowserClient().auth.onAuthStateChange(() => { void loadProfile(); });
+    void loadPlatformAdminAccess();
+    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+      void loadProfile();
+      void loadPlatformAdminAccess();
+    });
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
       setLanguage(value === "ln" || value === "sw" ? value : "fr");
@@ -106,7 +128,7 @@ export function Sidebar() {
             { id: "membre", label: "Espace 1 — Membre", view: "accueil", icon: UserRound },
             { id: "bureau", label: "Espace 2 — Président & Trésorier", view: "bureau-overview", icon: ShieldCheck },
             { id: "admin", label: "Espace 3 — Admin Général", view: "admin-overview", icon: SlidersHorizontal },
-          ] as const).map((item) => {
+          ] as const).filter((item) => item.id !== "admin" || platformAdminAllowed).map((item) => {
             const Icon = item.icon;
             const active = space === item.id;
             return <button key={item.id} id={`space-btn-${item.id}`} type="button" aria-current={active ? "page" : undefined} onClick={() => navigate(item.id, item.view)} className={active ? "flex w-full items-center gap-2.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-left text-xs font-bold text-white shadow-sm" : "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-emerald-100 transition-all hover:bg-emerald-900/80"}>
@@ -115,6 +137,7 @@ export function Sidebar() {
           })}
         </div>
 
+        { (space !== "admin" || platformAdminAllowed) && (
         <div className="space-y-1 border-t border-emerald-800/70 pt-3">
           <p className="mb-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-emerald-400">{spaceNavigationConfig[space].sidebarTitle}</p>
           {spaceNavigationConfig[space].sidebarItems.map((item) => {
@@ -125,6 +148,7 @@ export function Sidebar() {
             </button>;
           })}
         </div>
+        )}
       </div>
 
       <div className="space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
