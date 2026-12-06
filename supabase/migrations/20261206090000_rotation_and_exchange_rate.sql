@@ -178,7 +178,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if old.status <> 'confirmed' and new.status = 'confirmed' then
     insert into public.transactions
@@ -190,7 +190,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 -- A contribution snapshots the group's exchange rate and cannot be altered after submission.
 create or replace function private.guard_rotation_contribution()
@@ -275,7 +275,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create or replace function public.start_tontine_rotation(p_tontine_id uuid)
 returns uuid
@@ -435,7 +435,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare v_group_name text;
 begin
   select name into v_group_name from public.tontines where id = new.tontine_id;
@@ -450,14 +450,14 @@ begin
     and m.role in ('president','treasurer') and m.user_id <> new.user_id;
   return new;
 end;
-$;
+$$;
 
 create or replace function private.notify_contribution_validation()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare v_group_name text;
 begin
   if old.status is distinct from new.status and new.status in ('confirmed','rejected','late') then
@@ -477,14 +477,14 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 create or replace function private.notify_rotation_turn_status()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_group_name text;
   v_beneficiary_name text;
@@ -508,14 +508,14 @@ begin
       v_body := 'Le tour #' || new.turn_number::text || ' de ' || coalesce(v_group_name,'votre tontine') || ' est ouvert pour ' || coalesce(v_beneficiary_name,'un membre') || '.';
     end if;
     insert into public.notifications(user_id,title,body,type,metadata)
-    select m.user_id,v_title,v_body,'rotation',
+    select m.user_id,v_title,v_body,case new.status when 'paid' then 'success' else 'info' end,
            jsonb_build_object('tontine_id',new.tontine_id,'rotation_turn_id',new.id)
     from public.tontine_members m
     where m.tontine_id = new.tontine_id and m.status = 'active';
   end if;
   return new;
 end;
-$;
+$$;
 
 alter table public.tontine_rotations enable row level security;
 alter table public.tontine_rotation_turns enable row level security;
@@ -536,7 +536,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.notifications(user_id,title,body,type,metadata)
   select m.user_id,'Nouvelle demande d’adhésion','Une personne souhaite rejoindre votre tontine.',
@@ -546,7 +546,7 @@ begin
     and m.role in ('president','treasurer') and m.user_id<>new.user_id;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists join_request_notify_officers on public.join_requests;
 create trigger join_request_notify_officers after insert on public.join_requests
@@ -557,7 +557,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if old.status is distinct from new.status and new.status in ('accepted','rejected') then
     insert into public.notifications(user_id,title,body,type,metadata)
@@ -571,7 +571,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists join_request_notify_member on public.join_requests;
 create trigger join_request_notify_member after update of status on public.join_requests
