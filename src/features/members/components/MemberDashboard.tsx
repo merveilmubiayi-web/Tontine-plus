@@ -11,6 +11,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
+import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
@@ -29,6 +30,10 @@ export function MemberDashboard() {
   const [myTontines, setMyTontines] = useState<DashboardTontine[]>([]);
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
   const [rotationSummaries, setRotationSummaries] = useState<Record<string, RotationSummary>>({});
+  const [confirmedTotalCdf, setConfirmedTotalCdf] = useState(0);
+  const [pendingTotalCdf, setPendingTotalCdf] = useState(0);
+  const [profileName, setProfileName] = useState("Membre");
+  const currency = useAppCurrency();
   const [tontinesLoading, setTontinesLoading] = useState(true);
   const [tontinesError, setTontinesError] = useState("");
 
@@ -40,6 +45,15 @@ export function MemberDashboard() {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      setProfileName(profile?.display_name || auth.user.phone || "Membre");
+      const { data: contributions, error: contributionError } = await supabase.from("contributions")
+        .select("status,amount,currency,exchange_rate_cdf_per_usd,amount_cdf_equivalent").eq("user_id", auth.user.id);
+      if (contributionError) throw contributionError;
+      const toCdf = (row: any) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
+      setConfirmedTotalCdf((contributions ?? []).filter((row: any) => row.status === "confirmed").reduce((sum: number, row: any) => sum + toCdf(row), 0));
+      setPendingTotalCdf((contributions ?? []).filter((row: any) => row.status === "declared").reduce((sum: number, row: any) => sum + toCdf(row), 0));
       const { data, error } = await supabase.from("tontine_members")
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
         .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
