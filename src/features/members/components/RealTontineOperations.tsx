@@ -302,6 +302,7 @@ export function MemberCommunityView() {
 export function BureauWorkspaceView() {
   const [groups,setGroups]=useState<Group[]>([]);
   const [items,setItems]=useState<ContributionRow[]>([]);
+  const [transactions,setTransactions]=useState<TransactionRow[]>([]);
   const [proofUrls,setProofUrls]=useState<Record<string,string>>({});
   const [rateInputs,setRateInputs]=useState<Record<string,string>>({});
   const [rejectInputs,setRejectInputs]=useState<Record<string,string>>({});
@@ -320,7 +321,8 @@ export function BureauWorkspaceView() {
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
         .eq("user_id",userId).eq("status","active").in("role",["president","treasurer"]);
       if(membershipError)throw membershipError;
-      const mine=(memberships??[]).flatMap((row:any)=>row.tontine?[{...row.tontine,role:row.role}]:[]) as Group[];
+      const membershipRows = (memberships ?? []) as { role: Group["role"]; tontine: GroupRecord | null }[];
+      const mine = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
       setGroups(mine);setRateInputs((old)=>Object.fromEntries(mine.map((g)=>[g.id,old[g.id]??String(g.exchange_rate_cdf_per_usd??2850)])));
       if(mine.length){
         const {data,error:queryError}=await supabase.from("contributions")
@@ -335,7 +337,12 @@ export function BureauWorkspaceView() {
           if (signed?.signedUrl) links[row.id] = signed.signedUrl;
         }));
         setProofUrls(links);
-      }else { setItems([]); setProofUrls({}); }
+        const { data: ledger, error: ledgerError } = await supabase.from("transactions")
+          .select("id,tontine_id,type,amount,currency,description,reference,created_at,exchange_rate_cdf_per_usd,amount_cdf_equivalent,tontine:tontines(name)")
+          .in("tontine_id", mine.map((g) => g.id)).order("created_at", { ascending: false }).limit(100);
+        if (ledgerError) throw ledgerError;
+        setTransactions((ledger ?? []) as unknown as TransactionRow[]);
+      }else { setItems([]); setProofUrls({}); setTransactions([]); }
     }catch(err){setError(messageOf(err));}
     finally{setLoading(false);}
   },[]);
