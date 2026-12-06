@@ -363,7 +363,7 @@ export function BureauWorkspaceView() {
     setBusy(item.id);setError("");setNotice("");
     try{
       const supabase=getSupabaseBrowserClient();const {data:auth,error:authError}=await supabase.auth.getUser();if(authError)throw authError;if(!auth.user)throw new Error("Session expirée.");
-      const update={status:decision,validated_by:auth.user.id,validated_at:new Date().toISOString(),rejection_reason:decision==="rejected"?reason:null};
+      const update={status:decision,validated_by:auth.user.id,rejection_reason:decision==="rejected"?reason:null};
       const {error:updateError}=await supabase.from("contributions").update(update).eq("id",item.id).eq("status","declared");
       if(updateError)throw updateError;
       setNotice(decision==="confirmed"?"Cotisation confirmée. L’écriture comptable est créée automatiquement.":"Déclaration rejetée avec motif.");
