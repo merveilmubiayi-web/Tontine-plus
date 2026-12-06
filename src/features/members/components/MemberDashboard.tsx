@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   CalendarDays,
   FileCheck2,
@@ -8,7 +8,10 @@ import {
   MessageSquareWarning,
   PlusCircle,
   Trophy,
+  Users,
+  RefreshCw,
 } from "lucide-react";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 declare global {
   interface Window {
@@ -19,10 +22,59 @@ declare global {
 }
 
 /** Tableau de bord membre converti en JSX natif, en conservant les points d'intégration historiques. */
+
 export function MemberDashboard() {
+  const [myTontines, setMyTontines] = useState<DashboardTontine[]>([]);
+  const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
+  const [tontinesLoading, setTontinesLoading] = useState(true);
+  const [tontinesError, setTontinesError] = useState("");
+
+  const loadMyTontines = useCallback(async () => {
+    setTontinesLoading(true);
+    setTontinesError("");
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
+      const { data, error } = await supabase.from("tontine_members")
+        .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
+        .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
+      if (error) throw error;
+      const groups = (data ?? []).filter((row: any) => row.tontine)
+        .map((row: any) => ({ ...row.tontine, role: row.role })) as DashboardTontine[];
+      setMyTontines(groups);
+      const counts: Record<string, number> = {};
+      await Promise.all(groups.map(async (group) => {
+        const { count, error: countError } = await supabase.from("tontine_members")
+          .select("id", { count: "exact", head: true })
+          .eq("tontine_id", group.id).eq("status", "active");
+        if (countError) throw countError;
+        counts[group.id] = count ?? 0;
+      }));
+      setMemberCounts(counts);
+    } catch (error) {
+      setTontinesError(error instanceof Error ? error.message : "Impossible de charger vos tontines.");
+      setMyTontines([]);
+      setMemberCounts({});
+    } finally { setTontinesLoading(false); }
+  }, []);
+
   useEffect(() => {
     void import("../../../app/legacy-runtime").then(() => window.initializeTontineLegacy?.());
-  }, []);
+    void loadMyTontines();
+    const onGroupsUpdated = () => { void loadMyTontines(); };
+    const onNavigation = (event: Event) => {
+      const detail = (event as CustomEvent<{ view?: string }>).detail;
+      if (detail?.view === "accueil") void loadMyTontines();
+    };
+    window.addEventListener("tontine:groups-updated", onGroupsUpdated);
+    window.addEventListener("tontine:navigation-change", onNavigation);
+    return () => {
+      window.removeEventListener("tontine:groups-updated", onGroupsUpdated);
+      window.removeEventListener("tontine:navigation-change", onNavigation);
+    };
+  }, [loadMyTontines]);
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -160,7 +212,47 @@ export function MemberDashboard() {
               Voir tout
             </button>
           </div>
-          <div id="groups-list-container" className="space-y-3" />
+          
+          <div className="space-y-3">
+            {tontinesLoading ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">Chargement de vos tontines réelles…</div>
+            ) : tontinesError ? (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+                {tontinesError}
+                <button type="button" onClick={() => void loadMyTontines()} className="ml-2 inline-flex items-center gap-1 font-bold underline"><RefreshCw className="h-3 w-3" /> Réessayer</button>
+              </div>
+            ) : myTontines.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
+                <Users className="mx-auto h-7 w-7 text-slate-300" />
+                <p className="mt-2 text-xs font-bold text-slate-700">Aucune tontine pour le moment</p>
+                <p className="mt-1 text-[11px] text-slate-500">Créez une tontine ou envoyez une demande avec un code d’invitation pour la retrouver ici.</p>
+              </div>
+            ) : myTontines.slice(0, 3).map((group) => {
+              const count = memberCounts[group.id] ?? 0;
+              const percent = group.max_members > 0 ? Math.min(100, Math.round((count / group.max_members) * 100)) : 0;
+              const roleLabel = group.role === "president" ? "Président" : group.role === "treasurer" ? "Trésorier" : "Membre";
+              return (
+                <article key={group.id} className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-emerald-300">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-bold uppercase text-emerald-700">{group.type === "rotative" ? "Likelemba / rotative" : group.type}</span>
+                      <h4 className="mt-1 truncate text-sm font-bold text-slate-900">{group.name}</h4>
+                      <p className="mt-1 text-xs text-slate-500">{moneyLabel(Number(group.contribution_amount), group.currency)} / {frequencyLabel[group.frequency]}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{roleLabel}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Membres inscrits</span><strong className="text-slate-700">{count} / {group.max_members}</strong>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: percent + "%" }} />
+                  </div>
+                  <p className="text-right text-[10px] font-semibold text-emerald-700">{percent}% de capacité remplie</p>
+                </article>
+              );
+            })}
+            {myTontines.length > 3 && <p className="text-center text-[11px] text-slate-500">Affichage de 3 tontines sur {myTontines.length}. <button type="button" onClick={() => window.switchSubView?.("membre", "tontines")} className="font-bold text-emerald-700 underline">Voir toutes</button></p>}
+          </div>
         </div>
         <div className="space-y-3">
           <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
