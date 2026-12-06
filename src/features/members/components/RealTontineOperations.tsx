@@ -282,28 +282,77 @@ export function MemberScheduleView() {
 }
 
 export function MemberCommunityView() {
+  type Claim = { id: string; tontine_id: string; subject: string; message: string; status: "open" | "in_review" | "resolved" | "rejected"; resolution: string | null; created_at: string; tontine: { name: string } | null };
   const [members, setMembers] = useState<{ tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]>([]);
+  const [groups, setGroups] = useState<Group[]>([]);
+  const [claims, setClaims] = useState<Claim[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
       const { groups: mine } = await loadMyGroups();
-      if (!mine.length) { setMembers([]); return; }
-      const { data, error: queryError } = await getSupabaseBrowserClient().from("tontine_members")
-        .select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
-        .in("tontine_id", mine.map((group)=>group.id)).eq("status","active");
-      if (queryError) throw queryError;
-      setMembers((data ?? []) as unknown as { tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]);
+      setGroups(mine);
+      setSelectedGroup((old) => mine.some((group) => group.id === old) ? old : mine[0]?.id ?? "");
+      if (!mine.length) { setMembers([]); setClaims([]); return; }
+      const supabase = getSupabaseBrowserClient();
+      const [memberResult, claimResult] = await Promise.all([
+        supabase.from("tontine_members").select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
+          .in("tontine_id", mine.map((group) => group.id)).eq("status", "active"),
+        supabase.from("tontine_claims").select("id,tontine_id,subject,message,status,resolution,created_at,tontine:tontines(name)")
+          .order("created_at", { ascending: false }).limit(100),
+      ]);
+      if (memberResult.error) throw memberResult.error;
+      if (claimResult.error) throw claimResult.error;
+      setMembers((memberResult.data ?? []) as unknown as typeof members);
+      setClaims((claimResult.data ?? []) as unknown as Claim[]);
     } catch (err) { setError(messageOf(err)); }
     finally { setLoading(false); }
   }, []);
-  useEffect(()=>{void load();},[load]);
+  useEffect(() => { void load(); }, [load]);
+  const submitClaim = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedGroup) { setError("Rejoignez une tontine avant de déposer une réclamation."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
+      const { error: insertError } = await supabase.from("tontine_claims").insert({
+        tontine_id: selectedGroup, user_id: auth.user.id, subject: subject.trim(), message: message.trim(),
+      });
+      if (insertError) throw insertError;
+      setSubject(""); setMessage("");
+      setNotice("Votre réclamation a été enregistrée et transmise au président et au trésorier.");
+      await load();
+    } catch (err) { setError(messageOf(err)); }
+    finally { setBusy(false); }
+  };
+  const claimStatus: Record<Claim["status"], string> = { open: "Ouverte", in_review: "En traitement", resolved: "Résolue", rejected: "Clôturée" };
   return <div className="space-y-5">
-    <header><h2 className="text-xl font-extrabold text-slate-900">Membres de mes tontines</h2><p className="mt-1 text-xs text-slate-500">Annuaire issu des adhésions actives enregistrées.</p></header>
-    {error&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-800">{error}</p>}
-    {loading?<p className="rounded-xl bg-white p-5 text-xs text-slate-500">Chargement…</p>:members.length===0?<p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-xs text-slate-500">Aucun membre à afficher.</p>:<div className="grid gap-3 md:grid-cols-2">{members.map((member)=> <article key={member.tontine_id+member.user_id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-xs font-extrabold text-emerald-800">{(member.profile?.display_name??"M").split(" ").map((part:string)=>part[0]).slice(0,2).join("")}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-900">{member.profile?.display_name??"Membre"}</p><p className="truncate text-[10px] text-slate-500">{member.tontine?.name??"Tontine"}</p></div><span className="text-[10px] font-semibold text-emerald-800">{member.role==="president"?"Président":member.role==="treasurer"?"Trésorier":"Membre"}</span></article>)}</div>}
-    <p className="rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">Les réclamations ne sont pas encore connectées à une table sécurisée ; aucun faux dossier n’est affiché ici.</p>
+    <header><h2 className="text-xl font-extrabold text-slate-900">Membres & réclamations</h2><p className="mt-1 text-xs text-slate-500">Annuaire des membres actifs et suivi réel de vos demandes auprès du bureau.</p></header>
+    {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-xs text-rose-800">{error}</p>}
+    {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">{notice}</p>}
+    {loading ? <p className="rounded-xl bg-white p-5 text-xs text-slate-500">Chargement…</p> : members.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-xs text-slate-500">Rejoignez une tontine pour voir son annuaire et contacter son bureau.</p> : <div className="grid gap-3 md:grid-cols-2">{members.map((member) => <article key={member.tontine_id + member.user_id} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-50 text-xs font-extrabold text-emerald-800">{(member.profile?.display_name ?? "M").split(" ").map((part: string) => part[0]).slice(0, 2).join("")}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-900">{member.profile?.display_name ?? "Membre"}</p><p className="truncate text-[10px] text-slate-500">{member.tontine?.name ?? "Tontine"}</p></div><span className="text-[10px] font-semibold text-emerald-800">{member.role === "president" ? "Président" : member.role === "treasurer" ? "Trésorier" : "Membre"}</span></article>)}</div>}
+    <div className="grid gap-4 lg:grid-cols-2">
+      <form onSubmit={submitClaim} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div><h3 className="text-sm font-extrabold text-slate-900">Déposer une réclamation</h3><p className="mt-1 text-[11px] text-slate-500">Votre message sera visible par les responsables de la tontine concernée.</p></div>
+        <label className="block text-xs font-semibold text-slate-700">Tontine<select required value={selectedGroup} onChange={(event) => setSelectedGroup(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select></label>
+        <label className="block text-xs font-semibold text-slate-700">Objet<input required minLength={5} maxLength={160} value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Ex. Cotisation non prise en compte" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"/></label>
+        <label className="block text-xs font-semibold text-slate-700">Description<textarea required minLength={10} maxLength={5000} rows={4} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Décrivez clairement le problème rencontré…" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"/></label>
+        <button disabled={busy || !groups.length} className="w-full rounded-xl bg-emerald-800 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{busy ? "Envoi…" : "Envoyer la réclamation"}</button>
+      </form>
+      <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-extrabold text-slate-900">Mes réclamations</h3><button type="button" onClick={() => void load()} className="text-xs font-bold text-emerald-800">Actualiser</button></div>
+        {claims.length === 0 ? <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500">Aucune réclamation enregistrée.</p> : claims.map((claim) => <article key={claim.id} className="rounded-xl border border-slate-100 bg-slate-50 p-3"><div className="flex items-start justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{claim.subject}</p><p className="mt-1 text-[10px] text-slate-500">{claim.tontine?.name ?? "Tontine"} · {new Date(claim.created_at).toLocaleDateString("fr-FR")}</p></div><span className="rounded-full bg-white px-2 py-1 text-[10px] font-bold text-slate-700">{claimStatus[claim.status]}</span></div><p className="mt-2 whitespace-pre-wrap text-xs text-slate-600">{claim.message}</p>{claim.resolution && <p className="mt-2 rounded-lg bg-emerald-50 p-2 text-[11px] text-emerald-900"><strong>Réponse du bureau :</strong> {claim.resolution}</p>}</article>)}
+      </section>
+    </div>
   </div>;
 }
 
