@@ -443,7 +443,7 @@ begin
   select m.user_id,
          'Cotisation à vérifier',
          'Une cotisation de ' || new.amount::text || ' ' || new.currency || ' a été déclarée dans ' || coalesce(v_group_name,'votre tontine') || '.',
-         'contribution_pending',
+         'info',
          jsonb_build_object('tontine_id',new.tontine_id,'contribution_id',new.id)
   from public.tontine_members m
   where m.tontine_id = new.tontine_id and m.status = 'active'
@@ -471,7 +471,7 @@ begin
         when 'rejected' then 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été rejetée. Motif : ' || coalesce(new.rejection_reason,'non précisé')
         else 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été marquée en retard.'
       end,
-      'contribution_' || new.status,
+      case new.status when 'confirmed' then 'success' when 'rejected' then 'error' else 'warning' end,
       jsonb_build_object('tontine_id',new.tontine_id,'contribution_id',new.id)
     );
   end if;
@@ -530,6 +530,52 @@ drop trigger if exists contribution_notify_member on public.contributions;
 create trigger contribution_notify_member
 after update of status on public.contributions
 for each row execute function private.notify_contribution_validation();
+
+create or replace function private.notify_join_request_created()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.notifications(user_id,title,body,type,metadata)
+  select m.user_id,'Nouvelle demande d’adhésion','Une personne souhaite rejoindre votre tontine.',
+         'info',jsonb_build_object('event','join_request_created','join_request_id',new.id,'tontine_id',new.tontine_id)
+  from public.tontine_members m
+  where m.tontine_id=new.tontine_id and m.status='active'
+    and m.role in ('president','treasurer') and m.user_id<>new.user_id;
+  return new;
+end;
+$;
+
+drop trigger if exists join_request_notify_officers on public.join_requests;
+create trigger join_request_notify_officers after insert on public.join_requests
+for each row execute function private.notify_join_request_created();
+
+create or replace function private.notify_join_request_decision()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if old.status is distinct from new.status and new.status in ('accepted','rejected') then
+    insert into public.notifications(user_id,title,body,type,metadata)
+    values (
+      new.user_id,
+      case new.status when 'accepted' then 'Demande acceptée' else 'Demande refusée' end,
+      case new.status when 'accepted' then 'Votre demande pour rejoindre la tontine a été acceptée.' else 'Votre demande pour rejoindre la tontine a été refusée.' end,
+      case new.status when 'accepted' then 'success' else 'warning' end,
+      jsonb_build_object('event','join_request_' || new.status,'join_request_id',new.id,'tontine_id',new.tontine_id)
+    );
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists join_request_notify_member on public.join_requests;
+create trigger join_request_notify_member after update of status on public.join_requests
+for each row execute function private.notify_join_request_decision();
 
 drop trigger if exists rotation_turn_notify_members on public.tontine_rotation_turns;
 create trigger rotation_turn_notify_members
