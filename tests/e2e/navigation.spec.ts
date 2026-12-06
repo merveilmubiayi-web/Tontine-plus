@@ -31,6 +31,21 @@ test("le formulaire d'inscription traduit ses libellés en lingala", async ({ pa
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
 });
 
+test("le formulaire d'inscription est disponible en swahili", async ({ page }) => {
+  await page.goto("/inscription");
+  await page.getByRole("button", { name: "Kiswahili" }).click();
+  await expect(page.getByRole("heading", { name: "Fungua akaunti" })).toBeVisible();
+  await expect(page.getByText("Nambari ya simu")).toBeVisible();
+  await expect(page.getByText("Thibitisha nenosiri")).toBeVisible();
+});
+
+test("le formulaire de connexion est disponible en swahili", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.getByRole("button", { name: "Kiswahili" }).click();
+  await expect(page.getByRole("heading", { name: "Ingia kwenye akaunti" })).toBeVisible();
+  await expect(page.getByText("Nambari ya simu")).toBeVisible();
+});
+
 test("la récupération de mot de passe affiche le parcours SMS", async ({ page }) => {
   await page.goto("/mot-de-passe");
   await expect(page.getByRole("heading", { name: "Mot de passe oublié ?" })).toBeVisible();
