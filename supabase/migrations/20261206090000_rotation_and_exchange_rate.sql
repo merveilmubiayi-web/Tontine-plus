@@ -407,12 +407,6 @@ begin
     set status = 'paid', payout_amount = v_total, payout_currency = v_group.currency,
         payout_reference = trim(p_reference), paid_at = now(), paid_by = v_user
     where id = p_turn_id;
-  insert into public.notifications(user_id,title,body,type,metadata)
-  select m.user_id,'Décaissement du tour enregistré',
-         'Le versement du tour #' || v_turn.turn_number::text || ' a été enregistré pour ' || v_group.name || '.',
-         'success',jsonb_build_object('event','rotation_payout','turn_id',v_turn.id,'tontine_id',v_turn.tontine_id)
-  from public.tontine_members m
-  where m.tontine_id=v_turn.tontine_id and m.status='active';
   insert into public.transactions(tontine_id,actor_id,type,amount,currency,description,reference,exchange_rate_cdf_per_usd,amount_cdf_equivalent)
   values (v_turn.tontine_id,v_user,'payout',v_total,v_group.currency,
           'Décaissement du tour #' || v_turn.turn_number,p_reference,v_group.exchange_rate_cdf_per_usd,
@@ -513,13 +507,12 @@ begin
            jsonb_build_object('tontine_id',new.tontine_id,'rotation_turn_id',new.id)
     from public.tontine_members m
     where m.tontine_id = new.tontine_id and m.status = 'active';
-  end if;
   return new;
 end;
-$$;
+$;
 
 -- Enable Supabase Realtime for the authenticated notification inbox.
-do $
+do $$
 begin
   if not exists (
     select 1 from pg_publication_tables
