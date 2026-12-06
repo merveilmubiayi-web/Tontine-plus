@@ -4,7 +4,18 @@ import test from "node:test";
 import {
   hasVerifiedPlatformAdminMfa,
   isExplicitPlatformAdminResult,
+  readAalClaimFromJwt,
 } from "../../src/lib/security/platform-admin";
+
+test("le claim AAL du JWT est extrait après validation serveur du jeton", () => {
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const aal2 = `header.${encode({ aal: "aal2" })}.signature`;
+  const aal1 = `header.${encode({ aal: "aal1" })}.signature`;
+  assert.equal(readAalClaimFromJwt(aal2), "aal2");
+  assert.equal(readAalClaimFromJwt(aal1), "aal1");
+  assert.equal(readAalClaimFromJwt("not-a-jwt"), null);
+  assert.equal(readAalClaimFromJwt("header.invalid.signature"), null);
+});
 
 test("un Super Administrateur doit avoir une session AAL2 vérifiée", () => {
   assert.equal(hasVerifiedPlatformAdminMfa("aal2"), true);
