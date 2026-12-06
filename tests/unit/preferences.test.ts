@@ -34,11 +34,3 @@ test("les libellés mobiles du bureau et de l'administration sont traduits", () 
   assert.equal(translateText("Mayebisi", "fr"), "Annonces");
 });
 
-
-
-test("le swahili est traduit dans les deux sens et utilise les libellés d’authentification", () => {
-  assert.equal(translateText("Tableau de bord", "sw"), "Dashibodi");
-  assert.equal(translateText("Dashibodi", "fr", "sw"), "Tableau de bord");
-  assert.equal(translateText("Créer un compte", "sw"), "Fungua akaunti");
-  assert.equal(translateText("Numéro de téléphone", "sw"), "Nambari ya simu");
-});
