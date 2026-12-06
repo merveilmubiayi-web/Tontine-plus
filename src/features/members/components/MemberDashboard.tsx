@@ -15,6 +15,14 @@ import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
+const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
+const frequencyLabel: Record<string, string> = {
+  daily: "Quotidienne",
+  weekly: "Hebdomadaire",
+  biweekly: "Toutes les deux semaines",
+  monthly: "Mensuelle",
+};
 
 declare global {
   interface Window {
