@@ -9,12 +9,6 @@ import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type AuthMode = "login" | "register" | "reset";
 
-const copy = {
-  login: { eyebrow: "Bon retour", title: "Connectez-vous", description: "Retrouvez vos groupes, cotisations et échéances.", action: "Se connecter" },
-  register: { eyebrow: "Rejoignez TONTINE PLUS", title: "Créer un compte", description: "Votre numéro de téléphone sera votre identifiant principal.", action: "Créer mon compte" },
-  reset: { eyebrow: "Récupération", title: "Mot de passe oublié ?", description: "Recevez un code SMS pour définir un nouveau mot de passe.", action: "Envoyer le code SMS" },
-};
-
 function normalizeRdcPhone(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
