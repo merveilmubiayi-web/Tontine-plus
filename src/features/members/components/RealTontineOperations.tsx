@@ -358,7 +358,7 @@ export function BureauWorkspaceView() {
     finally{setLoading(false);}
   },[]);
   useEffect(()=>{void load();},[load]);
-  useEffect(()=>{const onTab=(event:Event)=>setTab((event as CustomEvent<string>).detail);window.addEventListener("tontine:bureau-tab",onTab);return()=>window.removeEventListener("tontine:bureau-tab",onTab);},[]);
+  useEffect(()=>{const onNavigation=(event:Event)=>{const detail=(event as CustomEvent<{space:string;view:string}>).detail;if(detail?.space!=="bureau")return;setTab(detail.view);};window.addEventListener("tontine:navigation-change",onNavigation);return()=>window.removeEventListener("tontine:navigation-change",onNavigation);},[]);
 
   const validate=async(item:ContributionRow,decision:"confirmed"|"rejected")=>{
     const reason=rejectInputs[item.id]?.trim()??"";
