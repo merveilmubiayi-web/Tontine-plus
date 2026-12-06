@@ -58,7 +58,13 @@ window.initializeTontineLegacy = () => {
   const savedView = window.localStorage.getItem("tontine-current-view");
   const space: Space = savedSpace === "bureau" || savedSpace === "admin" ? savedSpace : "membre";
   const defaultView = space === "bureau" ? "bureau-overview" : space === "admin" ? "admin-overview" : "accueil";
-  dispatchNavigation(space, savedView || defaultView);
+  const allowedViews: Record<Space, string[]> = {
+    membre: ["accueil", "tontines", "cotiser", "echeances", "membres"],
+    bureau: ["bureau-overview", "bureau-tresorier", "bureau-sensible", "bureau-community"],
+    admin: ["admin-overview", "admin-users", "admin-groups", "admin-claims", "admin-audit", "admin-settings"],
+  };
+  const view = savedView && allowedViews[space].includes(savedView) ? savedView : defaultView;
+  dispatchNavigation(space, view);
 
   const language: AppLanguage = window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
   const currency: AppCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
