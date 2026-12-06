@@ -485,8 +485,14 @@ declare
   v_title text;
   v_body text;
 begin
-  if (tg_op = 'INSERT' and new.status = 'current')
-     or (tg_op = 'UPDATE' and old.status is distinct from new.status and new.status in ('current','paid')) then
+  if tg_op = 'INSERT' then
+    if new.status <> 'current' then return new; end if;
+  elsif tg_op = 'UPDATE' then
+    if old.status is not distinct from new.status or new.status not in ('current','paid') then return new; end if;
+  else
+    return new;
+  end if;
+  if true then
     select name into v_group_name from public.tontines where id = new.tontine_id;
     select display_name into v_beneficiary_name from public.profiles where id = new.user_id;
     if new.status = 'paid' then
