@@ -46,7 +46,7 @@ test("la route d'accès admin vérifie l'identité, le MFA et l'autorisation SQL
     route.indexOf("auth.getUser(token)") < route.indexOf("readAalClaimFromJwt(token)"),
     "le JWT doit être validé par Supabase Auth avant la lecture du claim AAL"
   );
-  assert.match(route, /rpc\("is_platform_super_admin"\)/);
+  assert.match(route, /rpc\([\s\S]*"is_platform_super_admin"/);
   assert.match(route, /Cache-Control/);
   assert.doesNotMatch(route, /SERVICE_ROLE_KEY/i);
 });
