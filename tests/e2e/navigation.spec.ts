@@ -23,16 +23,11 @@ test("l'inscription refuse une confirmation de mot de passe différente", async 
 
 test("le formulaire d'inscription traduit ses libellés en lingala", async ({ page }) => {
   await page.goto("/inscription");
-  console.log("AUTH LANGUAGE SELECT INSCRIPTION", await page.locator("#auth-language-select").evaluate((el) => {
-    const s = getComputedStyle(el);
-    const r = el.getBoundingClientRect();
-    return { display: s.display, visibility: s.visibility, opacity: s.opacity, width: r.width, height: r.height, disabled: (el as HTMLSelectElement).disabled, matchesDisabled: el.matches(":disabled"), pointerEvents: s.pointerEvents, html: el.outerHTML, parentDisplay: getComputedStyle(el.parentElement!).display, parentVisibility: getComputedStyle(el.parentElement!).visibility };
-  }));
-  await page.locator("#auth-language-select").selectOption("ln");
+  await page.getByRole("button", { name: "Lingala" }).click();
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
-  await page.locator("#auth-language-select").selectOption("fr");
+  await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
 });
 
@@ -53,15 +48,10 @@ test("la vérification du téléphone affiche le formulaire de code SMS", async 
 
 test("le formulaire de connexion est entièrement disponible en lingala", async ({ page }) => {
   await page.goto("/connexion");
-  console.log("AUTH LANGUAGE SELECT CONNEXION", await page.locator("#auth-language-select").evaluate((el) => {
-    const s = getComputedStyle(el);
-    const r = el.getBoundingClientRect();
-    return { display: s.display, visibility: s.visibility, opacity: s.opacity, width: r.width, height: r.height, parentDisplay: getComputedStyle(el.parentElement!).display, parentVisibility: getComputedStyle(el.parentElement!).visibility };
-  }));
-  await page.locator("#auth-language-select").selectOption("ln");
+  await page.getByRole("button", { name: "Lingala" }).click();
   await expect(page.getByRole("heading", { name: "Kota na compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
-  await page.locator("#auth-language-select").selectOption("fr");
+  await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { name: "Connectez-vous" })).toBeVisible();
 });
 
