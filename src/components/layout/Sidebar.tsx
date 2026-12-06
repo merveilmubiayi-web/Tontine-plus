@@ -16,7 +16,6 @@ declare global {
     switchSpace?: (space: string, view: string) => void;
     switchSubView?: (space: string, view: string) => void;
     toggleSidebar?: (open: boolean) => void;
-    openModal?: (id: string) => void;
   }
 }
 
