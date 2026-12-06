@@ -10,6 +10,7 @@ declare
   v_president uuid := '10000000-0000-4000-8000-000000000002';
   v_unauthorized uuid := '10000000-0000-4000-8000-000000000003';
   v_super_admin uuid := '10000000-0000-4000-8000-000000000004';
+  v_tontine_id uuid;
 begin
   insert into auth.users (
     id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -21,6 +22,14 @@ begin
     (v_unauthorized, 'authenticated', 'authenticated', 'security-unauthorized@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
     (v_super_admin, 'authenticated', 'authenticated', 'security-super-admin@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now())
   on conflict (id) do nothing;
+
+  insert into public.tontines (name, contribution_amount, frequency, max_members, creator_id)
+  values ('Security test tontine', 1000, 'weekly', 5, v_president)
+  returning id into v_tontine_id;
+
+  insert into public.tontine_members (tontine_id, user_id, role, status)
+  values (v_tontine_id, v_member, 'member', 'active')
+  on conflict do nothing;
 
   insert into private.platform_super_admins (user_id, granted_by, note)
   values (v_super_admin, v_super_admin, 'Disposable security test fixture')
@@ -36,7 +45,7 @@ declare
   v_allowed boolean;
 begin
   perform set_config('request.jwt.claims',
-    '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}', true);
+    '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal2"}', true);
   select public.is_platform_super_admin() into v_allowed;
   if v_allowed is distinct from false then raise exception 'Member must be denied'; end if;
 
