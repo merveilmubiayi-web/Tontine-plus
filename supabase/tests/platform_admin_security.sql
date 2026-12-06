@@ -31,8 +31,8 @@ begin
   values (v_tontine_id, v_member, 'member', 'active')
   on conflict do nothing;
 
-  insert into private.platform_super_admins (user_id, granted_by, note)
-  values (v_super_admin, v_super_admin, 'Disposable security test fixture')
+  insert into private.platform_super_admins (user_id, note)
+  values (v_super_admin, 'Disposable security test fixture')
   on conflict (user_id) do update
     set is_active = true, revoked_at = null;
 end;
