@@ -118,7 +118,8 @@ export function MemberDashboard() {
       }));
       setRotationSummaries(rotations);
     } catch (error) {
-      setTontinesError(error instanceof Error ? error.message : "Impossible de charger vos tontines.");
+      const detail = error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : error instanceof Error ? error.message : "Erreur inconnue";
+      setTontinesError(`Impossible de charger vos tontines : ${detail}`);
       setMyTontines([]);
       setMemberCounts({});
       setRotationSummaries({});
