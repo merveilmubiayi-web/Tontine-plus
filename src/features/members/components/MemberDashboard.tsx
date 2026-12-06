@@ -7,11 +7,25 @@ import {
   KeyRound,
   MessageSquareWarning,
   PlusCircle,
-  Trophy,
   Users,
   RefreshCw,
 } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
+import { formatCdf, useAppCurrency } from "../../../lib/preferences";
+
+type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
+type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
+type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" | "USD"; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null };
+type MembershipQueryRow = { role: DashboardTontine["role"]; tontine: DashboardTontine | null };
+type RotationTurnSummary = { id: string; status: string };
+const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
+const frequencyLabel: Record<string, string> = {
+  daily: "Quotidienne",
+  weekly: "Hebdomadaire",
+  biweekly: "Toutes les deux semaines",
+  monthly: "Mensuelle",
+};
 
 declare global {
   interface Window {
@@ -26,6 +40,11 @@ declare global {
 export function MemberDashboard() {
   const [myTontines, setMyTontines] = useState<DashboardTontine[]>([]);
   const [memberCounts, setMemberCounts] = useState<Record<string, number>>({});
+  const [rotationSummaries, setRotationSummaries] = useState<Record<string, RotationSummary>>({});
+  const [confirmedTotalCdf, setConfirmedTotalCdf] = useState(0);
+  const [pendingTotalCdf, setPendingTotalCdf] = useState(0);
+  const [profileName, setProfileName] = useState("Membre");
+  const currency = useAppCurrency();
   const [tontinesLoading, setTontinesLoading] = useState(true);
   const [tontinesError, setTontinesError] = useState("");
 
@@ -37,12 +56,22 @@ export function MemberDashboard() {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      setProfileName(profile?.display_name || auth.user.phone || "Membre");
+      const { data: contributions, error: contributionError } = await supabase.from("contributions")
+        .select("status,amount,currency,exchange_rate_cdf_per_usd,amount_cdf_equivalent").eq("user_id", auth.user.id);
+      if (contributionError) throw contributionError;
+      const contributionRows = (contributions ?? []) as ContributionSummaryRow[];
+      const toCdf = (row: ContributionSummaryRow) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
+      setConfirmedTotalCdf(contributionRows.filter((row) => row.status === "confirmed").reduce((sum, row) => sum + toCdf(row), 0));
+      setPendingTotalCdf(contributionRows.filter((row) => row.status === "declared").reduce((sum, row) => sum + toCdf(row), 0));
       const { data, error } = await supabase.from("tontine_members")
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
         .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
       if (error) throw error;
-      const groups = (data ?? []).filter((row: any) => row.tontine)
-        .map((row: any) => ({ ...row.tontine, role: row.role })) as DashboardTontine[];
+      const membershipRows = (data ?? []) as unknown as MembershipQueryRow[];
+      const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
       setMyTontines(groups);
       const counts: Record<string, number> = {};
       await Promise.all(groups.map(async (group) => {
@@ -53,15 +82,29 @@ export function MemberDashboard() {
         counts[group.id] = count ?? 0;
       }));
       setMemberCounts(counts);
+      const rotations: Record<string, RotationSummary> = {};
+      await Promise.all(groups.filter((group) => group.type === "rotative").map(async (group) => {
+        const { data: rotation, error: rotationError } = await supabase.from("tontine_rotations")
+          .select("cycle_number,status,turns:tontine_rotation_turns(id,status)")
+          .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
+        if (rotationError) throw rotationError;
+        if (rotation) {
+          const turns = (rotation.turns ?? []) as RotationTurnSummary[];
+          rotations[group.id] = { cycle_number: rotation.cycle_number, status: rotation.status, paid_turns: turns.filter((turn) => turn.status === "paid").length, total_turns: turns.length };
+        }
+      }));
+      setRotationSummaries(rotations);
     } catch (error) {
       setTontinesError(error instanceof Error ? error.message : "Impossible de charger vos tontines.");
       setMyTontines([]);
       setMemberCounts({});
+      setRotationSummaries({});
+      setConfirmedTotalCdf(0);
+      setPendingTotalCdf(0);
     } finally { setTontinesLoading(false); }
   }, []);
 
   useEffect(() => {
-    void import("../../../app/legacy-runtime").then(() => window.initializeTontineLegacy?.());
     void loadMyTontines();
     const onGroupsUpdated = () => { void loadMyTontines(); };
     const onNavigation = (event: Event) => {
@@ -82,9 +125,7 @@ export function MemberDashboard() {
           <p id="member-greeting" className="text-xs font-medium text-slate-500">
             Mbote, Bienvenue 👋
           </p>
-          <h2 id="member-display-name" className="text-xl font-extrabold text-slate-900">
-            Patrick Mukendi
-          </h2>
+          <h2 className="text-xl font-extrabold text-slate-900">{profileName}</h2>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -97,9 +138,7 @@ export function MemberDashboard() {
           </button>
           <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span id="member-city-label" className="text-xs font-semibold text-slate-600">
-              Kinshasa, RDC
-            </span>
+            <span className="text-xs font-semibold text-slate-600">Compte membre</span>
           </div>
         </div>
       </div>
@@ -112,9 +151,7 @@ export function MemberDashboard() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
               Cotisations confirmées (validées)
             </span>
-            <h3 id="member-confirmed-total" className="mt-1 text-3xl font-extrabold tracking-tight">
-              0 CDF
-            </h3>
+            <h3 className="mt-1 text-3xl font-extrabold tracking-tight">{formatCdf(confirmedTotalCdf, currency)}</h3>
             <p className="mt-0.5 text-[11px] text-emerald-200/80">
               Argent vérifié par le trésorier
             </p>
@@ -123,33 +160,13 @@ export function MemberDashboard() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
               Déclarées / En attente de validation
             </span>
-            <p id="member-pending-total" className="mt-0.5 text-xl font-extrabold text-white">
-              0 CDF
-            </p>
+            <p className="mt-0.5 text-xl font-extrabold text-white">{formatCdf(pendingTotalCdf, currency)}</p>
             <p className="mt-0.5 text-[11px] text-emerald-100/80">
               Non comptabilisé comme confirmé
             </p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
-          <div className="flex items-center gap-3">
-            <div className="gold-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-emerald-950 shadow-md">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-emerald-200">
-                Prochain tour (Tontine Likelemba Famille)
-              </p>
-              <p className="text-sm font-bold text-white">
-                Sarah Kabongo <span className="text-xs font-normal text-amber-300">(Tour #4)</span>
-              </p>
-            </div>
-          </div>
-          <span className="shrink-0 rounded-lg border border-amber-400/30 bg-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-300">
-            J - 4
-          </span>
-        </div>
       </div>
 
       <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5">
@@ -196,7 +213,7 @@ export function MemberDashboard() {
           label="Réclamation"
           icon={<MessageSquareWarning className="h-5 w-5" />}
           iconClass="bg-rose-100 text-rose-700 group-hover:bg-rose-600 group-hover:text-white"
-          onClick={() => window.openModal?.("claim-modal")}
+          onClick={() => window.switchSubView?.("membre", "membres")}
         />
       </div>
 
@@ -229,7 +246,9 @@ export function MemberDashboard() {
               </div>
             ) : myTontines.slice(0, 3).map((group) => {
               const count = memberCounts[group.id] ?? 0;
-              const percent = group.max_members > 0 ? Math.min(100, Math.round((count / group.max_members) * 100)) : 0;
+              const rotation = rotationSummaries[group.id];
+              const rotationPercent = rotation?.total_turns ? Math.round((rotation.paid_turns / rotation.total_turns) * 100) : 0;
+              const capacityPercent = group.max_members > 0 ? Math.min(100, Math.round((count / group.max_members) * 100)) : 0;
               const roleLabel = group.role === "president" ? "Président" : group.role === "treasurer" ? "Trésorier" : "Membre";
               return (
                 <article key={group.id} className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-4 transition-colors hover:border-emerald-300">
@@ -241,13 +260,20 @@ export function MemberDashboard() {
                     </div>
                     <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{roleLabel}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500">
-                    <span>Membres inscrits</span><strong className="text-slate-700">{count} / {group.max_members}</strong>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: percent + "%" }} />
-                  </div>
-                  <p className="text-right text-[10px] font-semibold text-emerald-700">{percent}% de capacité remplie</p>
+                  {group.type === "rotative" ? <>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>{rotation ? `Cycle #${rotation.cycle_number} · tours payés` : "Rotation non démarrée"}</span>
+                      <strong className="text-slate-700">{rotation ? `${rotation.paid_turns}/${rotation.total_turns}` : "—"}</strong>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: rotationPercent + "%" }} />
+                    </div>
+                    <p className="text-right text-[10px] font-semibold text-emerald-700">{rotation ? `${rotationPercent}% de la rotation payée` : `${count} / ${group.max_members} membres inscrits`}</p>
+                  </> : <>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500"><span>Membres inscrits</span><strong className="text-slate-700">{count} / {group.max_members}</strong></div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600 transition-all" style={{ width: capacityPercent + "%" }} /></div>
+                    <p className="text-right text-[10px] font-semibold text-emerald-700">{capacityPercent}% de capacité remplie</p>
+                  </>}
                 </article>
               );
             })}
@@ -256,7 +282,7 @@ export function MemberDashboard() {
         </div>
         <div className="space-y-3">
           <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
-          <div id="announcements-list" className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4" />
+          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">Les annonces de groupe seront affichées ici lorsqu’elles seront connectées à une table réelle.</div>
         </div>
       </div>
     </div>

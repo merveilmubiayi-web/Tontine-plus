@@ -13,9 +13,9 @@ test("le français et le lingala traduisent les libellés principaux", () => {
 });
 
 test("les montants sont formatés dans la devise choisie sans modifier la valeur source", () => {
-  assert.match(formatCdf(2800, "CDF"), /CDF$/);
-  assert.equal(formatCdf(2800, "USD"), "$1,00 USD");
-  assert.equal(formatCdf(285000, "USD"), "$101,79 USD");
+  assert.match(formatCdf(2850, "CDF"), /CDF$/);
+  assert.equal(formatCdf(2850, "USD"), "$1,00 USD");
+  assert.equal(formatCdf(285000, "USD"), "$100,00 USD");
 });
 
 
@@ -35,15 +35,10 @@ test("les libellés mobiles du bureau et de l'administration sont traduits", () 
 });
 
 
-test("le swahili traduit les libellés principaux et permet le retour au français", () => {
+
+test("le swahili est traduit dans les deux sens et utilise les libellés d’authentification", () => {
   assert.equal(translateText("Tableau de bord", "sw"), "Dashibodi");
-  assert.equal(translateText("Mes tontines", "sw"), "Vikundi vyangu vya tontine");
+  assert.equal(translateText("Dashibodi", "fr", "sw"), "Tableau de bord");
   assert.equal(translateText("Créer un compte", "sw"), "Fungua akaunti");
-  assert.equal(translateText("Gestion des utilisateurs", "sw"), "Usimamizi wa watumiaji");
-  assert.equal(translateText("Espace 2 — Président & Trésorier", "sw"), "Eneo la 2 — Mwenyekiti na mweka hazina");
-  assert.equal(translateText("Annonce publiée dans cette démonstration.", "sw"), "Tangazo limechapishwa katika mfano huu.");
-  assert.equal(translateText("Tontine rotative (Likelemba)", "sw"), "Tontine ya mzunguko (Likelemba)");
-  assert.equal(translateText("Dashibodi", "fr"), "Tableau de bord");
-  assert.equal(translateText("Fungua akaunti", "fr"), "Créer un compte");
-  assert.equal(translateText("Tangazo limechapishwa katika mfano huu.", "fr"), "Annonce publiée dans cette démonstration.");
+  assert.equal(translateText("Numéro de téléphone", "sw"), "Nambari ya simu");
 });

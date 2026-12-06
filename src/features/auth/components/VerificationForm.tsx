@@ -24,10 +24,10 @@ const messages = {
   },
   sw: {
     back: "Rudi kwenye usajili", eyebrow: "Usalama wa akaunti", title: "Thibitisha nambari yako",
-    intro: "Weka msimbo wa tarakimu 6 uliotumwa kwa SMS ili kuthibitisha nambari yako.",
+    intro: "Weka msimbo wa tarakimu 6 uliotumwa kwa SMS ili kuthibitisha kuwa nambari hii ni yako.",
     phone: "Nambari ya simu", placeholder: "+243 8XX XXX XXX", code: "Msimbo wa uthibitisho",
     hint: "Weka msimbo uliopokea kwa SMS", submit: "Thibitisha nambari", resend: "Tuma tena msimbo wa SMS",
-    success: "Nambari imethibitishwa. Akaunti yako imeingia.", signIn: "Nenda kwenye kuingia",
+    success: "Nambari imethibitishwa. Akaunti yako imefunguliwa.", signIn: "Nenda kwenye kuingia",
   },
 } as const;
 

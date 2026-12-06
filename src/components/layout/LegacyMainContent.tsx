@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { MemberDashboard } from "../../features/members/components/MemberDashboard";
 import { TontinesWorkspace } from "../../features/members/components/TontinesWorkspace";
-import { MemberContributionsView, MemberScheduleView, MemberCommunityView } from "../../features/members/components/MemberActivityViews";
-import { AdminWorkspaceView, BureauWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
+import { MemberContributionsView, MemberScheduleView, MemberCommunityView, BureauWorkspaceView } from "../../features/members/components/RealTontineOperations";
+import { AdminWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
 
 type Space = "membre" | "bureau" | "admin";
 type View = "accueil" | "tontines" | "cotiser" | "echeances" | "membres" | "bureau-overview" | "bureau-tresorier" | "bureau-sensible" | "bureau-community" | "admin-overview" | "admin-users" | "admin-groups" | "admin-claims" | "admin-audit" | "admin-settings";

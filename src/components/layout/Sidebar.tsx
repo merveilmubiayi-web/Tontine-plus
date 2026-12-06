@@ -16,7 +16,6 @@ declare global {
     switchSpace?: (space: string, view: string) => void;
     switchSubView?: (space: string, view: string) => void;
     toggleSidebar?: (open: boolean) => void;
-    openModal?: (id: string) => void;
   }
 }
 
@@ -32,12 +31,23 @@ export function Sidebar() {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [language, setLanguage] = useState("fr");
+  const [profileName, setProfileName] = useState("Compte connecté");
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem("tontine-language");
     setLanguage(savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr");
+    let mounted = true;
+    const loadProfile = async () => {
+      const supabase = getSupabaseBrowserClient();
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle();
+      if (mounted) setProfileName(profile?.display_name || auth.user.phone || "Compte connecté");
+    };
+    void loadProfile();
+    const { data: authListener } = getSupabaseBrowserClient().auth.onAuthStateChange(() => { void loadProfile(); });
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
       setLanguage(value === "ln" || value === "sw" ? value : "fr");
@@ -52,6 +62,8 @@ export function Sidebar() {
     return () => {
       window.removeEventListener("tontine:navigation-change", onNavigation);
       window.removeEventListener("tontine:language-change", onLanguageChange);
+      mounted = false;
+      authListener.subscription.unsubscribe();
     };
   }, []);
 
@@ -62,11 +74,12 @@ export function Sidebar() {
       const { error } = await getSupabaseBrowserClient().auth.signOut();
       if (error) throw error;
       window.localStorage.removeItem("tontine-current-space");
+      window.localStorage.removeItem("tontine-current-view");
       router.replace("/connexion");
       router.refresh();
     } catch (error) {
       console.error("Erreur lors de la déconnexion :", error);
-      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : language === "sw" ? "Imeshindikana kutoka. Jaribu tena." : "La déconnexion a échoué. Réessayez.");
+      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : language === "sw" ? "Kuondoka kumeshindikana. Jaribu tena." : "La déconnexion a échoué. Réessayez.");
       setLoggingOut(false);
     }
   };
@@ -116,10 +129,9 @@ export function Sidebar() {
 
       <div className="space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-800 bg-emerald-900/70 p-2.5">
-          <div className="min-w-0"><p id="sidebar-user-name" className="truncate text-xs font-bold text-white">Patrick Mukendi</p><p id="sidebar-user-role" className="truncate text-[10px] text-emerald-300">Membre • Kinshasa, RDC</p></div>
-          <button type="button" onClick={() => window.openModal?.("profile-modal")} className="shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400/30">Profil / Démo</button>
+          <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{profileName}</p><p className="truncate text-[10px] text-emerald-300">Compte connecté</p></div>
         </div>
-        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
+        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => navigate("membre", "tontines")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
         <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">
           <LogOut className="h-4 w-4" />
           {loggingOut ? (language === "ln" ? "Kobima..." : language === "sw" ? "Inatoka..." : "Déconnexion...") : language === "ln" ? "Kobima" : language === "sw" ? "Toka" : "Déconnexion"}

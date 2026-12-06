@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/rotation-reelle-taux-change]
   pull_request:
     branches: [main]
 
@@ -23,6 +24,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
       - name: Run ESLint
