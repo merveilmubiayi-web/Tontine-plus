@@ -258,10 +258,10 @@ function formatMoney(amountCdf) {
         }
 
         function changeLanguage(lang) {
-            currentLang = lang === 'ln' || lang === 'sw' ? lang : 'fr';
+            currentLang = lang === 'ln' ? 'ln' : 'fr';
             try { localStorage.setItem('tontine-language', currentLang); } catch {}
             window.dispatchEvent(new CustomEvent('tontine:language-change', { detail: currentLang }));
-            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : currentLang === 'ln' ? 'Monɔkɔ ebongwani na Lingala' : 'Lugha imebadilishwa: Kiswahili');
+            showToast(currentLang === 'fr' ? 'Langue mise à jour : Français' : 'Monɔkɔ ebongwani na Lingala');
         }
 
         function changeCurrency(currency) {
