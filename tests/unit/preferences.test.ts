@@ -4,9 +4,9 @@ import { formatCdf, translateText } from "../../src/lib/preferences";
 
 test("le français et le lingala traduisent les libellés principaux", () => {
   assert.equal(translateText("Tableau de bord", "ln"), "Etanda ya botali");
-  assert.equal(translateText("Etanda ya botali", "fr"), "Tableau de bord");
+  assert.equal(translateText("Etanda ya botali", "fr", "ln"), "Tableau de bord");
   assert.equal(translateText("Vous avez rejoint le groupe avec le code KIN-2026.", "ln"), "Okoti na etuluku na code KIN-2026.");
-  assert.equal(translateText("Okoti na etuluku na code KIN-2026.", "fr"), "Vous avez rejoint le groupe avec le code KIN-2026.");
+  assert.equal(translateText("Okoti na etuluku na code KIN-2026.", "fr", "ln"), "Vous avez rejoint le groupe avec le code KIN-2026.");
   assert.equal(translateText("Mes tontines", "ln"), "Ba tontine na ngai");
   assert.equal(translateText("Tableau de bord", "ln"), "Etanda ya botali");
   assert.equal(translateText("Etanda ya botali", "fr"), "Tableau de bord");
@@ -21,9 +21,9 @@ test("les montants sont formatés dans la devise choisie sans modifier la valeur
 
 test("les nouveaux intitulés de navigation administration sont traduits dans les deux sens", () => {
   assert.equal(translateText("Supervision & Statistiques", "ln"), "Bolandi mpe mituya");
-  assert.equal(translateText("Bolandi mpe mituya", "fr"), "Supervision & Statistiques");
+  assert.equal(translateText("Bolandi mpe mituya", "fr", "ln"), "Supervision & Statistiques");
   assert.equal(translateText("Journal d’audit", "ln"), "Buku ya audit");
-  assert.equal(translateText("Buku ya audit", "fr"), "Journal d’audit");
+  assert.equal(translateText("Buku ya audit", "fr", "ln"), "Journal d’audit");
 });
 
 
@@ -31,6 +31,6 @@ test("les libellés mobiles du bureau et de l'administration sont traduits", () 
   assert.equal(translateText("Annonces", "ln"), "Mayebisi");
   assert.equal(translateText("Opérations", "ln"), "Misala");
   assert.equal(translateText("Réclamations ouvertes", "ln"), "Bambela oyo efungwami");
-  assert.equal(translateText("Mayebisi", "fr"), "Annonces");
+  assert.equal(translateText("Mayebisi", "fr", "ln"), "Annonces");
 });
 
