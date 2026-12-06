@@ -322,6 +322,24 @@ Object.assign(dictionary, {
   "Déclaration rejetée avec motif.": "Lisakola eboyami elongo na ntina.",
   "Les annonces de groupe seront affichées ici lorsqu’elles seront connectées à une table réelle.": "Ba nsango ya etuluku ekomonana awa soki ekangami na table ya solo."
 });
+ 
+Object.assign(dictionary, {
+  "Déposer une réclamation": "Kotinda mbela",
+  "Votre message sera visible par les responsables de la tontine concernée.": "Nsango na yo ekomonana epai ya bakambi ya tontine yango.",
+  "Objet": "Motó ya likambo",
+  "Description": "Ndimbola",
+  "Réponse du bureau :": "Eyano ya biro :",
+  "Prendre en charge": "Kozwa na maboko",
+  "Réponse au membre": "Eyano epai ya mondimi",
+  "Résoudre": "Kosilisa",
+  "Clôturer sans suite": "Kokanga kozanga kosilisa",
+  "Ouverte": "Efongwami",
+  "En traitement": "Ezali kosalema",
+  "Résolue": "Esilisami",
+  "Clôturée": "Ekangami",
+  "Aucune réclamation à traiter.": "Mbela moko te ya kosalela.",
+  "Réponse envoyée au membre et réclamation clôturée.": "Eyano etindami epai ya mondimi mpe mbela ekangami."
+});
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" ? "ln" : "fr"; };
