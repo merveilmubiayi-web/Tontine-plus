@@ -27,7 +27,7 @@ Après revue et application de la migration dans une base de staging, un propri�
 
 ```sql
 insert into private.platform_super_admins (user_id, granted_by, note)
-values ('UUID_DU_COMPTE_VERIFIE', 'UUID_DU_COMPTE_VERIFIE', 'Compte plateforme initial');
+values ('UUID_DU_COMPTE_VERIFIE', null, 'Compte plateforme initial — autorisé par le propriétaire de la base');
 ```
 
 Ne jamais remplacer l'UUID par une donnée de formulaire, une valeur localStorage ou un champ `user_metadata`. La révocation consiste à mettre `is_active = false` et `revoked_at = now()` via le SQL Editor.
