@@ -96,10 +96,11 @@ begin
     select 1 from public.tontine_rotations r
     where r.tontine_id = v_tontine_id and r.status in ('active','paused')
   ) then
-    if tg_op = 'INSERT' or tg_op = 'DELETE'
-       or (tg_op = 'UPDATE' and (new.user_id is distinct from old.user_id
-         or new.tontine_id is distinct from old.tontine_id
-         or new.status is distinct from old.status)) then
+    if tg_op in ('INSERT','DELETE') then
+      raise exception 'La liste des membres est verrouillée pendant une rotation active';
+    elsif tg_op = 'UPDATE' and (new.user_id is distinct from old.user_id
+       or new.tontine_id is distinct from old.tontine_id
+       or new.status is distinct from old.status) then
       raise exception 'La liste des membres est verrouillée pendant une rotation active';
     end if;
   end if;
