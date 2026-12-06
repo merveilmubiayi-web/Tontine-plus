@@ -132,24 +132,6 @@ export function MemberDashboard() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm">
-          <div className="flex items-center gap-3">
-            <div className="gold-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-emerald-950 shadow-md">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-medium text-emerald-200">
-                Prochain tour (Tontine Likelemba Famille)
-              </p>
-              <p className="text-sm font-bold text-white">
-                Sarah Kabongo <span className="text-xs font-normal text-amber-300">(Tour #4)</span>
-              </p>
-            </div>
-          </div>
-          <span className="shrink-0 rounded-lg border border-amber-400/30 bg-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-300">
-            J - 4
-          </span>
-        </div>
       </div>
 
       <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-4 sm:p-5">
