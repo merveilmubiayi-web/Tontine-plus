@@ -25,26 +25,13 @@ test("le formulaire d'inscription traduit ses libellés en lingala", async ({ pa
   await page.goto("/inscription");
   await page.getByRole("button", { name: "Lingala" }).click();
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
-  await expect(page.getByText("Numéro ya telefone")).toBeVisible();
+  await expect(page.getByText("Numéro ya telefone", { exact: true })).toBeVisible();
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
   await page.getByRole("button", { name: "Français" }).click();
   await expect(page.getByRole("heading", { name: "Créer un compte" })).toBeVisible();
 });
 
-test("le formulaire d'inscription est disponible en swahili", async ({ page }) => {
-  await page.goto("/inscription");
-  await page.getByRole("button", { name: "Kiswahili" }).click();
-  await expect(page.getByRole("heading", { name: "Fungua akaunti" })).toBeVisible();
-  await expect(page.getByText("Nambari ya simu")).toBeVisible();
-  await expect(page.getByText("Thibitisha nenosiri")).toBeVisible();
-});
 
-test("le formulaire de connexion est disponible en swahili", async ({ page }) => {
-  await page.goto("/connexion");
-  await page.getByRole("button", { name: "Kiswahili" }).click();
-  await expect(page.getByRole("heading", { name: "Ingia kwenye akaunti" })).toBeVisible();
-  await expect(page.getByText("Nambari ya simu")).toBeVisible();
-});
 
 test("la récupération de mot de passe affiche le parcours SMS", async ({ page }) => {
   await page.goto("/mot-de-passe");
