@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   hasVerifiedPlatformAdminMfa,
   isExplicitPlatformAdminResult,
+  readAalClaimFromJwt,
 } from "@/lib/security/platform-admin";
 
 export const dynamic = "force-dynamic";
@@ -56,10 +57,11 @@ export async function GET(request: NextRequest) {
       return response({ authorized: false, reason: "authentication_required" }, 401);
     }
 
-    const { data: assurance, error: assuranceError } =
-      await supabase.auth.mfa.getAuthenticatorAssuranceLevel(token);
+    // Supabase Auth has just validated this JWT with getUser(token).
+    // Read the signed AAL claim only after that server-side verification.
+    const currentLevel = readAalClaimFromJwt(token);
 
-    if (assuranceError || !hasVerifiedPlatformAdminMfa(assurance?.currentLevel)) {
+    if (!hasVerifiedPlatformAdminMfa(currentLevel)) {
       return response({ authorized: false, reason: "mfa_verification_required" }, 403);
     }
 
