@@ -20,14 +20,18 @@ alter table public.contributions
 
 create table if not exists public.tontine_rotations (
   id uuid primary key default gen_random_uuid(),
-  tontine_id uuid not null unique references public.tontines(id) on delete cascade,
+  tontine_id uuid not null references public.tontines(id) on delete cascade,
+  cycle_number integer not null default 1 check (cycle_number > 0),
   status text not null default 'active' check (status in ('active','completed','paused')),
   current_turn_id uuid,
   started_by uuid not null references auth.users(id),
   started_at timestamptz not null default now(),
   completed_at timestamptz,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique (tontine_id, cycle_number)
 );
+
+create unique index if not exists tontine_one_active_rotation on public.tontine_rotations(tontine_id) where status = 'active';
 
 create table if not exists public.tontine_rotation_turns (
   id uuid primary key default gen_random_uuid(),
@@ -245,6 +249,7 @@ declare
   v_rotation_id uuid;
   v_first_turn uuid;
   v_count integer;
+  v_cycle integer;
 begin
   if v_user is null or not private.is_non_anonymous_user()
      or not private.has_tontine_role(p_tontine_id, array['president']::text[]) then
@@ -256,11 +261,13 @@ begin
   select count(*) into v_count from public.tontine_members
     where tontine_id = p_tontine_id and status = 'active';
   if v_count < 2 then raise exception 'Il faut au moins deux membres actifs'; end if;
-  if exists(select 1 from public.tontine_rotations where tontine_id = p_tontine_id) then
-    raise exception 'La rotation de cette tontine a déjà été initialisée';
+  if exists(select 1 from public.tontine_rotations where tontine_id = p_tontine_id and status = 'active') then
+    raise exception 'Une rotation est déjà en cours pour cette tontine';
   end if;
-  insert into public.tontine_rotations(tontine_id, started_by)
-  values (p_tontine_id, v_user) returning id into v_rotation_id;
+  select coalesce(max(cycle_number),0) + 1 into v_cycle
+    from public.tontine_rotations where tontine_id = p_tontine_id;
+  insert into public.tontine_rotations(tontine_id, cycle_number, started_by)
+  values (p_tontine_id, v_cycle, v_user) returning id into v_rotation_id;
 
   insert into public.tontine_rotation_turns(rotation_id,tontine_id,user_id,turn_number,status,due_date)
   select v_rotation_id, p_tontine_id, ranked.user_id, ranked.turn_number,
