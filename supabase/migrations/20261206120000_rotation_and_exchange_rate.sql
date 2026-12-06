@@ -463,7 +463,7 @@ begin
       case new.status when 'confirmed' then 'Cotisation confirmée' when 'rejected' then 'Cotisation rejetée' else 'Cotisation en retard' end,
       case new.status
         when 'confirmed' then 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été confirmée.'
-        when 'rejected' then 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été rejetée. Motif : ' || coalesce(new.rejection_reason,'non précisé')
+        when 'rejected' then 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été rejetée. Motif : ' || left(coalesce(new.rejection_reason,'non précisé'), 1700)
         else 'Votre cotisation dans ' || coalesce(v_group_name,'votre tontine') || ' a été marquée en retard.'
       end,
       case new.status when 'confirmed' then 'success' when 'rejected' then 'error' else 'warning' end,
