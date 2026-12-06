@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
-  Activity, CalendarDays, Crown, FileCheck2, Home, Layers, LockKeyhole,
+  Activity, CalendarDays, Crown, FileCheck2, Home, Layers, LockKeyhole, LogOut,
   ShieldCheck, SlidersHorizontal, UserRound, Wallet, Users, X,
   type LucideIcon,
 } from "lucide-react";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
 import { useAppCurrency } from "../../lib/preferences";
+import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 
 declare global {
   interface Window {
@@ -27,6 +29,9 @@ const icons: Record<string, LucideIcon> = {
 
 export function Sidebar() {
   const currency = useAppCurrency();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [language, setLanguage] = useState("fr");
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
 
@@ -37,10 +42,10 @@ export function Sidebar() {
       if (detail?.view) setView(detail.view);
     };
     window.addEventListener("tontine:navigation-change", onNavigation);
-    return () => window.removeEventListener("tontine:navigation-change", onNavigation);
+    return () => {\n      window.removeEventListener("tontine:navigation-change", onNavigation);\n      window.removeEventListener("tontine:language-change", onLanguageChange);\n    };
   }, []);
 
-  const navigate = (nextSpace: TontineSpace, nextView: string) => {
+  const handleLogout = async () => {\n    if (loggingOut) return;\n    setLoggingOut(true);\n    try {\n      const { error } = await getSupabaseBrowserClient().auth.signOut();\n      if (error) throw error;\n      window.localStorage.removeItem("tontine-current-space");\n      router.replace("/connexion");\n      router.refresh();\n    } catch (error) {\n      console.error("Erreur lors de la déconnexion :", error);\n      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : language === "sw" ? "Imeshindikana kutoka. Jaribu tena." : "La déconnexion a échoué. Réessayez.");\n      setLoggingOut(false);\n    }\n  };\n\n  const navigate = (nextSpace: TontineSpace, nextView: string) => {
     window.switchSpace?.(nextSpace, nextView);
     window.toggleSidebar?.(false);
   };
@@ -88,7 +93,7 @@ export function Sidebar() {
           <div className="min-w-0"><p id="sidebar-user-name" className="truncate text-xs font-bold text-white">Patrick Mukendi</p><p id="sidebar-user-role" className="truncate text-[10px] text-emerald-300">Membre • Kinshasa, RDC</p></div>
           <button type="button" onClick={() => window.openModal?.("profile-modal")} className="shrink-0 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[10px] font-bold text-amber-300 hover:bg-amber-400/30">Profil / Démo</button>
         </div>
-        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
+        <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => window.openModal?.("join-group-modal")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>\n        <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">\n          <LogOut className="h-4 w-4" />\n          {loggingOut ? (language === "ln" ? "Kobima..." : language === "sw" ? "Inatoka..." : "Déconnexion...") : language === "ln" ? "Kobima" : language === "sw" ? "Toka" : "Déconnexion"}\n        </button>
       </div>
     </aside>
   );
