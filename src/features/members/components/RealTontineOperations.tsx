@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, ShieldCheck, ArrowRightLeft } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
-type Group = {
+type GroupRecord = {
   id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD";
   frequency: string; max_members: number; start_date: string | null; exchange_rate_cdf_per_usd: number;
-  role: "president" | "treasurer" | "member";
 };
+type Group = GroupRecord & { role: "president" | "treasurer" | "member" };
 type ContributionRow = {
   id: string; tontine_id: string; amount: number; currency: "CDF" | "USD"; status: string;
   declared_at: string; validated_at: string | null; rejection_reason: string | null;
@@ -48,7 +48,8 @@ async function loadMyGroups(): Promise<{ userId: string; groups: Group[] }> {
     .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
     .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
   if (error) throw error;
-  const groups = (data ?? []).flatMap((row: any) => row.tontine ? [{ ...row.tontine, role: row.role }] : []) as Group[];
+  const membershipRows = (data ?? []) as { role: Group["role"]; tontine: GroupRecord | null }[];
+  const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
   return { userId: auth.user.id, groups };
 }
 
@@ -65,6 +66,7 @@ export function MemberContributionsView() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const currentGroup = groups.find((group) => group.id === selectedGroup);
+  const selectedContributionAmount = currentGroup?.contribution_amount;
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -85,7 +87,7 @@ export function MemberContributionsView() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     if (currentGroup) setAmount(String(currentGroup.contribution_amount));
-  }, [selectedGroup, currentGroup?.contribution_amount]);
+  }, [selectedGroup, selectedContributionAmount]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault(); if (!currentGroup) return;
@@ -181,7 +183,7 @@ export function MemberScheduleView() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const { groups: mine } = await loadMyGroups(); setGroups(mine);
+      const { groups: mine } = await loadMyGroups();
       const supabase = getSupabaseBrowserClient();
       const rotationRows: Rotation[] = [];
       for (const group of mine.filter((g) => g.type === "rotative")) {
@@ -196,7 +198,8 @@ export function MemberScheduleView() {
           ? await supabase.from("profiles").select("id,display_name").in("id", ids)
           : { data: [], error: null };
         if (profileError) throw profileError;
-        const names = new Map((profiles ?? []).map((profile: any) => [profile.id, profile.display_name]));
+        const profileRows = (profiles ?? []) as { id: string; display_name: string | null }[];
+        const names = new Map(profileRows.map((profile) => [profile.id, profile.display_name]));
         const enriched = turns.map((turn) => ({ ...turn, memberName: names.get(turn.user_id) ?? "Membre" })) as Turn[];
         const progress: Rotation["progress"] = {};
         for (const turn of enriched) {
@@ -222,7 +225,7 @@ export function MemberScheduleView() {
     } catch (err) { setError(messageOf(err)); }
     finally { setBusy(""); }
   };
-  const pay = async (turnId: string, rotationId: string) => {
+  const pay = async (turnId: string) => {
     const ref = reference[turnId]?.trim();
     if (!ref) { setError("Saisissez la référence du décaissement réellement effectué."); return; }
     setBusy(turnId); setError(""); setNotice("");
@@ -257,7 +260,7 @@ export function MemberScheduleView() {
               <div className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold text-emerald-900">Cotisations confirmées pour ce tour</span><strong className="text-emerald-900">{stats?.confirmed_members ?? 0}/{stats?.active_members ?? 0}</strong></div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-emerald-600" style={{width:`${percent}%`}}/></div>
               <p className="mt-2 text-[11px] text-emerald-900">Collecté confirmé : {money(Number(stats?.confirmed_amount ?? 0),group.currency)} / {money(Number(stats?.required_amount ?? 0),group.currency)}</p>
-              {canRecord && <div className="mt-3 space-y-2"><label className="block text-[11px] font-semibold text-emerald-900">Référence du décaissement externe<input value={reference[current.id] ?? ""} onChange={(e)=>setReference((old)=>({...old,[current.id]:e.target.value}))} placeholder="Référence / reçu signé" className="mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-900"/></label><button disabled={busy===current.id} onClick={()=>void pay(current.id,rotation.id)} className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy===current.id ? "Enregistrement…" : `Enregistrer le versement à ${current.memberName}`}</button></div>}
+              {canRecord && <div className="mt-3 space-y-2"><label className="block text-[11px] font-semibold text-emerald-900">Référence du décaissement externe<input value={reference[current.id] ?? ""} onChange={(e)=>setReference((old)=>({...old,[current.id]:e.target.value}))} placeholder="Référence / reçu signé" className="mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-900"/></label><button disabled={busy===current.id} onClick={()=>void pay(current.id)} className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy===current.id ? "Enregistrement…" : `Enregistrer le versement à ${current.memberName}`}</button></div>}
               {current && !canRecord && <p className="mt-2 text-[10px] text-slate-600">Le versement ne peut être enregistré que lorsque toutes les cotisations du tour sont confirmées. Le paiement est effectué hors application.</p>}
             </div>}
             <div className="space-y-2"><h4 className="text-xs font-extrabold text-slate-800">Ordre officiel des bénéficiaires</h4>{rotation.turns.sort((a,b)=>a.turn_number-b.turn_number).map((turn)=> <div key={turn.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-extrabold text-slate-700">#{turn.turn_number}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-800">{turn.memberName}</p><p className="text-[10px] text-slate-500">{turn.due_date ? new Date(turn.due_date+"T00:00:00").toLocaleDateString("fr-FR") : "Date à confirmer"}</p></div><span className={turn.status==="paid"?"rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800":turn.status==="current"?"rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800":"rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600"}>{turn.status==="paid"?"Payé":turn.status==="current"?"En cours":"À venir"}</span></div>)}</div>
@@ -270,8 +273,7 @@ export function MemberScheduleView() {
 }
 
 export function MemberCommunityView() {
-  const [groups, setGroups] = useState<Group[]>([]);
-  const [members, setMembers] = useState<any[]>([]);
+  const [members, setMembers] = useState<{ tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
@@ -283,7 +285,7 @@ export function MemberCommunityView() {
         .select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
         .in("tontine_id", mine.map((group)=>group.id)).eq("status","active");
       if (queryError) throw queryError;
-      setMembers(data ?? []);
+      setMembers((data ?? []) as { tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]);
     } catch (err) { setError(messageOf(err)); }
     finally { setLoading(false); }
   }, []);
