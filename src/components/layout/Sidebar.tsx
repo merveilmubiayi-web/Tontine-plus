@@ -37,7 +37,7 @@ export function Sidebar() {
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem("tontine-language");
-    setLanguage(savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr");
+    setLanguage(savedLanguage === "ln" ? savedLanguage : "fr");
     let mounted = true;
     const loadProfile = async () => {
       const supabase = getSupabaseBrowserClient();
@@ -50,7 +50,7 @@ export function Sidebar() {
     const { data: authListener } = getSupabaseBrowserClient().auth.onAuthStateChange(() => { void loadProfile(); });
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
-      setLanguage(value === "ln" || value === "sw" ? value : "fr");
+      setLanguage(value === "ln" ? value : "fr");
     };
     window.addEventListener("tontine:language-change", onLanguageChange);
     const onNavigation = (event: Event) => {
@@ -79,7 +79,7 @@ export function Sidebar() {
       router.refresh();
     } catch (error) {
       console.error("Erreur lors de la déconnexion :", error);
-      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : language === "sw" ? "Kuondoka kumeshindikana. Jaribu tena." : "La déconnexion a échoué. Réessayez.");
+      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : "La déconnexion a échoué. Réessayez.");
       setLoggingOut(false);
     }
   };
@@ -134,7 +134,7 @@ export function Sidebar() {
         <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => navigate("membre", "tontines")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
         <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">
           <LogOut className="h-4 w-4" />
-          {loggingOut ? (language === "ln" ? "Kobima..." : language === "sw" ? "Inatoka..." : "Déconnexion...") : language === "ln" ? "Kobima" : language === "sw" ? "Toka" : "Déconnexion"}
+          {loggingOut ? (language === "ln" ? "Kobima..." : "Déconnexion...") : language === "ln" ? "Kobima" : "Déconnexion"}
         </button>
       </div>
     </aside>
