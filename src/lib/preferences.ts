@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { swahiliDictionary } from "../i18n/sw";
 
-export type AppLanguage = "fr" | "ln";
+export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
 export const DEFAULT_CDF_PER_USD = 2850;
 
@@ -342,15 +343,17 @@ Object.assign(dictionary, {
 });
 
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
-const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" ? "ln" : "fr"; };
+const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
+const getLanguage = (): AppLanguage => {
+  const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null;
+  return saved === "ln" || saved === "sw" ? saved : "fr";
+};
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
-export function translateText(value: string, language: AppLanguage) {
+function replaceWithDictionary(value: string, map: Record<string, string>) {
   if (!value.trim()) return value;
-  const map = language === "ln" ? dictionary : reverseDictionary;
   const clean = value.trim();
   if (map[clean]) return value.replace(clean, map[clean]);
-
   let output = value;
   const entries = Object.entries(map).filter(([source, target]) => source !== target).sort(([a], [b]) => b.length - a.length);
   const isWordCharacter = (character: string) => /[A-Za-zÀ-ÿ0-9]/.test(character);
@@ -365,12 +368,18 @@ export function translateText(value: string, language: AppLanguage) {
       if ((!before || !isWordCharacter(before)) && (!after || !isWordCharacter(after))) {
         output = output.slice(0, index) + target + output.slice(afterIndex);
         cursor = index + target.length;
-      } else {
-        cursor = afterIndex;
-      }
+      } else cursor = afterIndex;
     }
   }
   return output;
+}
+
+export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
+  if (!value.trim()) return value;
+  const sourceMap = sourceLanguage === "ln" ? reverseDictionary : sourceLanguage === "sw" ? reverseSwahiliDictionary : null;
+  const frenchValue = sourceMap ? replaceWithDictionary(value, sourceMap) : value;
+  const targetMap = language === "ln" ? dictionary : language === "sw" ? swahiliDictionary : null;
+  return targetMap ? replaceWithDictionary(frenchValue, targetMap) : frenchValue;
 }
 
 function translateAttributes(root: ParentNode, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
@@ -378,7 +387,7 @@ function translateAttributes(root: ParentNode, language: AppLanguage, sourceLang
     for (const attr of ["placeholder", "aria-label", "title"]) {
       const value = element.getAttribute(attr);
       if (value) {
-        const sourceText = sourceLanguage === "fr" ? value : translateText(value, "fr");
+        const sourceText = sourceLanguage === "fr" ? value : translateText(value, "fr", sourceLanguage);
         const translated = translateText(sourceText, language);
         if (translated !== value) element.setAttribute(attr, translated);
       }
@@ -388,7 +397,7 @@ function translateAttributes(root: ParentNode, language: AppLanguage, sourceLang
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
-  const previousLanguage = (document.documentElement.lang === "ln" ? "ln" : "fr") as AppLanguage;
+  const previousLanguage = (["ln", "sw"].includes(document.documentElement.lang) ? document.documentElement.lang : "fr") as AppLanguage;
   document.documentElement.lang = language;
   const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr");
   document.title = translateText(frenchTitle, language);
@@ -402,7 +411,7 @@ export function applyLanguageToDocument(language: AppLanguage) {
   while ((node = walker.nextNode())) {
     if (node.parentElement?.closest("script,style,svg,[data-no-translate]")) continue;
     const current = node.nodeValue ?? "";
-    const frenchText = previousLanguage === "fr" ? current : translateText(current, "fr");
+    const frenchText = previousLanguage === "fr" ? current : translateText(current, "fr", previousLanguage);
     const next = translateText(frenchText, language);
     if (next !== current) node.nodeValue = next;
   }
@@ -461,7 +470,7 @@ export function useAppLanguage() {
     setLanguage(getLanguage());
     const update = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" ? "ln" : "fr");
+      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
     };
     window.addEventListener("tontine:language-change", update);
     return () => window.removeEventListener("tontine:language-change", update);
