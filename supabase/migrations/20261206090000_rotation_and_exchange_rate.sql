@@ -61,9 +61,9 @@ alter table public.contributions
   add constraint contributions_rotation_turn_fk
   foreign key (rotation_turn_id) references public.tontine_rotation_turns(id);
 
-create unique index if not exists contributions_one_per_member_per_turn
+create unique index if not exists contributions_one_active_attempt_per_member_per_turn
   on public.contributions(rotation_turn_id, user_id)
-  where rotation_turn_id is not null;
+  where rotation_turn_id is not null and status in ('declared','confirmed');
 
 create table if not exists public.tontine_exchange_rate_history (
   id uuid primary key default gen_random_uuid(),
@@ -89,7 +89,7 @@ begin
   v_tontine_id := case when tg_op = 'DELETE' then old.tontine_id else new.tontine_id end;
   if exists (
     select 1 from public.tontine_rotations r
-    where r.tontine_id = v_tontine_id and r.status = 'active'
+    where r.tontine_id = v_tontine_id and r.status in ('active','paused')
   ) then
     if tg_op = 'INSERT' or tg_op = 'DELETE'
        or (tg_op = 'UPDATE' and (new.user_id is distinct from old.user_id
@@ -116,13 +116,14 @@ as $$
 begin
   if exists (
     select 1 from public.tontine_rotations r
-    where r.tontine_id = old.id and r.status = 'active'
+    where r.tontine_id = old.id and r.status in ('active','paused')
   ) and (
     new.contribution_amount is distinct from old.contribution_amount
     or new.currency is distinct from old.currency
     or new.frequency is distinct from old.frequency
     or new.max_members is distinct from old.max_members
     or new.type is distinct from old.type
+    or new.exchange_rate_cdf_per_usd is distinct from old.exchange_rate_cdf_per_usd
   ) then
     raise exception 'Les conditions financières et la capacité sont verrouillées pendant la rotation';
   end if;
@@ -181,16 +182,19 @@ begin
     when new.currency = 'USD' then round(new.amount * v_group.exchange_rate_cdf_per_usd, 2)
     else round(new.amount, 2)
   end;
-  if new.rotation_turn_id is not null then
-    select * into v_turn from public.tontine_rotation_turns where id = new.rotation_turn_id;
-    if not found or v_turn.tontine_id <> new.tontine_id
-       or v_turn.status <> 'current'
-       or v_turn.user_id = new.user_id then
-      -- The current beneficiary is also required to contribute; do not exclude them.
-      if not found or v_turn.tontine_id <> new.tontine_id or v_turn.status <> 'current' then
-        raise exception 'Ce tour n’est pas le tour actif de cette tontine';
-      end if;
+  if v_group.type = 'rotative' then
+    select r.current_turn_id into new.rotation_turn_id
+    from public.tontine_rotations r
+    where r.tontine_id = new.tontine_id and r.status = 'active';
+    if new.rotation_turn_id is null then
+      raise exception 'Le président doit démarrer la rotation avant les cotisations';
     end if;
+    select * into v_turn from public.tontine_rotation_turns where id = new.rotation_turn_id;
+    if not found or v_turn.tontine_id <> new.tontine_id or v_turn.status <> 'current' then
+      raise exception 'Ce tour n’est pas le tour actif de cette tontine';
+    end if;
+  elsif new.rotation_turn_id is not null then
+    raise exception 'Cette tontine ne possède pas de rotation';
   end if;
   return new;
 end;
@@ -261,7 +265,7 @@ begin
   select count(*) into v_count from public.tontine_members
     where tontine_id = p_tontine_id and status = 'active';
   if v_count < 2 then raise exception 'Il faut au moins deux membres actifs'; end if;
-  if exists(select 1 from public.tontine_rotations where tontine_id = p_tontine_id and status = 'active') then
+  if exists(select 1 from public.tontine_rotations where tontine_id = p_tontine_id and status in ('active','paused')) then
     raise exception 'Une rotation est déjà en cours pour cette tontine';
   end if;
   select coalesce(max(cycle_number),0) + 1 into v_cycle
@@ -274,10 +278,10 @@ begin
          case when ranked.turn_number = 1 then 'current' else 'upcoming' end,
          coalesce(v_group.start_date,current_date) +
            case v_group.frequency
-             when 'daily' then (ranked.turn_number - 1)
-             when 'weekly' then (ranked.turn_number - 1) * 7
-             when 'biweekly' then (ranked.turn_number - 1) * 14
-             else (ranked.turn_number - 1) * 30
+             when 'daily' then (ranked.turn_number - 1) * interval '1 day'
+             when 'weekly' then (ranked.turn_number - 1) * interval '1 week'
+             when 'biweekly' then (ranked.turn_number - 1) * interval '2 weeks'
+             else (ranked.turn_number - 1) * interval '1 month'
            end
     from (
       select m.user_id, row_number() over(order by m.joined_at, m.user_id)::integer as turn_number
@@ -312,9 +316,9 @@ begin
   end if;
   return query
   select
-    count(m.user_id)::integer,
-    count(c.id) filter (where c.status = 'confirmed')::integer,
-    (count(m.user_id) * g.contribution_amount)::numeric,
+    count(distinct m.user_id)::integer,
+    count(distinct m.user_id) filter (where c.status = 'confirmed')::integer,
+    (count(distinct m.user_id) * g.contribution_amount)::numeric,
     coalesce(sum(c.amount) filter (where c.status = 'confirmed'),0)::numeric
   from public.tontine_members m
   join public.tontines g on g.id = m.tontine_id
