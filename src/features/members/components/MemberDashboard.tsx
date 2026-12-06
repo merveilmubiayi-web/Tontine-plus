@@ -16,7 +16,7 @@ import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
 type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" | "USD"; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null };
-type MembershipQueryRow = { role: DashboardTontine["role"]; tontine: DashboardTontine | null };
+type MembershipIdRow = { tontine_id: string; role: DashboardTontine["role"] };
 type RotationTurnSummary = { id: string; status: string };
 const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
@@ -57,20 +57,34 @@ export function MemberDashboard() {
       if (authError) throw authError;
       if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
 
-      // Load memberships first: profile, contributions and rotation summaries are optional.
-      // An error in one of those secondary widgets must not hide the member's tontines.
+      // First fetch the caller's active memberships, then their tontines.
+      // Avoid a nested PostgREST relationship that can fail on schema-cache issues.
       const { data: membershipData, error: membershipError } = await supabase
         .from("tontine_members")
-        .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
+        .select("tontine_id,role")
         .eq("user_id", auth.user.id)
         .eq("status", "active")
         .order("joined_at", { ascending: false });
       if (membershipError) throw membershipError;
 
-      const membershipRows = (membershipData ?? []) as unknown as MembershipQueryRow[];
-      const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
+      const memberships = (membershipData ?? []) as MembershipIdRow[];
+      const roleByTontine = new Map(memberships.map((membership) => [membership.tontine_id, membership.role]));
+      const tontineIds = memberships.map((membership) => membership.tontine_id);
+      let groups: DashboardTontine[] = [];
+      if (tontineIds.length > 0) {
+        const { data: tontineData, error: tontineError } = await supabase
+          .from("tontines")
+          .select("id,name,type,contribution_amount,currency,frequency,max_members,status")
+          .in("id", tontineIds);
+        if (tontineError) throw tontineError;
+        groups = (tontineData ?? []).map((tontine) => ({
+          ...tontine,
+          role: roleByTontine.get(tontine.id) ?? "member",
+        })) as DashboardTontine[];
+      }
       setMyTontines(groups);
 
+      // Dashboard summaries are secondary: failures here must not hide the tontines.
       const { data: profile } = await supabase.from("profiles")
         .select("display_name").eq("id", auth.user.id).maybeSingle();
       setProfileName(profile?.display_name || auth.user.phone || "Membre");
