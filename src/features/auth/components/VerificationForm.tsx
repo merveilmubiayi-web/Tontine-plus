@@ -22,13 +22,6 @@ const messages = {
     hint: "Koma code oyo ozwi na SMS", submit: "Kondimisa numéro", resend: "Tinda lisusu code ya SMS",
     success: "Numéro endimami. Session na yo efungwami.", signIn: "Kokende na connexion",
   },
-  sw: {
-    back: "Rudi kwenye usajili", eyebrow: "Usalama wa akaunti", title: "Thibitisha nambari yako",
-    intro: "Weka msimbo wa tarakimu 6 uliotumwa kwa SMS ili kuthibitisha nambari yako.",
-    phone: "Nambari ya simu", placeholder: "+243 8XX XXX XXX", code: "Msimbo wa uthibitisho",
-    hint: "Weka msimbo uliopokea kwa SMS", submit: "Thibitisha nambari", resend: "Tuma tena msimbo wa SMS",
-    success: "Nambari imethibitishwa. Akaunti yako imeingia.", signIn: "Nenda kwenye kuingia",
-  },
 } as const;
 
 export function VerificationForm() {
@@ -41,7 +34,7 @@ export function VerificationForm() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    setLanguage(saved === "ln" || saved === "sw" ? saved : "fr");
+    setLanguage(saved === "ln" ? "ln" : "fr");
     const queryPhone = new URLSearchParams(window.location.search).get("phone");
     if (queryPhone) setPhone(queryPhone);
   }, []);
