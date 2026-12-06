@@ -26,7 +26,7 @@ Les fonctions SQL contrôlent les rôles, les adhésions actives, l'ordre des to
 
 ## Migration et mise en service
 
-Le fichier `supabase/migrations/20261206090000_rotation_and_exchange_rate.sql` est uniquement commité dans cette branche Git. **Il n'a pas été appliqué au projet Supabase de production.** Il faut d'abord l'exécuter sur une base de test/staging, vérifier les politiques RLS et les fonctions, puis seulement planifier son application à la base de production après validation et fusion.
+Le fichier `supabase/migrations/20261206120000_rotation_and_exchange_rate.sql` est uniquement commité dans cette branche Git. **Il n'a pas été appliqué au projet Supabase de production.** Il faut d'abord l'exécuter sur une base de test/staging, vérifier les politiques RLS et les fonctions, puis seulement planifier son application à la base de production après validation et fusion.
 
 ## Vérifications à effectuer sur une base de test
 
