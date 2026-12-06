@@ -22,7 +22,7 @@ type Turn = {
   paid_at: string | null; memberName: string;
 };
 type Rotation = {
-  id: string; tontine_id: string; status: string; current_turn_id: string | null; started_at: string;
+  id: string; tontine_id: string; cycle_number: number; status: string; current_turn_id: string | null; started_at: string;
   turns: Turn[]; progress: Record<string, { active_members: number; confirmed_members: number; required_amount: number; confirmed_amount: number }>;
 };
 
@@ -187,8 +187,8 @@ export function MemberScheduleView() {
       const rotationRows: Rotation[] = [];
       for (const group of mine.filter((g) => g.type === "rotative")) {
         const { data, error: rotationError } = await supabase.from("tontine_rotations")
-          .select("id,tontine_id,status,current_turn_id,started_at,turns:tontine_rotation_turns(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
-          .eq("tontine_id", group.id).maybeSingle();
+          .select("id,tontine_id,cycle_number,status,current_turn_id,started_at,turns:tontine_rotation_turns(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
+          .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
         if (rotationError) throw rotationError;
         if (!data) continue;
         const turns = (data.turns ?? []) as Omit<Turn,"memberName">[];
@@ -246,14 +246,14 @@ export function MemberScheduleView() {
       const current = rotation?.turns.find((turn) => turn.id === rotation.current_turn_id);
       const stats = current ? rotation?.progress[current.id] : null;
       const percent = stats?.active_members ? Math.round((stats.confirmed_members / stats.active_members) * 100) : 0;
-      const canStart = group.role === "president" && !rotation;
+      const canStart = group.role === "president" && (!rotation || rotation.status === "completed");
       const canRecord = !!current && (group.role === "president" || group.role === "treasurer") && stats?.active_members === stats?.confirmed_members && (stats?.active_members ?? 0) > 0;
       return <article key={group.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="bg-emerald-950 p-4 text-white"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">Likelemba · {group.status ?? "Active"}</p><h3 className="mt-1 text-sm font-extrabold">{group.name}</h3><p className="mt-1 text-xs text-emerald-100">{money(group.contribution_amount,group.currency)} par membre / {frequencyName[group.frequency] ?? group.frequency}</p></div><CalendarDays className="h-5 w-5 text-amber-300"/></div></div>
+        <div className="bg-emerald-950 p-4 text-white"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">Likelemba · Tontine active</p><h3 className="mt-1 text-sm font-extrabold">{group.name}</h3><p className="mt-1 text-xs text-emerald-100">{money(group.contribution_amount,group.currency)} par membre / {frequencyName[group.frequency] ?? group.frequency}</p></div><CalendarDays className="h-5 w-5 text-amber-300"/></div></div>
         <div className="space-y-4 p-4">
-          {!rotation ? <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><p>La rotation n’a pas encore été initialisée. Le président peut figer l’ordre des membres actifs.</p>{canStart && <button disabled={busy===group.id} onClick={() => void start(group.id)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white disabled:opacity-50">{busy===group.id ? "Initialisation…" : "Démarrer la rotation réelle"}</button>}</div>
+          {!rotation ? <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><p>Aucune rotation active. Le président peut figer l’ordre des membres actifs pour démarrer le prochain cycle.</p>{canStart && <button disabled={busy===group.id} onClick={() => void start(group.id)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white disabled:opacity-50">{busy===group.id ? "Initialisation…" : "Démarrer le cycle réel"}</button>}</div>
           : <>
-            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{rotation.status === "completed" ? "Rotation terminée" : current ? `Tour #${current.turn_number} · ${current.memberName}` : "Aucun tour actif"}</p><p className="mt-1 text-[11px] text-slate-500">Démarrée le {new Date(rotation.started_at).toLocaleDateString("fr-FR")}</p></div><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{rotation.status === "active" ? "En cours" : "Terminée"}</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{rotation.status === "completed" ? "Rotation terminée" : current ? `Tour #${current.turn_number} · ${current.memberName}` : "Aucun tour actif"}</p><p className="mt-1 text-[11px] text-slate-500">Cycle #{rotation.cycle_number} · démarré le {new Date(rotation.started_at).toLocaleDateString("fr-FR")}</p></div><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{rotation.status === "active" ? "En cours" : "Terminée"}</span></div>
             {current && <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
               <div className="flex items-center justify-between gap-2 text-xs"><span className="font-semibold text-emerald-900">Cotisations confirmées pour ce tour</span><strong className="text-emerald-900">{stats?.confirmed_members ?? 0}/{stats?.active_members ?? 0}</strong></div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-emerald-600" style={{width:`${percent}%`}}/></div>
