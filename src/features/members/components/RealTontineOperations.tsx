@@ -324,8 +324,15 @@ export function BureauWorkspaceView() {
           .select("id,tontine_id,user_id,amount,currency,status,declared_at,proof_path,payment_method,payment_reference,period_label,rejection_reason,tontine:tontines(name),member:profiles(display_name)")
           .in("tontine_id",mine.map((g)=>g.id)).eq("status","declared").order("declared_at",{ascending:true});
         if(queryError)throw queryError;
-        setItems((data??[]) as unknown as ContributionRow[]);
-      }else setItems([]);
+        const rows = (data ?? []) as unknown as ContributionRow[];
+        setItems(rows);
+        const links: Record<string,string> = {};
+        await Promise.all(rows.filter((row) => row.proof_path).map(async (row) => {
+          const { data: signed } = await supabase.storage.from("tontine-proofs").createSignedUrl(row.proof_path as string, 300);
+          if (signed?.signedUrl) links[row.id] = signed.signedUrl;
+        }));
+        setProofUrls(links);
+      }else { setItems([]); setProofUrls({}); }
     }catch(err){setError(messageOf(err));}
     finally{setLoading(false);}
   },[]);
