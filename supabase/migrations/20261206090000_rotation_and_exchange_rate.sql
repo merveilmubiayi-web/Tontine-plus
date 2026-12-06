@@ -509,7 +509,7 @@ begin
     where m.tontine_id = new.tontine_id and m.status = 'active';
   return new;
 end;
-$;
+$$;
 
 -- Enable Supabase Realtime for the authenticated notification inbox.
 do $$
