@@ -15,6 +15,9 @@ import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
+type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" | "USD"; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null };
+type MembershipQueryRow = { role: DashboardTontine["role"]; tontine: DashboardTontine | null };
+type RotationTurnSummary = { id: string; status: string };
 const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
 const frequencyLabel: Record<string, string> = {
@@ -59,15 +62,16 @@ export function MemberDashboard() {
       const { data: contributions, error: contributionError } = await supabase.from("contributions")
         .select("status,amount,currency,exchange_rate_cdf_per_usd,amount_cdf_equivalent").eq("user_id", auth.user.id);
       if (contributionError) throw contributionError;
-      const toCdf = (row: any) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
-      setConfirmedTotalCdf((contributions ?? []).filter((row: any) => row.status === "confirmed").reduce((sum: number, row: any) => sum + toCdf(row), 0));
-      setPendingTotalCdf((contributions ?? []).filter((row: any) => row.status === "declared").reduce((sum: number, row: any) => sum + toCdf(row), 0));
+      const contributionRows = (contributions ?? []) as ContributionSummaryRow[];
+      const toCdf = (row: ContributionSummaryRow) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
+      setConfirmedTotalCdf(contributionRows.filter((row) => row.status === "confirmed").reduce((sum, row) => sum + toCdf(row), 0));
+      setPendingTotalCdf(contributionRows.filter((row) => row.status === "declared").reduce((sum, row) => sum + toCdf(row), 0));
       const { data, error } = await supabase.from("tontine_members")
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
         .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
       if (error) throw error;
-      const groups = (data ?? []).filter((row: any) => row.tontine)
-        .map((row: any) => ({ ...row.tontine, role: row.role })) as DashboardTontine[];
+      const membershipRows = (data ?? []) as MembershipQueryRow[];
+      const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
       setMyTontines(groups);
       const counts: Record<string, number> = {};
       await Promise.all(groups.map(async (group) => {
@@ -85,8 +89,8 @@ export function MemberDashboard() {
           .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
         if (rotationError) throw rotationError;
         if (rotation) {
-          const turns = rotation.turns ?? [];
-          rotations[group.id] = { cycle_number: rotation.cycle_number, status: rotation.status, paid_turns: turns.filter((turn: any) => turn.status === "paid").length, total_turns: turns.length };
+          const turns = (rotation.turns ?? []) as RotationTurnSummary[];
+          rotations[group.id] = { cycle_number: rotation.cycle_number, status: rotation.status, paid_turns: turns.filter((turn) => turn.status === "paid").length, total_turns: turns.length };
         }
       }));
       setRotationSummaries(rotations);
