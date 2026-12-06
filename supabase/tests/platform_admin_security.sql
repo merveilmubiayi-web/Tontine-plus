@@ -68,7 +68,32 @@ begin
     '{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}', true);
   select public.is_platform_super_admin() into v_allowed;
   if v_allowed is distinct from true then raise exception 'Authorized Super Admin with AAL2 must be allowed'; end if;
+
+  begin
+    perform 1 from private.platform_super_admins;
+    raise exception 'Authenticated role must not read the private allowlist';
+  exception when insufficient_privilege then
+    null;
+  end;
 end;
-$$;
+$;
+
+reset role;
+update private.platform_super_admins
+  set is_active = false, revoked_at = now()
+  where user_id = '10000000-0000-4000-8000-000000000004';
+
+set local role authenticated;
+
+do $
+declare
+  v_allowed boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from false then raise exception 'Revoked Super Admin must be denied'; end if;
+end;
+$;
 
 rollback;
