@@ -423,3 +423,24 @@ Pour chaque nouvelle étape, ajouter au journal :
 - les limites connues et les tâches reportées.
 
 Ne jamais présenter une fonction comme terminée sur la seule base de son apparence : son comportement doit aussi être vérifié.
+
+## Supabase Auth — activation requise avant les tests SMS
+
+Le client Supabase est initialisé dans `src/lib/supabase/client.ts`. Les variables publiques sont configurées dans Vercel :
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clé publishable uniquement)
+
+Pour activer l'inscription par téléphone et la vérification réelle :
+
+1. Ouvrir le projet Supabase correspondant à l'URL configurée dans Vercel.
+2. Dans **Authentication → Providers**, activer **Phone**.
+3. Dans **Authentication → Settings**, activer la confirmation du numéro de téléphone.
+4. Dans **Authentication → SMS Provider**, configurer un fournisseur pris en charge (par exemple Twilio, Vonage ou MessageBird) avec ses identifiants et son modèle de message.
+5. Vérifier les limites d'envoi OTP et ajouter CAPTCHA/rate limiting avant une ouverture publique.
+6. Vérifier que les URL de redirection autorisées incluent le domaine de production TONTINE PLUS.
+
+Le formulaire d'inscription utilise le téléphone au format international E.164 et un mot de passe. Le code SMS est vérifié par `verifyOtp({ phone, token, type: "sms" })`. La connexion utilise `signInWithPassword({ phone, password })`. La récupération du mot de passe utilise un OTP SMS, puis `updateUser({ password })`.
+
+**Important :** les écrans n'envoient pas de SMS si aucun fournisseur SMS n'est configuré. Aucun code de démonstration n'est accepté. La session Supabase est conservée dans le navigateur. L'accès à la page principale est redirigé vers la connexion lorsqu'aucune session Supabase n'existe. Les politiques RLS et les tables métier doivent encore être mises en place avant d'enregistrer des données financières ou des tontines.
+
