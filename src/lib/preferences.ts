@@ -284,6 +284,45 @@ Object.assign(dictionary, {
   "Annonces": "Mayebisi"
 });
 
+Object.assign(dictionary, {
+  "Compte connecté": "Compte ekangami",
+  "Compte membre": "Compte ya mondimi",
+  "Déclarer une cotisation": "Kosakola lifuti",
+  "Historique réel de mes cotisations": "Lisolo ya solo ya lifuti na ngai",
+  "Aucune déclaration enregistrée.": "Lisakola moko ekomami naino te.",
+  "Échéances et rotation des bénéficiaires": "Mikolo ya kofuta mpe molongo ya bato bakozwa mbongo",
+  "Ordre, tour actif, cotisations confirmées et décaissements enregistrés en base de données.": "Molongo, tour oyo ezali kosala, lifuti endimami mpe mbongo oyo ebimisi ekomami na base ya ba données.",
+  "Aucune tontine rotative active.": "Tontine ya kobalusana oyo ezali kosala ezali te.",
+  "Aucune rotation active.": "Rotation oyo ezali kosala ezali te.",
+  "Démarrer le cycle réel": "Kobanda cycle ya solo",
+  "Démarrer cycle suivant": "Kobanda cycle oyo elandi",
+  "Rotation non démarrée": "Rotation ebandi naino te",
+  "Avancement du cycle": "Nzela ya cycle",
+  "tours payés": "ba tours oyo efutami",
+  "Cotisations confirmées pour ce tour": "Ba lifuti endimami mpo na tour oyo",
+  "Collecté confirmé": "Mbongo oyo endimami",
+  "Référence du décaissement externe": "Référence ya mbongo oyo epesami na libanda",
+  "Enregistrer le versement à": "Kobomba kofuta epai ya",
+  "Ordre officiel des bénéficiaires": "Molongo ya solo ya bato bakozwa mbongo",
+  "Le paiement est effectué hors application.": "Kofuta esalemaka libanda ya application.",
+  "Membres de mes tontines": "Bandimi ya ba tontine na ngai",
+  "Annuaire issu des adhésions actives enregistrées.": "Liste oyo euti na bandimi oyo bakomi mpe bazali kosala.",
+  "Aucun membre à afficher.": "Mondimi moko te ya kolakisa.",
+  "Gestion réelle des tontines": "Boyangeli ya solo ya ba tontine",
+  "Données lues et modifiées dans Supabase, selon votre rôle dans chaque groupe.": "Ba données etangami mpe ebongolami na Supabase kolanda mokumba na yo na etuluku moko na moko.",
+  "Caisse & opérations": "Sanduku ya mbongo mpe misala",
+  "Journal comptable réel": "Buku ya solo ya comptabilité",
+  "Aucune écriture comptable enregistrée pour le moment.": "Ecriture moko ya comptabilité ekomami naino te.",
+  "Notifications réelles": "Mayebisi ya solo",
+  "Aucune notification enregistrée.": "Mayebisi moko ekomami naino te.",
+  "Taux USD / CDF par tontine": "Taux USD / CDF na tontine moko na moko",
+  "Le président peut modifier le taux convenu pour son groupe.": "Mokambi akoki kobongola taux oyo bayokanaki mpo na etuluku na ye.",
+  "Seul le président peut modifier le taux de cette tontine.": "Mokambi kaka nde akoki kobongola taux ya tontine oyo.",
+  "Cotisation confirmée. L’écriture comptable est créée automatiquement.": "Lifuti endimami. Ecriture ya comptabilité esalemi yango moko.",
+  "Déclaration rejetée avec motif.": "Lisakola eboyami elongo na ntina.",
+  "Les annonces de groupe seront affichées ici lorsqu’elles seront connectées à une table réelle.": "Ba nsango ya etuluku ekomonana awa soki ekangami na table ya solo."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => { const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null; return saved === "ln" ? "ln" : "fr"; };
 const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
