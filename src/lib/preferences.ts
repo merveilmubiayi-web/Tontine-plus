@@ -374,7 +374,7 @@ function replaceWithDictionary(value: string, map: Record<string, string>) {
   return output;
 }
 
-export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
+export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = language === "fr" ? "ln" : "fr") {
   if (!value.trim()) return value;
   const sourceMap = sourceLanguage === "ln" ? reverseDictionary : sourceLanguage === "sw" ? reverseSwahiliDictionary : null;
   const frenchValue = sourceMap ? replaceWithDictionary(value, sourceMap) : value;
