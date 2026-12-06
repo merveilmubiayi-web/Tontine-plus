@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Bell, Menu } from "lucide-react";
+import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
 import { applyLanguageToDocument, observeLanguageChanges, setAppCurrency, type AppCurrency, type AppLanguage } from "../../lib/preferences";
 
@@ -23,11 +24,15 @@ const pageTitles: Record<string, string> = {
   "admin-claims": "Réclamations", "admin-audit": "Journal d’audit", "admin-settings": "Paramètres",
 };
 
+type NotificationRow = { id: string; title: string; body: string; type: string; created_at: string; read_at: string | null };
+
 export function Header() {
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
   const [language, setLanguage] = useState<AppLanguage>("fr");
   const [currency, setCurrency] = useState<AppCurrency>("CDF");
+  const [notifications, setNotifications] = useState<NotificationRow[]>([]);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
     const onNavigation = (event: Event) => {
@@ -61,10 +66,20 @@ export function Header() {
       window.removeEventListener("tontine:navigation-change", onNavigation);
       window.removeEventListener("tontine:language-change", onLanguageChange);
       window.removeEventListener("tontine:currency-change", onCurrencyChange);
+      window.removeEventListener("tontine:notifications-updated", onNotificationsUpdated);
+      mounted = false;
+      authListener.subscription.unsubscribe();
     };
   }, []);
 
   const config = spaceNavigationConfig[space];
+  const unreadCount = notifications.filter((item) => !item.read_at).length;
+  const markNotificationRead = async (item: NotificationRow) => {
+    if (item.read_at) return;
+    const readAt = new Date().toISOString();
+    const { error } = await getSupabaseBrowserClient().from("notifications").update({ read_at: readAt }).eq("id", item.id);
+    if (!error) setNotifications((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: readAt } : entry));
+  };
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md no-print">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -76,7 +91,13 @@ export function Header() {
         <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); window.changeLanguage?.(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select>
         <label className="sr-only" htmlFor="currency-select">Devise</label>
         <select id="currency-select" aria-label="Devise" value={currency} onChange={(event) => { const next = event.target.value as AppCurrency; setCurrency(next); setAppCurrency(next); window.changeCurrency?.(next); }} className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-800 focus:outline-none"><option value="CDF">CDF</option><option value="USD">USD</option></select>
-        <button type="button" aria-label="Notifications" onClick={() => window.openModal?.("notifications-modal")} className="relative rounded-full bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200"><Bell className="h-4 w-4 sm:h-5 sm:w-5"/><span id="notif-badge" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border-2 border-white bg-amber-500"/></button>
+        <div className="relative">
+          <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)} className="relative rounded-full bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200"><Bell className="h-4 w-4 sm:h-5 sm:w-5"/>{unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1 text-[9px] font-bold text-white">{unreadCount}</span>}</button>
+          {notificationsOpen && <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3"><p className="text-xs font-extrabold text-slate-900">Notifications réelles</p><span className="text-[10px] text-slate-500">{unreadCount} non lue(s)</span></div>
+            <div className="max-h-80 overflow-y-auto">{notifications.length === 0 ? <p className="p-4 text-xs text-slate-500">Aucune notification enregistrée.</p> : notifications.map((item) => <button key={item.id} type="button" onClick={() => void markNotificationRead(item)} className={item.read_at ? "block w-full border-b border-slate-50 px-4 py-3 text-left hover:bg-slate-50" : "block w-full border-b border-slate-50 bg-amber-50/60 px-4 py-3 text-left hover:bg-amber-50"}><p className="text-xs font-bold text-slate-800">{item.title}</p><p className="mt-1 text-[11px] leading-relaxed text-slate-600">{item.body}</p><p className="mt-1 text-[9px] text-slate-400">{new Date(item.created_at).toLocaleString("fr-FR")}</p></button>)}</div>
+          </div>}
+        </div>
       </div>
     </header>
   );
