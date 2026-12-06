@@ -180,7 +180,7 @@ Object.assign(dictionary, {
   "Masquer le mot de passe":"Kobomba mot de passe",
   "Titre (ex: Réunion mensuelle ou rappel tour #4)":"Motó (ndakisa: Likita ya sanza to kokundwela tour #4)",
   "Message aux membres...":"Sango mpo na bandimi...",
-  "Affichage en dollars US (taux démo : 1 USD = 2 850 CDF).":"Kolakisa na dollar US (taux ya démonstration: 1 USD = 2 850 CDF).",
+  "Affichage en dollars US (taux de référence initial : 1 USD = 2 850 CDF).":"Kolakisa na dollar US (taux ya démonstration: 1 USD = 2 850 CDF).",
   "Affichage en francs congolais.":"Kolakisa na franc congolais.",
   "Langue mise à jour : Français":"Monɔkɔ ebongwani: Français",
   "TONTINE+ | Épargne collaborative en RDC":"TONTINE+ | Kobomba mbongo elongo na RDC",
