@@ -86,7 +86,7 @@ export function MemberContributionsView() {
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
-    if (currentGroup) setAmount(String(currentGroup.contribution_amount));
+    if (selectedContributionAmount !== undefined) setAmount(String(selectedContributionAmount));
   }, [selectedGroup, selectedContributionAmount]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -279,7 +279,7 @@ export function MemberCommunityView() {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     try {
-      const { groups: mine } = await loadMyGroups(); setGroups(mine);
+      const { groups: mine } = await loadMyGroups();
       if (!mine.length) { setMembers([]); return; }
       const { data, error: queryError } = await getSupabaseBrowserClient().from("tontine_members")
         .select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
