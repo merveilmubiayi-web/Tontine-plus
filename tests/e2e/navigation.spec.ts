@@ -25,6 +25,11 @@ test("l'inscription valide le téléphone et la confirmation du mot de passe", a
 
 test("le formulaire d'inscription traduit ses libellés en lingala", async ({ page }) => {
   await page.goto("/inscription");
+  console.log("AUTH LANGUAGE SELECT INSCRIPTION", await page.locator("#auth-language-select").evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { display: s.display, visibility: s.visibility, opacity: s.opacity, width: r.width, height: r.height, parentDisplay: getComputedStyle(el.parentElement!).display, parentVisibility: getComputedStyle(el.parentElement!).visibility };
+  }));
   await page.locator("#auth-language-select").selectOption("ln");
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
@@ -50,6 +55,11 @@ test("la vérification du téléphone affiche le formulaire de code SMS", async 
 
 test("le formulaire de connexion est entièrement disponible en lingala", async ({ page }) => {
   await page.goto("/connexion");
+  console.log("AUTH LANGUAGE SELECT CONNEXION", await page.locator("#auth-language-select").evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { display: s.display, visibility: s.visibility, opacity: s.opacity, width: r.width, height: r.height, parentDisplay: getComputedStyle(el.parentElement!).display, parentVisibility: getComputedStyle(el.parentElement!).visibility };
+  }));
   await page.locator("#auth-language-select").selectOption("ln");
   await expect(page.getByRole("heading", { name: "Kota na compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone")).toBeVisible();
