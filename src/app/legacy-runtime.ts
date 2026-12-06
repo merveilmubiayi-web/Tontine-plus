@@ -21,6 +21,7 @@ const dispatchNavigation = (space: Space, view: string) => {
   window.dispatchEvent(new CustomEvent("tontine:navigation-change", { detail: { space, view } }));
 };
 
+if (typeof window !== "undefined") {
 window.switchSpace = (space, view) => {
   if (space !== "membre" && space !== "bureau" && space !== "admin") return;
   dispatchNavigation(space, view);
@@ -71,3 +72,5 @@ window.initializeTontineLegacy = () => {
   applyLanguageToDocument(language);
   setAppCurrency(currency);
 };
+
+}
