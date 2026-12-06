@@ -2,75 +2,101 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Smartphone } from "lucide-react";
 import type { AppLanguage } from "../../../lib/preferences";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 const messages = {
   fr: {
-    back: "Retour à l’inscription",
-    eyebrow: "Sécurité du compte",
-    title: "Vérifiez votre numéro",
-    intro: "Un code à 6 chiffres sera envoyé par SMS pour confirmer que ce numéro vous appartient.",
-    phone: "Numéro de téléphone",
-    placeholder: "+243 8XX XXX XXX",
-    code: "Code de vérification",
-    hint: "Saisissez le code reçu par SMS",
-    submit: "Vérifier le numéro",
-    notReadyTitle: "Service SMS pas encore connecté",
-    notReady: "Cet écran est prêt côté interface, mais aucun SMS n’est envoyé et aucun code ne peut être validé pour le moment. La connexion à Supabase Auth et à un fournisseur SMS sera nécessaire.",
-    signIn: "Aller à la connexion",
+    back: "Retour à l’inscription", eyebrow: "Sécurité du compte", title: "Vérifiez votre numéro",
+    intro: "Saisissez le code à 6 chiffres envoyé par SMS pour confirmer que ce numéro vous appartient.",
+    phone: "Numéro de téléphone", placeholder: "+243 8XX XXX XXX", code: "Code de vérification",
+    hint: "Saisissez le code reçu par SMS", submit: "Vérifier le numéro", resend: "Renvoyer le code SMS",
+    success: "Numéro vérifié. Votre session est ouverte.", signIn: "Aller à la connexion",
   },
   ln: {
-    back: "Zonga na kokoma",
-    eyebrow: "Bobateli ya compte",
-    title: "Tala numéro na yo",
-    intro: "Code ya mituya 6 ekotindama na SMS mpo na kondimisa ete numéro oyo ezali ya yo.",
-    phone: "Numéro ya telefone",
-    placeholder: "+243 8XX XXX XXX",
-    code: "Code ya bondimi",
-    hint: "Koma code oyo ozwi na SMS",
-    submit: "Kondimisa numéro",
-    notReadyTitle: "Service SMS ekɔtisami naino te",
-    notReady: "Écran oyo esili na interface, kasi SMS etindami te mpe code moko ekoki kondimama te sikoyo. Esengeli kokangisa Supabase Auth mpe fournisseur SMS.",
-    signIn: "Kokende na connexion",
+    back: "Zonga na kokoma", eyebrow: "Bobateli ya compte", title: "Tala numéro na yo",
+    intro: "Koma code ya mituya 6 oyo batindeli yo na SMS mpo na kondimisa numéro na yo.",
+    phone: "Numéro ya telefone", placeholder: "+243 8XX XXX XXX", code: "Code ya bondimi",
+    hint: "Koma code oyo ozwi na SMS", submit: "Kondimisa numéro", resend: "Tinda lisusu code ya SMS",
+    success: "Numéro endimami. Session na yo efungwami.", signIn: "Kokende na connexion",
   },
   sw: {
-    back: "Rudi kwenye usajili",
-    eyebrow: "Usalama wa akaunti",
-    title: "Thibitisha nambari yako",
-    intro: "Msimbo wa tarakimu 6 utatumwa kwa SMS ili kuthibitisha kuwa nambari hii ni yako.",
-    phone: "Nambari ya simu",
-    placeholder: "+243 8XX XXX XXX",
-    code: "Msimbo wa uthibitisho",
-    hint: "Weka msimbo uliopokea kwa SMS",
-    submit: "Thibitisha nambari",
-    notReadyTitle: "Huduma ya SMS bado haijaunganishwa",
-    notReady: "Skrini hii iko tayari upande wa kiolesura, lakini hakuna SMS inayotumwa na hakuna msimbo unaoweza kuthibitishwa kwa sasa. Supabase Auth na mtoa huduma wa SMS wanahitaji kuunganishwa.",
-    signIn: "Nenda kwenye kuingia",
+    back: "Rudi kwenye usajili", eyebrow: "Usalama wa akaunti", title: "Thibitisha nambari yako",
+    intro: "Weka msimbo wa tarakimu 6 uliotumwa kwa SMS ili kuthibitisha nambari yako.",
+    phone: "Nambari ya simu", placeholder: "+243 8XX XXX XXX", code: "Msimbo wa uthibitisho",
+    hint: "Weka msimbo uliopokea kwa SMS", submit: "Thibitisha nambari", resend: "Tuma tena msimbo wa SMS",
+    success: "Nambari imethibitishwa. Akaunti yako imeingia.", signIn: "Nenda kwenye kuingia",
   },
 } as const;
 
 export function VerificationForm() {
+  const router = useRouter();
   const [language, setLanguage] = useState<AppLanguage>("fr");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
     setLanguage(saved === "ln" || saved === "sw" ? saved : "fr");
+    const queryPhone = new URLSearchParams(window.location.search).get("phone");
+    if (queryPhone) setPhone(queryPhone);
   }, []);
 
   const t = messages[language];
   const maskedPhone = useMemo(() => {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 7) return phone;
-    return phone.slice(0, Math.max(0, phone.length - 4)) + "••••";
+    return `${phone.slice(0, Math.max(0, phone.length - 4))}••••`;
   }, [phone]);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const verify = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setNotice(t.notReady);
+    setNotice("");
+    const normalizedPhone = phone.trim().replace(/[ ().-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
+      setNotice("Entrez le numéro international utilisé lors de l’inscription.");
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      setNotice("Le code doit contenir exactement 6 chiffres.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const { data, error } = await getSupabaseBrowserClient().auth.verifyOtp({
+        phone: normalizedPhone,
+        token: code,
+        type: "sms",
+      });
+      if (error) throw error;
+      if (!data.session) throw new Error("Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.");
+      setNotice(t.success);
+      router.replace("/");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de vérifier ce code.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    setNotice("");
+    setBusy(true);
+    try {
+      const normalizedPhone = phone.trim().replace(/[ ().-]/g, "");
+      const { error } = await getSupabaseBrowserClient().auth.resend({ type: "sms", phone: normalizedPhone });
+      if (error) throw error;
+      setNotice("Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Impossible de renvoyer le code.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -84,27 +110,24 @@ export function VerificationForm() {
         </div>
         <section className="p-6 sm:p-10">
           <Link href="/inscription" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" />{t.back}</Link>
-          <form onSubmit={submit} className="mt-7 space-y-5">
+          <form onSubmit={verify} className="mt-7 space-y-5">
             <div>
               <label htmlFor="verification-phone" className="mb-1.5 block text-xs font-bold text-slate-700">{t.phone}</label>
               <div className="relative">
                 <Smartphone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input id="verification-phone" type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={t.placeholder} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3.5 text-sm outline-none focus:border-emerald-600" />
+                <input id="verification-phone" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={t.placeholder} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3.5 text-sm outline-none focus:border-emerald-600" />
               </div>
             </div>
             {phone.trim().length > 0 && <p className="text-xs text-slate-500">Numéro saisi : <span className="font-bold text-slate-700">{maskedPhone}</span></p>}
             <div>
               <label htmlFor="verification-code" className="mb-1.5 block text-xs font-bold text-slate-700">{t.code}</label>
-              <input id="verification-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xl font-extrabold tracking-[0.55em] outline-none focus:border-emerald-600" />
+              <input id="verification-code" name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xl font-extrabold tracking-[0.55em] outline-none focus:border-emerald-600" />
               <p className="mt-1.5 text-xs text-slate-400">{t.hint}</p>
             </div>
-            <button type="submit" disabled={code.length !== 6 || phone.trim().length < 8} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{t.submit}</button>
+            <button type="submit" disabled={busy || code.length !== 6 || phone.trim().length < 8} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Vérification…" : t.submit}</button>
+            <button type="button" onClick={resend} disabled={busy || phone.trim().length < 8} className="w-full rounded-xl border border-emerald-200 px-4 py-3 text-xs font-extrabold text-emerald-800 disabled:opacity-40">{t.resend}</button>
           </form>
-          {notice && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">{notice}</p>}
-          <div role="status" className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <p className="text-xs font-extrabold text-amber-950">{t.notReadyTitle}</p>
-            <p className="mt-1.5 text-xs leading-relaxed text-amber-900">{t.notReady}</p>
-          </div>
+          {notice && <p role="status" aria-live="polite" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">{notice}</p>}
           <Link href="/connexion" className="mt-5 block text-center text-xs font-extrabold text-emerald-700 hover:underline">{t.signIn}</Link>
         </section>
       </div>
