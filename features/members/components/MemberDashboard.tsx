@@ -10,8 +10,8 @@ import {
   Users,
   RefreshCw,
 } from "lucide-react";
-import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
-import { formatCdf, useAppCurrency } from "../../../lib/preferences";
+import { getSupabaseBrowserClient } from "../../../src/lib/supabase/client";
+import { formatCdf, useAppCurrency } from "../../../src/lib/preferences";
 
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
