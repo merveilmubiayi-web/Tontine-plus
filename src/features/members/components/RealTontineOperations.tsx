@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, Wallet, ShieldCheck, ArrowRightLeft } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, ShieldCheck, ArrowRightLeft } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
-import { useAppCurrency, formatCdf } from "../../../lib/preferences";
 
 type Group = {
   id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD";
