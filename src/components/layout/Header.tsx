@@ -35,6 +35,38 @@ export function Header() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
+    const supabase = getSupabaseBrowserClient();
+    let notificationsChannel: ReturnType<typeof supabase.channel> | null = null;
+
+    const loadNotifications = async () => {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) {
+        if (mounted) setNotifications([]);
+        return;
+      }
+      const { data, error } = await supabase.from("notifications")
+        .select("id,title,body,type,created_at,read_at")
+        .eq("user_id", auth.user.id)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      if (!error && mounted) setNotifications((data ?? []) as NotificationRow[]);
+
+      if (!notificationsChannel) {
+        notificationsChannel = supabase
+          .channel(`notifications:${auth.user.id}`)
+          .on("postgres_changes", {
+            event: "*",
+            schema: "public",
+            table: "notifications",
+            filter: `user_id=eq.${auth.user.id}`,
+          }, () => {
+            void loadNotifications();
+          })
+          .subscribe();
+      }
+    };
+
     const onNavigation = (event: Event) => {
       const detail = (event as CustomEvent<{ space: TontineSpace; view: string }>).detail;
       if (detail?.space) setSpace(detail.space);
@@ -48,27 +80,34 @@ export function Header() {
       const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail;
       setCurrency(typeof detail === "string" ? detail : detail?.currency === "USD" ? "USD" : "CDF");
     };
+    const onNotificationsUpdated = () => { void loadNotifications(); };
 
     const savedLanguage = window.localStorage.getItem("tontine-language");
     const savedCurrency = window.localStorage.getItem("tontine-currency");
     const initialLanguage: AppLanguage = savedLanguage === "ln" ? "ln" : "fr";
     setLanguage(initialLanguage);
     setCurrency(savedCurrency === "USD" ? "USD" : "CDF");
-
     observeLanguageChanges();
     applyLanguageToDocument(initialLanguage);
 
     window.addEventListener("tontine:navigation-change", onNavigation);
     window.addEventListener("tontine:language-change", onLanguageChange);
     window.addEventListener("tontine:currency-change", onCurrencyChange);
+    window.addEventListener("tontine:notifications-updated", onNotificationsUpdated);
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+      void loadNotifications();
+    });
+    void loadNotifications();
 
     return () => {
+      mounted = false;
       window.removeEventListener("tontine:navigation-change", onNavigation);
       window.removeEventListener("tontine:language-change", onLanguageChange);
       window.removeEventListener("tontine:currency-change", onCurrencyChange);
       window.removeEventListener("tontine:notifications-updated", onNotificationsUpdated);
-      mounted = false;
       authListener.subscription.unsubscribe();
+      if (notificationsChannel) void supabase.removeChannel(notificationsChannel);
     };
   }, []);
 
