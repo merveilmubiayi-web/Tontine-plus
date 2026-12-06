@@ -154,6 +154,14 @@ begin
     new.exchange_rate_updated_by := (select auth.uid());
     insert into public.tontine_exchange_rate_history(tontine_id, old_rate, new_rate, changed_by)
     values (new.id, old.exchange_rate_cdf_per_usd, new.exchange_rate_cdf_per_usd, (select auth.uid()));
+    insert into public.notifications(user_id,title,body,type,metadata)
+    select m.user_id,
+           'Taux USD/CDF modifié',
+           'Le président a fixé le taux de 1 USD à ' || new.exchange_rate_cdf_per_usd::text || ' CDF pour cette tontine.',
+           'exchange_rate',
+           jsonb_build_object('tontine_id',new.id,'exchange_rate_cdf_per_usd',new.exchange_rate_cdf_per_usd)
+    from public.tontine_members m
+    where m.tontine_id = new.id and m.status = 'active';
   end if;
   return new;
 end;
