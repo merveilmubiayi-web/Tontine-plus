@@ -74,6 +74,7 @@ export function Sidebar() {
       const { error } = await getSupabaseBrowserClient().auth.signOut();
       if (error) throw error;
       window.localStorage.removeItem("tontine-current-space");
+      window.localStorage.removeItem("tontine-current-view");
       router.replace("/connexion");
       router.refresh();
     } catch (error) {
