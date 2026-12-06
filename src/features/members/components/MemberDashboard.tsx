@@ -201,7 +201,7 @@ export function MemberDashboard() {
           label="Réclamation"
           icon={<MessageSquareWarning className="h-5 w-5" />}
           iconClass="bg-rose-100 text-rose-700 group-hover:bg-rose-600 group-hover:text-white"
-          onClick={() => window.openModal?.("claim-modal")}
+          onClick={() => window.switchSubView?.("membre", "membres")}
         />
       </div>
 
