@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export type AppLanguage = "fr" | "ln" | "sw";
 export type AppCurrency = "CDF" | "USD";
-export const DEMO_CDF_PER_USD = 2850;
+export const DEFAULT_CDF_PER_USD = 2850;
 
 const dictionary: Record<string, string> = Object.fromEntries([
   ["Espace 1 — Membre","Esika 1 — Mondimi"],
@@ -738,7 +738,7 @@ export function observeLanguageChanges() {
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
-  const amount = currency === "USD" ? amountCdf / DEMO_CDF_PER_USD : amountCdf;
+  const amount = currency === "USD" ? amountCdf / DEFAULT_CDF_PER_USD : amountCdf;
   const formatted = amount.toLocaleString("fr-FR", { minimumFractionDigits: currency === "USD" ? 2 : 0, maximumFractionDigits: currency === "USD" ? 2 : 0 });
   return currency === "USD" ? `$${formatted} USD` : `${formatted} CDF`;
 }
