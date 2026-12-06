@@ -529,7 +529,7 @@ begin
     alter publication supabase_realtime add table public.notifications;
   end if;
 end;
-$;
+$$;
 
 alter table public.tontine_rotations enable row level security;
 alter table public.tontine_rotation_turns enable row level security;
