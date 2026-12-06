@@ -100,7 +100,8 @@ begin
       raise exception 'La liste des membres est verrouillée pendant une rotation active';
     elsif tg_op = 'UPDATE' and (new.user_id is distinct from old.user_id
        or new.tontine_id is distinct from old.tontine_id
-       or new.status is distinct from old.status) then
+       or new.status is distinct from old.status
+       or new.role is distinct from old.role) then
       raise exception 'La liste des membres est verrouillée pendant une rotation active';
     end if;
   end if;
@@ -267,8 +268,8 @@ begin
   if new.validated_by is distinct from (select auth.uid()) then
     raise exception 'Validateur invalide';
   end if;
+  new.validated_at := now();
   if new.status = 'confirmed' then
-    new.validated_at := coalesce(new.validated_at,now());
     new.rejection_reason := null;
   elsif new.status = 'rejected' and nullif(trim(new.rejection_reason),'') is null then
     raise exception 'Un motif est requis pour rejeter une cotisation';
