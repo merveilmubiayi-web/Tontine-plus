@@ -111,7 +111,7 @@ export function MemberContributionsView() {
         if (uploadError) throw uploadError;
       }
       const { data: rotation, error: rotationError } = await supabase.from("tontine_rotations")
-        .select("current_turn_id").eq("tontine_id", currentGroup.id).maybeSingle();
+        .select("current_turn_id").eq("tontine_id", currentGroup.id).eq("status", "active").maybeSingle();
       if (rotationError && rotationError.code !== "PGRST116") throw rotationError;
       const { error: insertError } = await supabase.from("contributions").insert({
         tontine_id: currentGroup.id, user_id: auth.user.id, amount: value, currency: currentGroup.currency,
@@ -185,6 +185,7 @@ export function MemberScheduleView() {
     setLoading(true); setError("");
     try {
       const { groups: mine } = await loadMyGroups();
+      setGroups(mine);
       const supabase = getSupabaseBrowserClient();
       const rotationRows: Rotation[] = [];
       for (const group of mine.filter((g) => g.type === "rotative")) {
