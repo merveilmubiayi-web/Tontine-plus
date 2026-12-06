@@ -52,7 +52,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    const next: AppLanguage = saved === "ln" ? "ln" : "fr";
     setLanguage(next);
     observeLanguageChanges();
     applyLanguageToDocument(next);
@@ -155,10 +155,10 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
           <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-700/30" />
           <div className="relative"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 text-3xl font-black text-amber-300">+</div><h1 className="mt-5 text-3xl font-black tracking-tight">TONTINE<span className="text-amber-400"> PLUS</span></h1><p className="mt-2 text-sm text-emerald-200">Likelemba & cotisations en RDC</p></div>
-          <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300" /><p className="text-sm font-semibold">Transparence des cotisations</p></div><p className="text-sm leading-relaxed text-emerald-100/80">Suivez les déclarations, les validations et l&apos;ordre des bénéficiaires dans un espace clair.</p><p className="text-xs text-emerald-300">Français · Lingala · Swahili · CDF / USD</p></div>
+          <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300" /><p className="text-sm font-semibold">Transparence des cotisations</p></div><p className="text-sm leading-relaxed text-emerald-100/80">Suivez les déclarations, les validations et l&apos;ordre des bénéficiaires dans un espace clair.</p><p className="text-xs text-emerald-300">Français · Lingala · CDF / USD</p></div>
         </aside>
         <section className="p-6 sm:p-10">
-          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" /> Retour à l&apos;application</Link><select id="auth-language-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select></div>
+          <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" /> Retour à l&apos;application</Link><select id="auth-language-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); }} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold"><option value="fr">FR</option><option value="ln">LIN</option></select></div>
           <div className="mt-8"><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">{content.eyebrow}</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">{content.title}</h2><p className="mt-2 text-sm text-slate-500">{content.description}</p></div>
           <form onSubmit={submit} className="mt-7 space-y-4">
             <div><label htmlFor="auth-phone" className="mb-1.5 block text-xs font-bold text-slate-700">Numéro de téléphone</label><input id="auth-phone" name="phone" required autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} pattern="^[+0-9][0-9 ().-]{7,19}$" maxLength={22} title="Entrez un numéro de téléphone valide" placeholder="+243 8XX XXX XXX" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>
