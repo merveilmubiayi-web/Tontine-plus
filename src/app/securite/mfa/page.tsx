@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TotpSetup } from "../../features/auth/components/TotpSetup";
+import { TotpSetup } from "../../../features/auth/components/TotpSetup";
 
 export const metadata: Metadata = { title: "Authentification renforcée | TONTINE PLUS" };
 
