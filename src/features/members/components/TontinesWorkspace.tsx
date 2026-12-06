@@ -23,7 +23,9 @@ type Tontine = {
 type MembershipRow = { role: "president" | "treasurer" | "member"; tontine: Tontine | null };
 type InviteInfo = Omit<Tontine, "invite_code"> & { active_members: number };
 
-const formatGroupAmount = (amount: number, currencyCode: "CDF" | "USD") => new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);\n\nconst frequencyLabels: Record<Tontine["frequency"], string> = {
+const formatGroupAmount = (amount: number, currencyCode: "CDF" | "USD") => new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
+
+const frequencyLabels: Record<Tontine["frequency"], string> = {
   daily: "Quotidienne",
   weekly: "Hebdomadaire",
   biweekly: "Toutes les deux semaines",
