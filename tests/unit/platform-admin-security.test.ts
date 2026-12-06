@@ -41,7 +41,11 @@ test("la clé service_role ne peut pas être configurée dans le client navigate
 test("la route d'accès admin vérifie l'identité, le MFA et l'autorisation SQL", () => {
   const route = readFileSync("src/app/api/platform-admin/access/route.ts", "utf8");
   assert.match(route, /auth\.getUser\(token\)/);
-  assert.match(route, /readAalClaimFromJwt\\(token\\)/);
+  assert.match(route, /readAalClaimFromJwt\(token\)/);
+  assert.ok(
+    route.indexOf("auth.getUser(token)") < route.indexOf("readAalClaimFromJwt(token)"),
+    "le JWT doit être validé par Supabase Auth avant la lecture du claim AAL"
+  );
   assert.match(route, /rpc\("is_platform_super_admin"\)/);
   assert.match(route, /Cache-Control/);
   assert.doesNotMatch(route, /SERVICE_ROLE_KEY/i);
