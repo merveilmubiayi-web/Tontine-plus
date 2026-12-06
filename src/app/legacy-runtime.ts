@@ -6,7 +6,7 @@ function setText(id, value) {
     const element = document.getElementById(id);
     if (element) element.textContent = value;
 }
-        let currentLang = typeof window !== 'undefined' ? (['ln', 'sw'].includes(window.localStorage.getItem('tontine-language')) ? window.localStorage.getItem('tontine-language') : 'fr') : 'fr';
+        let currentLang = typeof window !== 'undefined' ? (window.localStorage.getItem('tontine-language') === 'ln' ? window.localStorage.getItem('tontine-language') : 'fr') : 'fr';
         let activeSpace = 'membre';
         let activeSubView = 'accueil';
         let selectedOperator = 'M-Pesa';
