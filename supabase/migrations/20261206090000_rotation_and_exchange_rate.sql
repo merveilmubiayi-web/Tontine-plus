@@ -492,8 +492,7 @@ begin
   else
     return new;
   end if;
-  if true then
-    select name into v_group_name from public.tontines where id = new.tontine_id;
+  select name into v_group_name from public.tontines where id = new.tontine_id;
     select display_name into v_beneficiary_name from public.profiles where id = new.user_id;
     if new.status = 'paid' then
       v_title := 'Tour payé';
