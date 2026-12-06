@@ -78,6 +78,7 @@ create table if not exists public.tontine_exchange_rate_history (
   changed_at timestamptz not null default now()
 );
 
+create unique index if not exists rotation_one_current_turn on public.tontine_rotation_turns(rotation_id) where status = 'current';
 create index if not exists rotation_turns_tontine_idx on public.tontine_rotation_turns(tontine_id, turn_number);
 create index if not exists contributions_rotation_turn_idx on public.contributions(rotation_turn_id, status);
 
