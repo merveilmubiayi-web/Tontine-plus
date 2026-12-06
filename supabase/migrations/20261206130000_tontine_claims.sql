@@ -7,7 +7,7 @@ create table if not exists public.tontine_claims (
   message text not null check (char_length(trim(message)) between 10 and 5000),
   status text not null default 'open' check (status in ('open','in_review','resolved','rejected')),
   assigned_to uuid references public.profiles(id) on delete set null,
-  resolution text check (resolution is null or char_length(trim(resolution)) between 5 and 3000),
+  resolution text check (resolution is null or char_length(trim(resolution)) between 5 and 1800),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   resolved_at timestamptz
