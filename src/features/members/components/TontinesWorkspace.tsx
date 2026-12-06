@@ -74,6 +74,7 @@ export function TontinesWorkspace() {
         .order("joined_at", { ascending: false });
       if (queryError) throw queryError;
       setGroups((data ?? []) as unknown as MembershipRow[]);
+      window.dispatchEvent(new CustomEvent("tontine:groups-updated"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible de charger vos tontines.");
     } finally {
