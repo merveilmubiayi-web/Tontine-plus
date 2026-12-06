@@ -330,7 +330,7 @@ export function BureauWorkspaceView() {
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
         .eq("user_id",userId).eq("status","active").in("role",["president","treasurer"]);
       if(membershipError)throw membershipError;
-      const membershipRows = (memberships ?? []) as { role: Group["role"]; tontine: GroupRecord | null }[];
+      const membershipRows = (memberships ?? []) as unknown as { role: Group["role"]; tontine: GroupRecord | null }[];
       const mine = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
       setGroups(mine);setRateInputs((old)=>Object.fromEntries(mine.map((g)=>[g.id,old[g.id]??String(g.exchange_rate_cdf_per_usd??2850)])));
       if(mine.length){
