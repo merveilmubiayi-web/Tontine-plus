@@ -54,6 +54,7 @@ export function VerificationForm() {
   const [language, setLanguage] = useState<AppLanguage>("fr");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
@@ -62,14 +63,14 @@ export function VerificationForm() {
 
   const t = messages[language];
   const maskedPhone = useMemo(() => {
-    const digits = phone.replace(/\\D/g, "");
+    const digits = phone.replace(/\D/g, "");
     if (digits.length < 7) return phone;
     return phone.slice(0, Math.max(0, phone.length - 4)) + "••••";
   }, [phone]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Deliberately no verification action until a real SMS provider is configured.
+    setNotice(t.notReady);
   };
 
   return (
@@ -94,11 +95,12 @@ export function VerificationForm() {
             {phone.trim().length > 0 && <p className="text-xs text-slate-500">Numéro saisi : <span className="font-bold text-slate-700">{maskedPhone}</span></p>}
             <div>
               <label htmlFor="verification-code" className="mb-1.5 block text-xs font-bold text-slate-700">{t.code}</label>
-              <input id="verification-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xl font-extrabold tracking-[0.55em] outline-none focus:border-emerald-600" />
+              <input id="verification-code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xl font-extrabold tracking-[0.55em] outline-none focus:border-emerald-600" />
               <p className="mt-1.5 text-xs text-slate-400">{t.hint}</p>
             </div>
             <button type="submit" disabled={code.length !== 6 || phone.trim().length < 8} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{t.submit}</button>
           </form>
+          {notice && <p role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">{notice}</p>}
           <div role="status" className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p className="text-xs font-extrabold text-amber-950">{t.notReadyTitle}</p>
             <p className="mt-1.5 text-xs leading-relaxed text-amber-900">{t.notReady}</p>
