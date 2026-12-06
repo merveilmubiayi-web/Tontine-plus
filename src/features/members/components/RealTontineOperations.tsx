@@ -50,7 +50,7 @@ async function loadMyGroups(): Promise<{ userId: string; groups: Group[] }> {
     .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
     .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
   if (error) throw error;
-  const membershipRows = (data ?? []) as { role: Group["role"]; tontine: GroupRecord | null }[];
+  const membershipRows = (data ?? []) as unknown as { role: Group["role"]; tontine: GroupRecord | null }[];
   const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
   return { userId: auth.user.id, groups };
 }
@@ -291,7 +291,7 @@ export function MemberCommunityView() {
         .select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
         .in("tontine_id", mine.map((group)=>group.id)).eq("status","active");
       if (queryError) throw queryError;
-      setMembers((data ?? []) as { tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]);
+      setMembers((data ?? []) as unknown as { tontine_id: string; user_id: string; role: string; profile: { display_name: string | null } | null; tontine: { name: string } | null }[]);
     } catch (err) { setError(messageOf(err)); }
     finally { setLoading(false); }
   }, []);
