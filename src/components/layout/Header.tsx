@@ -8,7 +8,6 @@ import { applyLanguageToDocument, observeLanguageChanges, setAppCurrency, type A
 
 declare global {
   interface Window {
-    openModal?: (id: string) => void;
     toggleSidebar?: (open: boolean) => void;
     changeLanguage?: (language: string) => void;
     changeCurrency?: (currency: string) => void;
