@@ -1,0 +1,65 @@
+-- Integration test template for a disposable Supabase test database.
+-- Run only after applying the platform admin migration to that test database.
+-- The entire test rolls back and creates no lasting users.
+
+begin;
+
+do $$
+declare
+  v_member uuid := '10000000-0000-4000-8000-000000000001';
+  v_president uuid := '10000000-0000-4000-8000-000000000002';
+  v_unauthorized uuid := '10000000-0000-4000-8000-000000000003';
+  v_super_admin uuid := '10000000-0000-4000-8000-000000000004';
+begin
+  insert into auth.users (
+    id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+  )
+  values
+    (v_member, 'authenticated', 'authenticated', 'security-member@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
+    (v_president, 'authenticated', 'authenticated', 'security-president@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
+    (v_unauthorized, 'authenticated', 'authenticated', 'security-unauthorized@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now()),
+    (v_super_admin, 'authenticated', 'authenticated', 'security-super-admin@example.invalid', '', now(), '{}'::jsonb, '{}'::jsonb, now(), now())
+  on conflict (id) do nothing;
+
+  insert into private.platform_super_admins (user_id, granted_by, note)
+  values (v_super_admin, v_super_admin, 'Disposable security test fixture')
+  on conflict (user_id) do update
+    set is_active = true, revoked_at = null;
+end;
+$$;
+
+set local role authenticated;
+
+do $$
+declare
+  v_allowed boolean;
+begin
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated","aal":"aal1"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from false then raise exception 'Member must be denied'; end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000002","role":"authenticated","aal":"aal2"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from false then raise exception 'President must be denied even with AAL2'; end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000003","role":"authenticated","aal":"aal2"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from false then raise exception 'Unauthorized user must be denied'; end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal1"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from false then raise exception 'Super Admin without MFA must be denied'; end if;
+
+  perform set_config('request.jwt.claims',
+    '{"sub":"10000000-0000-4000-8000-000000000004","role":"authenticated","aal":"aal2"}', true);
+  select public.is_platform_super_admin() into v_allowed;
+  if v_allowed is distinct from true then raise exception 'Authorized Super Admin with AAL2 must be allowed'; end if;
+end;
+$$;
+
+rollback;
