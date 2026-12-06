@@ -41,7 +41,7 @@ window.toggleSidebar = (open) => {
 };
 
 window.changeLanguage = (language) => {
-  const next: AppLanguage = language === "ln" || language === "sw" ? language : "fr";
+  const next: AppLanguage = language === "ln" ? "ln" : "fr";
   window.localStorage.setItem("tontine-language", next);
   applyLanguageToDocument(next);
   window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: next }));
@@ -67,8 +67,7 @@ window.initializeTontineLegacy = () => {
   const view = savedView && allowedViews[space].includes(savedView) ? savedView : defaultView;
   dispatchNavigation(space, view);
 
-  const savedLanguage = window.localStorage.getItem("tontine-language");
-  const language: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr";
+  const language: AppLanguage = window.localStorage.getItem("tontine-language") === "ln" ? "ln" : "fr";
   const currency: AppCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
   applyLanguageToDocument(language);
   setAppCurrency(currency);
