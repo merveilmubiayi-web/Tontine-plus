@@ -11,6 +11,10 @@ alter table public.tontines
   add constraint tontines_exchange_rate_positive
   check (exchange_rate_cdf_per_usd > 0 and exchange_rate_cdf_per_usd <= 1000000);
 
+alter table public.transactions
+  add column if not exists exchange_rate_cdf_per_usd numeric(14,4),
+  add column if not exists amount_cdf_equivalent numeric(18,2);
+
 alter table public.contributions
   add column if not exists rotation_turn_id uuid,
   add column if not exists exchange_rate_cdf_per_usd numeric(14,4),
@@ -157,6 +161,26 @@ drop trigger if exists tontine_exchange_rate_audit on public.tontines;
 create trigger tontine_exchange_rate_audit
 before update of exchange_rate_cdf_per_usd on public.tontines
 for each row execute function private.capture_tontine_exchange_rate();
+
+-- Preserve the exact exchange-rate snapshot in the accounting ledger.
+create or replace function private.record_confirmed_contribution()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if old.status <> 'confirmed' and new.status = 'confirmed' then
+    insert into public.transactions
+      (tontine_id,contribution_id,actor_id,type,amount,currency,description,exchange_rate_cdf_per_usd,amount_cdf_equivalent,reference)
+    values
+      (new.tontine_id,new.id,new.validated_by,'contribution',new.amount,new.currency,
+       'Cotisation confirmée',new.exchange_rate_cdf_per_usd,new.amount_cdf_equivalent,new.payment_reference)
+    on conflict (contribution_id) do nothing;
+  end if;
+  return new;
+end;
+$;
 
 -- A contribution snapshots the group's exchange rate and cannot be altered after submission.
 create or replace function private.guard_rotation_contribution()
@@ -370,9 +394,10 @@ begin
     set status = 'paid', payout_amount = v_total, payout_currency = v_group.currency,
         payout_reference = trim(p_reference), paid_at = now(), paid_by = v_user
     where id = p_turn_id;
-  insert into public.transactions(tontine_id,actor_id,type,amount,currency,description,reference)
+  insert into public.transactions(tontine_id,actor_id,type,amount,currency,description,reference,exchange_rate_cdf_per_usd,amount_cdf_equivalent)
   values (v_turn.tontine_id,v_user,'payout',v_total,v_group.currency,
-          'Décaissement du tour #' || v_turn.turn_number,p_reference);
+          'Décaissement du tour #' || v_turn.turn_number,p_reference,v_group.exchange_rate_cdf_per_usd,
+          case when v_group.currency = 'USD' then round(v_total * v_group.exchange_rate_cdf_per_usd,2) else round(v_total,2) end);
 
   select id into v_next from public.tontine_rotation_turns
     where rotation_id = v_turn.rotation_id and turn_number = v_turn.turn_number + 1;
