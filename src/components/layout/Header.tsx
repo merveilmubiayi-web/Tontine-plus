@@ -38,11 +38,17 @@ export function Header() {
     let mounted = true;
     const supabase = getSupabaseBrowserClient();
     let notificationsChannel: ReturnType<typeof supabase.channel> | null = null;
+    let notificationsChannelUserId: string | null = null;
 
     const loadNotifications = async () => {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth.user) {
         if (mounted) setNotifications([]);
+        if (notificationsChannel) {
+          void supabase.removeChannel(notificationsChannel);
+          notificationsChannel = null;
+          notificationsChannelUserId = null;
+        }
         return;
       }
       const { data, error } = await supabase.from("notifications")
@@ -52,7 +58,9 @@ export function Header() {
         .limit(30);
       if (!error && mounted) setNotifications((data ?? []) as NotificationRow[]);
 
-      if (!notificationsChannel) {
+      if (notificationsChannelUserId !== auth.user.id) {
+        if (notificationsChannel) void supabase.removeChannel(notificationsChannel);
+        notificationsChannelUserId = auth.user.id;
         notificationsChannel = supabase
           .channel(`notifications:${auth.user.id}`)
           .on("postgres_changes", {
