@@ -70,7 +70,7 @@ export function MemberDashboard() {
         .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
         .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
       if (error) throw error;
-      const membershipRows = (data ?? []) as MembershipQueryRow[];
+      const membershipRows = (data ?? []) as unknown as MembershipQueryRow[];
       const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
       setMyTontines(groups);
       const counts: Record<string, number> = {};
