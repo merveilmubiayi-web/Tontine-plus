@@ -67,8 +67,11 @@ export function Sidebar() {
     void loadProfile();
     void loadPlatformAdminAccess();
     const { data: authListener } = supabase.auth.onAuthStateChange(() => {
-      void loadProfile();
-      void loadPlatformAdminAccess();
+      // Defer auth-dependent calls until Supabase releases its internal auth lock.
+      window.setTimeout(() => {
+        void loadProfile();
+        void loadPlatformAdminAccess();
+      }, 0);
     });
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
