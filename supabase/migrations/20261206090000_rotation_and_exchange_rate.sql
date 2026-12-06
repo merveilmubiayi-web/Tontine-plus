@@ -184,6 +184,11 @@ begin
 end;
 $;
 
+drop trigger if exists contributions_record_confirmed_ledger on public.contributions;
+create trigger contributions_record_confirmed_ledger
+after update of status on public.contributions
+for each row execute function private.record_confirmed_contribution();
+
 -- A contribution snapshots the group's exchange rate and cannot be altered after submission.
 create or replace function private.guard_rotation_contribution()
 returns trigger
@@ -267,7 +272,12 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+
+drop trigger if exists contributions_guard_update on public.contributions;
+create trigger contributions_guard_update
+before update on public.contributions
+for each row execute function private.guard_contribution_update();
 
 create or replace function public.start_tontine_rotation(p_tontine_id uuid)
 returns uuid
