@@ -8,10 +8,10 @@ Ce dépôt contient le code source de TONTINE PLUS. **L'architecture cible décr
 
 - Application web **PWA installable** sur les appareils compatibles (Android, iOS et ordinateur).
 - Interface disponible en français et en lingala, avec traduction de l'ensemble des écrans, formulaires, menus et messages.
-- Devises disponibles : **franc congolais (CDF) et dollar américain (USD)**. Les montants sources sont conservés en CDF ; l'affichage USD utilise un taux de démonstration de 1 USD = 2 800 CDF, à remplacer par un taux actualisé avant mise en production.
+- Devises disponibles : **franc congolais (CDF) et dollar américain (USD)**. Chaque cotisation et écriture conserve son montant, sa devise, son taux de conversion et son équivalent CDF. Le taux de référence initial est de **1 USD = 2 850 CDF** par tontine ; le président peut le modifier avant le démarrage d'un cycle, et chaque opération conserve le taux appliqué.
 - Interface responsive, pensée en priorité pour les téléphones.
 - Navigation fluide côté client avec Next.js/React, sans rechargement complet inutile.
-- Backend prévu avec Supabase : authentification, base de données et stockage.
+- Backend connecté à Supabase : Auth, PostgreSQL, Storage privé pour les justificatifs, journal comptable et notifications.
 - Sécurité obligatoire : contrôle d'accès par rôle, validation des données et politiques Supabase RLS.
 - Préserver les fonctionnalités et l'identité visuelle existantes pendant la migration.
 
@@ -208,7 +208,7 @@ Ne pas référencer des fichiers de logo ou d'icônes qui n'existent pas encore.
 - [x] Tests navigateur couvrant l'accueil, les groupes, la déclaration de cotisation, l'espace Responsable et l'administration.
 - [ ] Faire passer l'ensemble des tests navigateur et compléter les scénarios de réclamation et double validation.
 
-La couche historique reste temporairement présente uniquement pour assurer la compatibilité des anciennes modales et des fonctions non encore retirées. Les écrans Membre, Responsable et Administration, ainsi que la barre latérale, l'en-tête et la navigation mobile, sont maintenant rendus en composants React natifs. Les données de démonstration restent locales ; aucun service Supabase n'est connecté à cette étape. La validation E2E finale est en cours.
+La couche historique reste temporairement présente uniquement pour assurer la compatibilité des anciennes modales et des fonctions non encore retirées. Les écrans Membre, Responsable et Administration, ainsi que la barre latérale, l'en-tête et la navigation mobile, sont maintenant rendus en composants React natifs. Les parcours de création de tontine, invitations, demandes d'adhésion, déclarations de cotisation, validation du bureau, stockage des justificatifs, journal comptable et notifications utilisent Supabase. La rotation réelle et l'historique du taux sont préparés dans la migration de la branche `feature/rotation-reelle-taux-change` ; cette migration doit être exécutée sur une base de développement isolée avant de considérer ces parcours comme actifs. L'administration globale reste désactivée tant qu'un rôle administrateur de plateforme n'existe pas.
 
 ## Feuille de route
 
@@ -219,7 +219,7 @@ La couche historique reste temporairement présente uniquement pour assurer la c
 5. Implémenter les fonctionnalités Membre, Responsable et Administration selon les dossiers prévus.
 6. Connecter Supabase : Auth, tables, Storage et politiques RLS strictes.
 7. Remplacer les données fictives par les données réelles ; conserver les mocks uniquement pour les tests et la démonstration.
-8. Finaliser les traductions complètes français/lingala/ et l'affichage CDF/USD.
+8. Finaliser les traductions complètes français/lingala et l'affichage CDF/USD.
 9. Compléter les éléments PWA et tester l'installation, le cache et le mode hors ligne.
 10. Ajouter les tests unitaires, d'intégration et E2E, puis vérifier le lint et le build de production.
 
@@ -313,7 +313,7 @@ Ce journal est tenu à jour à chaque étape. Une case n'est cochée que lorsque
 - [x] Présentation des cinq statuts de cotisation reprise en composants React.
 - [x] Actions rapides reliées aux modales et vues historiques existantes.
 - [x] Emplacements des tontines et annonces conservés pour l'alimentation par les données de démonstration.
-- [x] Sélecteur CDF/USD intégré ; conversion USD de démonstration au taux indicatif de 1 USD = 2 800 CDF.
+- [x] Sélecteur CDF/USD intégré ; conversion USD de démonstration au taux indicatif de 1 USD = 2 850 CDF.
 
 **Résultat attendu :**
 1. Le tableau de bord Membre est rendu par React/JSX, sans injection de son ancienne section HTML.
