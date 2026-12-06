@@ -69,6 +69,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             <button type="submit" className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/10 hover:bg-emerald-900">{content.action}</button>
             {message && <p role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-800">{message}</p>}
           </form>
+          {mode === "register" && message.startsWith("Inscription de démonstration") && <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3"><p className="text-xs font-semibold text-amber-900">Aperçu de l’étape suivante</p><p className="mt-1 text-xs leading-relaxed text-amber-800">L’écran de vérification du numéro est prêt à être raccordé. Aucun SMS n’est envoyé tant que le service d’authentification n’est pas configuré.</p><Link href="/verification" className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-amber-300 bg-white px-3 py-2.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100">Voir l’écran de vérification</Link></div>}
           {mode !== "reset" && <p className="mt-6 text-center text-xs text-slate-500">{mode==="login"?"Vous n'avez pas encore de compte ?":"Vous avez déjà un compte ?"} <Link href={mode==="login"?"/inscription":"/connexion"} className="font-extrabold text-emerald-700 hover:underline">{mode==="login"?"Créer un compte":"Se connecter"}</Link></p>}
         </section>
       </div>
