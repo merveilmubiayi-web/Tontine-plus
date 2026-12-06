@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { MemberDashboard } from "../../features/members/components/MemberDashboard";
-import { MemberGroupsView } from "../../features/members/components/MemberGroupsView";
+import { TontinesWorkspace } from "../../features/members/components/TontinesWorkspace";
 import { MemberContributionsView, MemberScheduleView, MemberCommunityView } from "../../features/members/components/MemberActivityViews";
 import { AdminWorkspaceView, BureauWorkspaceView } from "../../features/admin/components/ManagementWorkspaceViews";
 
@@ -35,7 +35,7 @@ export function LegacyMainContent() {
     <main className="flex-1 min-w-0 space-y-6 px-4 pb-24 pt-5 sm:px-6 lg:pb-10" aria-live="polite">
       <div id="space-membre" className={space === "membre" ? "space-y-6" : "hidden"}>
         <section id="view-accueil" className={view === "accueil" ? "space-y-6" : "hidden"}><MemberDashboard /></section>
-        <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}><MemberGroupsView /></section>
+        <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}><TontinesWorkspace /></section>
         <section id="view-cotiser" className={view === "cotiser" ? "space-y-5" : "hidden"}><MemberContributionsView /></section>
         <section id="view-echeances" className={view === "echeances" ? "space-y-5" : "hidden"}><MemberScheduleView /></section>
         <section id="view-membres" className={view === "membres" ? "space-y-5" : "hidden"}><MemberCommunityView /></section>
