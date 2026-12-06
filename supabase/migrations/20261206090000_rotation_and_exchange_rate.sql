@@ -304,7 +304,7 @@ begin
   insert into public.tontine_rotation_turns(rotation_id,tontine_id,user_id,turn_number,status,due_date)
   select v_rotation_id, p_tontine_id, ranked.user_id, ranked.turn_number,
          case when ranked.turn_number = 1 then 'current' else 'upcoming' end,
-         coalesce(v_group.start_date,current_date) +
+         greatest(coalesce(v_group.start_date,current_date),current_date) +
            case v_group.frequency
              when 'daily' then (ranked.turn_number - 1) * interval '1 day'
              when 'weekly' then (ranked.turn_number - 1) * interval '1 week'
