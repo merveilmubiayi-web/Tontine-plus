@@ -16,7 +16,7 @@ import { formatCdf, useAppCurrency } from "../../../lib/preferences";
 type DashboardTontine = { id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD"; frequency: string; max_members: number; status: string; role: "president" | "treasurer" | "member" };
 type RotationSummary = { cycle_number: number; status: string; paid_turns: number; total_turns: number };
 type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" | "USD"; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null };
-type MembershipQueryRow = { role: DashboardTontine["role"]; tontine: DashboardTontine | null };
+type MembershipIdRow = { tontine_id: string; role: DashboardTontine["role"] };
 type RotationTurnSummary = { id: string; status: string };
 const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
@@ -56,38 +56,61 @@ export function MemberDashboard() {
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle();
-      if (profileError) throw profileError;
+
+      // First fetch the caller's active memberships, then their tontines.
+      // Avoid a nested PostgREST relationship that can fail on schema-cache issues.
+      const { data: membershipData, error: membershipError } = await supabase
+        .from("tontine_members")
+        .select("tontine_id,role")
+        .eq("user_id", auth.user.id)
+        .eq("status", "active")
+        .order("joined_at", { ascending: false });
+      if (membershipError) throw membershipError;
+
+      const memberships = (membershipData ?? []) as MembershipIdRow[];
+      const roleByTontine = new Map(memberships.map((membership) => [membership.tontine_id, membership.role]));
+      const tontineIds = memberships.map((membership) => membership.tontine_id);
+      let groups: DashboardTontine[] = [];
+      if (tontineIds.length > 0) {
+        const { data: tontineData, error: tontineError } = await supabase
+          .from("tontines")
+          .select("id,name,type,contribution_amount,currency,frequency,max_members,status")
+          .in("id", tontineIds);
+        if (tontineError) throw tontineError;
+        groups = (tontineData ?? []).map((tontine) => ({
+          ...tontine,
+          role: roleByTontine.get(tontine.id) ?? "member",
+        })) as DashboardTontine[];
+      }
+      setMyTontines(groups);
+
+      // Dashboard summaries are secondary: failures here must not hide the tontines.
+      const { data: profile } = await supabase.from("profiles")
+        .select("display_name").eq("id", auth.user.id).maybeSingle();
       setProfileName(profile?.display_name || auth.user.phone || "Membre");
-      const { data: contributions, error: contributionError } = await supabase.from("contributions")
-        .select("status,amount,currency,exchange_rate_cdf_per_usd,amount_cdf_equivalent").eq("user_id", auth.user.id);
-      if (contributionError) throw contributionError;
+
+      const { data: contributions } = await supabase.from("contributions")
+        .select("status,amount,currency,exchange_rate_cdf_per_usd,amount_cdf_equivalent")
+        .eq("user_id", auth.user.id);
       const contributionRows = (contributions ?? []) as ContributionSummaryRow[];
       const toCdf = (row: ContributionSummaryRow) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
       setConfirmedTotalCdf(contributionRows.filter((row) => row.status === "confirmed").reduce((sum, row) => sum + toCdf(row), 0));
       setPendingTotalCdf(contributionRows.filter((row) => row.status === "declared").reduce((sum, row) => sum + toCdf(row), 0));
-      const { data, error } = await supabase.from("tontine_members")
-        .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,status)")
-        .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
-      if (error) throw error;
-      const membershipRows = (data ?? []) as unknown as MembershipQueryRow[];
-      const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
-      setMyTontines(groups);
+
       const counts: Record<string, number> = {};
       await Promise.all(groups.map(async (group) => {
-        const { count, error: countError } = await supabase.from("tontine_members")
+        const { count } = await supabase.from("tontine_members")
           .select("id", { count: "exact", head: true })
           .eq("tontine_id", group.id).eq("status", "active");
-        if (countError) throw countError;
         counts[group.id] = count ?? 0;
       }));
       setMemberCounts(counts);
+
       const rotations: Record<string, RotationSummary> = {};
       await Promise.all(groups.filter((group) => group.type === "rotative").map(async (group) => {
-        const { data: rotation, error: rotationError } = await supabase.from("tontine_rotations")
+        const { data: rotation } = await supabase.from("tontine_rotations")
           .select("cycle_number,status,turns:tontine_rotation_turns(id,status)")
           .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
-        if (rotationError) throw rotationError;
         if (rotation) {
           const turns = (rotation.turns ?? []) as RotationTurnSummary[];
           rotations[group.id] = { cycle_number: rotation.cycle_number, status: rotation.status, paid_turns: turns.filter((turn) => turn.status === "paid").length, total_turns: turns.length };
@@ -99,9 +122,9 @@ export function MemberDashboard() {
       setMyTontines([]);
       setMemberCounts({});
       setRotationSummaries({});
-      setConfirmedTotalCdf(0);
-      setPendingTotalCdf(0);
-    } finally { setTontinesLoading(false); }
+    } finally {
+      setTontinesLoading(false);
+    }
   }, []);
 
   useEffect(() => {

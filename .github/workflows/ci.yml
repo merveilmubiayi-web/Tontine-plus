@@ -3,7 +3,7 @@ name: CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, feature/rotation-reelle-taux-change]
+    branches: [main, feature/rotation-reelle-taux-change, security/super-admin-foundation]
   pull_request:
     branches: [main]
 

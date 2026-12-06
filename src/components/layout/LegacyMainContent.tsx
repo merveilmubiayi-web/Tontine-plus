@@ -47,12 +47,7 @@ export function LegacyMainContent() {
         <section id="view-bureau-community" className={view === "bureau-community" ? "block" : "hidden"}><BureauWorkspaceView /></section>
       </div>
       <div id="space-admin" className={space === "admin" ? "space-y-6" : "hidden"}>
-        <section id="view-admin-overview" className={view === "admin-overview" ? "block" : "hidden"}><AdminWorkspaceView /></section>
-        <section id="view-admin-users" className={view === "admin-users" ? "block" : "hidden"}><AdminWorkspaceView /></section>
-        <section id="view-admin-groups" className={view === "admin-groups" ? "block" : "hidden"}><AdminWorkspaceView /></section>
-        <section id="view-admin-claims" className={view === "admin-claims" ? "block" : "hidden"}><AdminWorkspaceView /></section>
-        <section id="view-admin-audit" className={view === "admin-audit" ? "block" : "hidden"}><AdminWorkspaceView /></section>
-        <section id="view-admin-settings" className={view === "admin-settings" ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-overview" className={view.startsWith("admin-") ? "block" : "hidden"}><AdminWorkspaceView /></section>
       </div>
     </main>
   );

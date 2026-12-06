@@ -41,6 +41,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [email, setEmail] = useState("");
   const [resetCode, setResetCode] = useState("");
   const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [loginMfaFactorId, setLoginMfaFactorId] = useState("");
+  const [loginMfaChallengeId, setLoginMfaChallengeId] = useState("");
+  const [loginMfaCode, setLoginMfaCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [language, setLanguage] = useState<AppLanguage>("fr");
 
@@ -69,6 +72,30 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage("");
+
+    if (mode === "login" && loginMfaFactorId && loginMfaChallengeId) {
+      if (!/^\\d{6,8}$/.test(loginMfaCode)) {
+        setMessage("Saisissez le code à 6 ou 8 chiffres de votre application d’authentification.");
+        return;
+      }
+      setBusy(true);
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { error } = await supabase.auth.mfa.verify({
+          factorId: loginMfaFactorId,
+          challengeId: loginMfaChallengeId,
+          code: loginMfaCode,
+        });
+        if (error) throw error;
+        await supabase.auth.refreshSession();
+        router.replace("/");
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Code d’authentification invalide.");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
 
     const normalizedPhone = normalizeRdcPhone(phone);
     if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
@@ -115,6 +142,19 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         });
         if (error) throw error;
         if (!data.session) throw new Error("La connexion n’a pas créé de session. Réessayez.");
+        const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+        if (factorsError) throw factorsError;
+        const verifiedTotp = factors.totp.find((factor) => factor.status === "verified");
+        if (verifiedTotp) {
+          const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+            factorId: verifiedTotp.id,
+          });
+          if (challengeError) throw challengeError;
+          setLoginMfaFactorId(verifiedTotp.id);
+          setLoginMfaChallengeId(challenge.id);
+          setMessage("Confirmez votre connexion avec le code de votre application d’authentification.");
+          return;
+        }
         router.replace("/");
         return;
       }
@@ -167,6 +207,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <div className="flex items-center justify-between gap-3"><Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" /> {t("Retour à l’application", "Zonga na application")}</Link><div id="auth-language-select" role="group" aria-label="Langue" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-50 p-1"><button type="button" aria-label="Français" aria-pressed={language === "fr"} onClick={() => changeLanguage("fr")} className={`rounded-full px-2.5 py-1 text-xs font-bold ${language === "fr" ? "bg-emerald-800 text-white" : "text-slate-600"}`}>FR</button><button type="button" aria-label="Lingala" aria-pressed={language === "ln"} onClick={() => changeLanguage("ln")} className={`rounded-full px-2.5 py-1 text-xs font-bold ${language === "ln" ? "bg-emerald-800 text-white" : "text-slate-600"}`}>LIN</button><button type="button" aria-label="Kiswahili" aria-pressed={language === "sw"} onClick={() => changeLanguage("sw")} className={`rounded-full px-2.5 py-1 text-xs font-bold ${language === "sw" ? "bg-emerald-800 text-white" : "text-slate-600"}`}>SW</button></div></div>
           <div className="mt-8"><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">{authCopy.eyebrow}</p><h2 className="mt-2 text-2xl font-extrabold text-slate-900">{authCopy.title}</h2><p className="mt-2 text-sm text-slate-500">{authCopy.description}</p></div>
           <form onSubmit={submit} className="mt-7 space-y-4">
+            {mode === "login" && loginMfaFactorId ? (
+              <div>
+                <label htmlFor="login-mfa-code" className="mb-1.5 block text-xs font-bold text-slate-700">Code de l’application d’authentification</label>
+                <input id="login-mfa-code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} value={loginMfaCode} onChange={(event) => setLoginMfaCode(event.target.value.replace(/\\D/g, "").slice(0, 8))} placeholder="000000" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-center text-xl font-bold tracking-[0.4em] outline-none focus:border-emerald-600" />
+                <button type="button" onClick={() => { setLoginMfaFactorId(""); setLoginMfaChallengeId(""); setLoginMfaCode(""); setMessage(""); }} className="mt-2 text-xs font-bold text-emerald-700 hover:underline">Revenir à la connexion</button>
+              </div>
+            ) : (
+            <>
             <div><label htmlFor="auth-phone" className="mb-1.5 block text-xs font-bold text-slate-700">{t('Numéro de téléphone', 'Numéro ya telefone', 'Nambari ya simu')}</label><input id="auth-phone" name="phone" required autoComplete="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} pattern="^[+0-9][0-9 ().-]{7,19}$" maxLength={22} title={t("Entrez un numéro de téléphone valide", "Kotisa numéro ya telefone ya solo")} placeholder="+243 8XX XXX XXX" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>
             {mode === "register" && <div><label htmlFor="auth-email" className="mb-1.5 block text-xs font-bold text-slate-700">{t('Adresse e-mail (facultatif)', 'Adresse e-mail (soki olingi)', 'Barua pepe (si lazima)')}</label><input id="auth-email" name="email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="exemple@email.com" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>}
             {mode === "reset" && resetOtpSent && <div><label htmlFor="reset-code" className="mb-1.5 block text-xs font-bold text-slate-700">{t("Code reçu par SMS", "Code oyo ozwaki na SMS", "Msimbo uliopokea kwa SMS")}</label><input id="reset-code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={resetCode} onChange={(event) => setResetCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="123456" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-center text-lg font-bold tracking-[0.4em] outline-none focus:border-emerald-600" /></div>}
@@ -174,6 +222,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             {(mode === "register" || (mode === "reset" && resetOtpSent)) && <div><label htmlFor="auth-confirm-password" className="mb-1.5 block text-xs font-bold text-slate-700">{t('Confirmer le mot de passe', 'Kondimisa mot de passe', 'Thibitisha nenosiri')}</label><input id="auth-confirm-password" name="password-confirmation" required minLength={8} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-emerald-600" /></div>}
             {mode === "login" && <div className="text-right"><Link href="/mot-de-passe" className="text-xs font-bold text-emerald-700 hover:underline">{t("Mot de passe oublié ?", "Obosani mot de passe ?")}</Link></div>}
             <button type="submit" disabled={busy} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-emerald-900/10 hover:bg-emerald-900 disabled:cursor-wait disabled:opacity-60">{busy ? t("Traitement en cours…", "Ezali kosala…") : mode === "reset" && resetOtpSent ? t("Vérifier le code et changer le mot de passe", "Kotala code mpe kobongola mot de passe") : authCopy.action}</button>
+            </>
+            )}
             {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900">{message}</p>}
           </form>
           {mode !== "reset" && <p className="mt-6 text-center text-xs text-slate-500">{mode === "login" ? t("Vous n'avez pas encore de compte ?", "Ozali naino na compte te ?") : t("Vous avez déjà un compte ?", "Ozali déjà na compte ?")} <Link href={mode === "login" ? "/inscription" : "/connexion"} className="font-extrabold text-emerald-700 hover:underline">{mode === "login" ? t("Créer un compte", "Kosala compte") : t("Se connecter", "Kokota")}</Link></p>}
