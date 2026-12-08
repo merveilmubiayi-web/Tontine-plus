@@ -20,6 +20,16 @@ type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" 
 type MembershipIdRow = { tontine_id: string; role: DashboardTontine["role"] };
 type RotationTurnSummary = { id: string; status: string };
 type GroupAnnouncement = { id: string; tontine_id: string; title: string; body: string; pinned: boolean; created_at: string; expires_at: string | null };
+type AppLanguage = "fr" | "ln" | "sw";
+const announcementTranslations: Record<AppLanguage, {
+  heading: string; publish: string; groupLabel: string; titlePlaceholder: string;
+  bodyPlaceholder: string; submit: string; submitting: string; empty: string;
+  loadError: string; pinned: string; groupFallback: string; dateLocale: string;
+}> = {
+  fr: { heading: "Annonces des groupes", publish: "Publier une annonce", groupLabel: "Groupe concerné par l’annonce", titlePlaceholder: "Titre de l’annonce", bodyPlaceholder: "Écrivez une information pour les membres du groupe…", submit: "Publier pour les membres", submitting: "Publication…", empty: "{announcementCopy.empty}", loadError: "Les annonces n’ont pas pu être chargées ou publiées :", pinned: "Épinglée", groupFallback: "Mon groupe", dateLocale: "fr-FR" },
+  ln: { heading: "Mayebisi ya bituluku", publish: "Tinda liyebisi", groupLabel: "Etuluku oyo liyebisi etali", titlePlaceholder: "Motó ya liyebisi", bodyPlaceholder: "Komá nsango mpo na bato ya etuluku…", submit: "Tinda mpo na bato ya etuluku", submitting: "Ezali kotinda…", empty: "Mayebisi ezali naino te na bituluku na yo.", loadError: "Tokoki te kozwa to kotinda mayebisi :", pinned: "Etalisami liboso", groupFallback: "Etuluku na ngai", dateLocale: "fr-FR" },
+  sw: { heading: "Matangazo ya vikundi", publish: "Chapisha tangazo", groupLabel: "Kikundi kinachohusika", titlePlaceholder: "Kichwa cha tangazo", bodyPlaceholder: "Andika ujumbe kwa wanachama wa kikundi…", submit: "Chapisha kwa wanachama", submitting: "Inachapisha…", empty: "Hakuna tangazo linalotumika katika vikundi vyako kwa sasa.", loadError: "Matangazo hayakuweza kupakiwa au kuchapishwa:", pinned: "Limebandikwa", groupFallback: "Kikundi changu", dateLocale: "sw-CD" },
+};
 const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
 const frequencyLabel: Record<string, string> = {
@@ -55,6 +65,8 @@ export function MemberDashboard() {
   const [announcementBody, setAnnouncementBody] = useState("");
   const [announcementTontineId, setAnnouncementTontineId] = useState("");
   const [announcementSaving, setAnnouncementSaving] = useState(false);
+  const [language, setLanguage] = useState<AppLanguage>("fr");
+  const announcementCopy = announcementTranslations[language];
 
   const loadMyTontines = useCallback(async () => {
     setTontinesLoading(true);
@@ -189,6 +201,13 @@ export function MemberDashboard() {
 
   useEffect(() => {
     void loadMyTontines();
+    const updateLanguage = (value?: string) => {
+      const stored = value ?? window.localStorage.getItem("tontine-language") ?? "fr";
+      setLanguage(stored === "ln" || stored === "sw" ? stored : "fr");
+    };
+    updateLanguage();
+    const onLanguageChange = (event: Event) => updateLanguage((event as CustomEvent<string>).detail);
+    window.addEventListener("tontine:language-change", onLanguageChange);
     const onGroupsUpdated = () => { void loadMyTontines(); };
     const onNavigation = (event: Event) => {
       const detail = (event as CustomEvent<{ view?: string }>).detail;
@@ -199,6 +218,7 @@ export function MemberDashboard() {
     return () => {
       window.removeEventListener("tontine:groups-updated", onGroupsUpdated);
       window.removeEventListener("tontine:navigation-change", onNavigation);
+      window.removeEventListener("tontine:language-change", onLanguageChange);
     };
   }, [loadMyTontines]);
   return (
@@ -365,14 +385,14 @@ export function MemberDashboard() {
         </div>
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
+            <h3 className="text-base font-bold text-slate-900">{announcementCopy.heading}</h3>
             <Megaphone className="h-4 w-4 text-emerald-700" />
           </div>
           {publishableTontines.length > 0 && (
             <form onSubmit={handlePublishAnnouncement} className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
-              <p className="text-xs font-bold text-emerald-900">Publier une annonce</p>
+              <p className="text-xs font-bold text-emerald-900">{announcementCopy.publish}</p>
               <select
-                aria-label="Groupe concerné par l’annonce"
+                aria-label={announcementCopy.groupLabel}
                 value={selectedAnnouncementTontineId}
                 onChange={(event) => setAnnouncementTontineId(event.target.value)}
                 className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-700"
@@ -386,7 +406,7 @@ export function MemberDashboard() {
                 maxLength={120}
                 minLength={3}
                 required
-                placeholder="Titre de l’annonce"
+                placeholder={announcementCopy.titlePlaceholder}
                 className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400"
               />
               <textarea
@@ -396,17 +416,17 @@ export function MemberDashboard() {
                 maxLength={3000}
                 required
                 rows={3}
-                placeholder="Écrivez une information pour les membres du groupe…"
+                placeholder={announcementCopy.bodyPlaceholder}
                 className="w-full resize-y rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400"
               />
               <button type="submit" disabled={announcementSaving || announcementTitle.trim().length < 3 || !announcementBody.trim()} className="w-full rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
-                {announcementSaving ? "Publication…" : "Publier pour les membres"}
+                {announcementSaving ? announcementCopy.submitting : announcementCopy.submit}
               </button>
             </form>
           )}
           {announcementsError ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              Les annonces n’ont pas pu être chargées ou publiées : {announcementsError}
+              {announcementCopy.loadError} {announcementsError}
             </div>
           ) : announcements.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">
@@ -415,16 +435,16 @@ export function MemberDashboard() {
           ) : (
             <div className="space-y-2">
               {announcements.slice(0, 5).map((announcement) => {
-                const groupName = myTontines.find((group) => group.id === announcement.tontine_id)?.name ?? "Mon groupe";
+                const groupName = myTontines.find((group) => group.id === announcement.tontine_id)?.name ?? announcementCopy.groupFallback;
                 return (
                   <article key={announcement.id} className="rounded-2xl border border-slate-200 bg-white p-3.5">
                     <div className="mb-1.5 flex items-center justify-between gap-2">
                       <span className="truncate text-[10px] font-bold uppercase tracking-wide text-emerald-700">{groupName}</span>
-                      {announcement.pinned && <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">Épinglée</span>}
+                      {announcement.pinned && <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">{announcementCopy.pinned}</span>}
                     </div>
                     <h4 className="text-sm font-bold text-slate-900">{announcement.title}</h4>
                     <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600">{announcement.body}</p>
-                    <p className="mt-2 text-[10px] text-slate-400">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(announcement.created_at))}</p>
+                    <p className="mt-2 text-[10px] text-slate-400">{new Intl.DateTimeFormat(announcementCopy.dateLocale, { dateStyle: "medium" }).format(new Date(announcement.created_at))}</p>
                   </article>
                 );
               })}
