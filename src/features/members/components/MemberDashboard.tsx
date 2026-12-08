@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   CalendarDays,
   FileCheck2,
@@ -51,6 +51,10 @@ export function MemberDashboard() {
   const [tontinesError, setTontinesError] = useState("");
   const [announcements, setAnnouncements] = useState<GroupAnnouncement[]>([]);
   const [announcementsError, setAnnouncementsError] = useState("");
+  const [announcementTitle, setAnnouncementTitle] = useState("");
+  const [announcementBody, setAnnouncementBody] = useState("");
+  const [announcementTontineId, setAnnouncementTontineId] = useState("");
+  const [announcementSaving, setAnnouncementSaving] = useState(false);
 
   const loadMyTontines = useCallback(async () => {
     setTontinesLoading(true);
@@ -152,6 +156,36 @@ export function MemberDashboard() {
       setTontinesLoading(false);
     }
   }, []);
+
+  const publishableTontines = myTontines.filter((group) => group.role === "president" || group.role === "treasurer");
+  const selectedAnnouncementTontineId = announcementTontineId || publishableTontines[0]?.id || "";
+
+  const handlePublishAnnouncement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedAnnouncementTontineId || announcementTitle.trim().length < 3 || !announcementBody.trim()) return;
+    setAnnouncementSaving(true);
+    setAnnouncementsError("");
+    try {
+      const supabase = getSupabaseBrowserClient();
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
+      const { error } = await supabase.from("tontine_announcements").insert({
+        tontine_id: selectedAnnouncementTontineId,
+        author_id: auth.user.id,
+        title: announcementTitle.trim(),
+        body: announcementBody.trim(),
+      });
+      if (error) throw error;
+      setAnnouncementTitle("");
+      setAnnouncementBody("");
+      await loadMyTontines();
+    } catch (error) {
+      setAnnouncementsError(error instanceof Error ? error.message : "Impossible de publier cette annonce.");
+    } finally {
+      setAnnouncementSaving(false);
+    }
+  };
 
   useEffect(() => {
     void loadMyTontines();
@@ -334,9 +368,45 @@ export function MemberDashboard() {
             <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
             <Megaphone className="h-4 w-4 text-emerald-700" />
           </div>
+          {publishableTontines.length > 0 && (
+            <form onSubmit={handlePublishAnnouncement} className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3">
+              <p className="text-xs font-bold text-emerald-900">Publier une annonce</p>
+              <select
+                aria-label="Groupe concerné par l’annonce"
+                value={selectedAnnouncementTontineId}
+                onChange={(event) => setAnnouncementTontineId(event.target.value)}
+                className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-700"
+              >
+                {publishableTontines.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+              </select>
+              <input
+                aria-label="Titre de l’annonce"
+                value={announcementTitle}
+                onChange={(event) => setAnnouncementTitle(event.target.value)}
+                maxLength={120}
+                minLength={3}
+                required
+                placeholder="Titre de l’annonce"
+                className="w-full rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400"
+              />
+              <textarea
+                aria-label="Message de l’annonce"
+                value={announcementBody}
+                onChange={(event) => setAnnouncementBody(event.target.value)}
+                maxLength={3000}
+                required
+                rows={3}
+                placeholder="Écrivez une information pour les membres du groupe…"
+                className="w-full resize-y rounded-xl border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400"
+              />
+              <button type="submit" disabled={announcementSaving || announcementTitle.trim().length < 3 || !announcementBody.trim()} className="w-full rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                {announcementSaving ? "Publication…" : "Publier pour les membres"}
+              </button>
+            </form>
+          )}
           {announcementsError ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-              Les annonces n’ont pas pu être chargées : {announcementsError}
+              Les annonces n’ont pas pu être chargées ou publiées : {announcementsError}
             </div>
           ) : announcements.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">
