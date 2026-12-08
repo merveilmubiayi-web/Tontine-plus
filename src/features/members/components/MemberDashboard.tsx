@@ -6,6 +6,7 @@ import {
   FileCheck2,
   KeyRound,
   MessageSquareWarning,
+  Megaphone,
   PlusCircle,
   Users,
   RefreshCw,
@@ -18,6 +19,7 @@ type RotationSummary = { cycle_number: number; status: string; paid_turns: numbe
 type ContributionSummaryRow = { status: string; amount: number; currency: "CDF" | "USD"; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null };
 type MembershipIdRow = { tontine_id: string; role: DashboardTontine["role"] };
 type RotationTurnSummary = { id: string; status: string };
+type GroupAnnouncement = { id: string; tontine_id: string; title: string; body: string; pinned: boolean; created_at: string; expires_at: string | null };
 const moneyLabel = (amount: number, currencyCode: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
 const frequencyLabel: Record<string, string> = {
@@ -47,6 +49,8 @@ export function MemberDashboard() {
   const currency = useAppCurrency();
   const [tontinesLoading, setTontinesLoading] = useState(true);
   const [tontinesError, setTontinesError] = useState("");
+  const [announcements, setAnnouncements] = useState<GroupAnnouncement[]>([]);
+  const [announcementsError, setAnnouncementsError] = useState("");
 
   const loadMyTontines = useCallback(async () => {
     setTontinesLoading(true);
@@ -83,6 +87,27 @@ export function MemberDashboard() {
         })) as DashboardTontine[];
       }
       setMyTontines(groups);
+
+      // Group announcements are a secondary feed: never let its failure hide tontines.
+      setAnnouncementsError("");
+      if (tontineIds.length > 0) {
+        const { data: announcementData, error: announcementError } = await supabase
+          .from("tontine_announcements")
+          .select("id,tontine_id,title,body,pinned,created_at,expires_at")
+          .in("tontine_id", tontineIds)
+          .order("pinned", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(8);
+        if (announcementError) {
+          setAnnouncementsError(announcementError.message);
+          setAnnouncements([]);
+        } else {
+          const now = Date.now();
+          setAnnouncements(((announcementData ?? []) as GroupAnnouncement[]).filter((item) => !item.expires_at || new Date(item.expires_at).getTime() > now));
+        }
+      } else {
+        setAnnouncements([]);
+      }
 
       // Dashboard summaries are secondary: failures here must not hide the tontines.
       const { data: profile } = await supabase.from("profiles")
@@ -305,8 +330,36 @@ export function MemberDashboard() {
           </div>
         </div>
         <div className="space-y-3">
-          <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
-          <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">Les annonces de groupe seront affichées ici lorsqu’elles seront connectées à une table réelle.</div>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-bold text-slate-900">Annonces des groupes</h3>
+            <Megaphone className="h-4 w-4 text-emerald-700" />
+          </div>
+          {announcementsError ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              Les annonces n’ont pas pu être chargées : {announcementsError}
+            </div>
+          ) : announcements.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-4 text-xs text-slate-500">
+              Aucune annonce active dans vos groupes pour le moment.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {announcements.slice(0, 5).map((announcement) => {
+                const groupName = myTontines.find((group) => group.id === announcement.tontine_id)?.name ?? "Mon groupe";
+                return (
+                  <article key={announcement.id} className="rounded-2xl border border-slate-200 bg-white p-3.5">
+                    <div className="mb-1.5 flex items-center justify-between gap-2">
+                      <span className="truncate text-[10px] font-bold uppercase tracking-wide text-emerald-700">{groupName}</span>
+                      {announcement.pinned && <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800">Épinglée</span>}
+                    </div>
+                    <h4 className="text-sm font-bold text-slate-900">{announcement.title}</h4>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-relaxed text-slate-600">{announcement.body}</p>
+                    <p className="mt-2 text-[10px] text-slate-400">{new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" }).format(new Date(announcement.created_at))}</p>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
