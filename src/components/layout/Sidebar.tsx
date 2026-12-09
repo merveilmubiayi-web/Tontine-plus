@@ -158,6 +158,10 @@ export function Sidebar() {
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-800 bg-emerald-900/70 p-2.5">
           <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{profileName}</p><p className="truncate text-[10px] text-emerald-300">Compte connecté</p></div>
         </div>
+        <button type="button" onClick={() => router.push("/securite/mfa")} className="flex w-full items-center gap-2 rounded-xl border border-emerald-700/70 bg-emerald-900/60 px-3 py-2.5 text-left text-xs font-bold text-emerald-100 transition-colors hover:bg-emerald-800">
+          <LockKeyhole className="h-4 w-4 text-amber-300" />
+          {language === "ln" ? "Bobateli ya compte" : language === "sw" ? "Usalama wa akaunti" : "Sécurité du compte"}
+        </button>
         <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => navigate("membre", "tontines")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
         <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">
           <LogOut className="h-4 w-4" />
