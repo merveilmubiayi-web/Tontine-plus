@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Smartphone } from "lucide-react";
-import type { AppLanguage } from "../../../lib/preferences";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 const messages = {
@@ -41,9 +41,18 @@ export function VerificationForm() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    setLanguage(saved === "ln" || saved === "sw" ? saved : "fr");
+    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    setLanguage(next);
+    observeLanguageChanges();
+    applyLanguageToDocument(next);
+    const onLanguageChange = (event: Event) => {
+      const value = (event as CustomEvent<AppLanguage>).detail;
+      setLanguage(value === "ln" || value === "sw" ? value : "fr");
+    };
+    window.addEventListener("tontine:language-change", onLanguageChange);
     const queryPhone = new URLSearchParams(window.location.search).get("phone");
     if (queryPhone) setPhone(queryPhone);
+    return () => window.removeEventListener("tontine:language-change", onLanguageChange);
   }, []);
 
   const t = messages[language];
