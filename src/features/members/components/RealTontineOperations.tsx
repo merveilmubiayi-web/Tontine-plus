@@ -431,14 +431,9 @@ export function BureauWorkspaceView({ view }: { view: string }) {
   const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{
-      const {userId}=await loadMyGroups();
+      const {groups:allGroups}=await loadMyGroups();
       const supabase=getSupabaseBrowserClient();
-      const {data:memberships,error:membershipError}=await supabase.from("tontine_members")
-        .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
-        .eq("user_id",userId).eq("status","active").in("role",["president","treasurer"]);
-      if(membershipError)throw membershipError;
-      const membershipRows = (memberships ?? []) as unknown as { role: Group["role"]; tontine: GroupRecord | null }[];
-      const mine = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
+      const mine = allGroups.filter((group) => group.role === "president" || group.role === "treasurer");
       setGroups(mine);
       if(mine.length){
         const {data,error:queryError}=await supabase.from("contributions")
