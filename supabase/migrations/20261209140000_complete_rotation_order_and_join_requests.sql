@@ -72,7 +72,7 @@ begin
 
   v_member_order := coalesce(nullif(p_member_order, '{}'::uuid[]), v_active_ids);
   if cardinality(v_member_order) <> v_count
-     or (select count(distinct member_id) from unnest(v_member_order) as member_id) <> v_count
+     or (select count(distinct member_id) from unnest(v_member_order) as requested(member_id)) <> v_count
      or exists(select 1 from unnest(v_member_order) requested(member_id)
                where not (requested.member_id = any(v_active_ids))) then
     raise exception 'L’ordre doit contenir chaque membre actif une seule fois';
