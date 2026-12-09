@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { swahiliDictionary } from "../i18n/sw";
+import { kikongoDictionary, tshilubaDictionary } from "../i18n/rdc-national-languages";
 
-export type AppLanguage = "fr" | "ln" | "sw";
+export type AppLanguage = "fr" | "ln" | "sw" | "lua" | "kg";
 export type AppCurrency = "CDF" | "USD";
 export const DEFAULT_CDF_PER_USD = 2850;
 
@@ -894,13 +895,15 @@ Object.assign(dictionary, {
   "8 caractères minimum": "Bilembo ata 8"
 });
 
-const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
-const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
+const languageDictionaries: Record<AppLanguage, Record<string, string>> = { fr: {}, ln: dictionary, sw: swahiliDictionary, lua: tshilubaDictionary, kg: kikongoDictionary };
+const reverseLanguageDictionaries: Record<AppLanguage, Record<string, string>> = Object.fromEntries(
+  Object.entries(languageDictionaries).map(([language, map]) => [language, Object.fromEntries(Object.entries(map).map(([french, translated]) => [translated, french]))]),
+) as Record<AppLanguage, Record<string, string>>;
 const getLanguage = (): AppLanguage => {
   const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null;
-  return saved === "ln" || saved === "sw" ? saved : "fr";
+  return saved === "ln" || saved === "sw" || saved === "lua" || saved === "kg" ? saved : "fr";
 };
-const getCurrency = (): AppCurrency => "CDF";
+const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
 
 function replaceWithDictionary(value: string, map: Record<string, string>) {
   if (!value.trim()) return value;
@@ -928,10 +931,10 @@ function replaceWithDictionary(value: string, map: Record<string, string>) {
 
 export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = language === "fr" ? "ln" : "fr") {
   if (!value.trim()) return value;
-  const sourceMap = sourceLanguage === "ln" ? reverseDictionary : sourceLanguage === "sw" ? reverseSwahiliDictionary : null;
-  const frenchValue = sourceMap ? replaceWithDictionary(value, sourceMap) : value;
-  const targetMap = language === "ln" ? dictionary : language === "sw" ? swahiliDictionary : null;
-  return targetMap ? replaceWithDictionary(frenchValue, targetMap) : frenchValue;
+  const sourceMap = reverseLanguageDictionaries[sourceLanguage];
+  const frenchValue = sourceLanguage === "fr" ? value : replaceWithDictionary(value, sourceMap);
+  const targetMap = languageDictionaries[language];
+  return language === "fr" ? frenchValue : replaceWithDictionary(frenchValue, targetMap);
 }
 
 function translateAttributes(root: ParentNode, language: AppLanguage, sourceLanguage: AppLanguage = "fr") {
@@ -949,7 +952,7 @@ function translateAttributes(root: ParentNode, language: AppLanguage, sourceLang
 
 export function applyLanguageToDocument(language: AppLanguage) {
   if (typeof document === "undefined") return;
-  const previousLanguage = (["ln", "sw"].includes(document.documentElement.lang) ? document.documentElement.lang : "fr") as AppLanguage;
+  const previousLanguage = (["ln", "sw", "lua", "kg"].includes(document.documentElement.lang) ? document.documentElement.lang : "fr") as AppLanguage;
   document.documentElement.lang = language;
   const frenchTitle = previousLanguage === "fr" ? document.title : translateText(document.title, "fr", previousLanguage);
   document.title = translateText(frenchTitle, language);
@@ -1011,7 +1014,11 @@ export function observeLanguageChanges() {
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
-  void currency;
+  if (!Number.isFinite(amountCdf)) return currency === "USD" ? "0,00 USD" : "0 CDF";
+  if (currency === "USD") {
+    const amountUsd = amountCdf / DEFAULT_CDF_PER_USD;
+    return `${amountUsd.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+  }
   return `${amountCdf.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} CDF`;
 }
 
@@ -1021,7 +1028,7 @@ export function useAppLanguage() {
     setLanguage(getLanguage());
     const update = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
+      setLanguage(detail === "ln" || detail === "sw" || detail === "lua" || detail === "kg" ? detail : "fr");
     };
     window.addEventListener("tontine:language-change", update);
     return () => window.removeEventListener("tontine:language-change", update);
@@ -1033,7 +1040,7 @@ export function useAppCurrency() {
   const [currency, setCurrency] = useState<AppCurrency>("CDF");
   useEffect(() => {
     setCurrency(getCurrency());
-    const update = () => setCurrency("CDF");
+    const update = (event: Event) => setCurrency((event as CustomEvent<AppCurrency>).detail === "USD" ? "USD" : "CDF");
     window.addEventListener("tontine:currency-change", update);
     return () => window.removeEventListener("tontine:currency-change", update);
   }, []);
@@ -1042,7 +1049,6 @@ export function useAppCurrency() {
 
 export function setAppCurrency(currency: AppCurrency) {
   if (typeof window === "undefined") return;
-  void currency;
-  window.localStorage.setItem("tontine-currency", "CDF");
-  window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: "CDF" }));
+  window.localStorage.setItem("tontine-currency", currency);
+  window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: currency }));
 }
