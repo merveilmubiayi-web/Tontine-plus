@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, Menu } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
-import { applyLanguageToDocument, observeLanguageChanges, setAppCurrency, type AppCurrency, type AppLanguage } from "../../lib/preferences";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../lib/preferences";
 
 declare global {
   interface Window {
@@ -29,7 +29,6 @@ export function Header() {
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
   const [language, setLanguage] = useState<AppLanguage>("fr");
-  const [currency, setCurrency] = useState<AppCurrency>("CDF");
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -83,7 +82,6 @@ export function Header() {
       const detail = (event as CustomEvent<AppLanguage>).detail;
       setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
     };
-    const onCurrencyChange = () => setCurrency("CDF");
     const onNotificationsUpdated = () => { void loadNotifications(); };
 
     const savedLanguage = window.localStorage.getItem("tontine-language");
@@ -96,7 +94,6 @@ export function Header() {
 
     window.addEventListener("tontine:navigation-change", onNavigation);
     window.addEventListener("tontine:language-change", onLanguageChange);
-    window.addEventListener("tontine:currency-change", onCurrencyChange);
     window.addEventListener("tontine:notifications-updated", onNotificationsUpdated);
 
     const { data: authListener } = supabase.auth.onAuthStateChange(() => {
@@ -108,7 +105,6 @@ export function Header() {
       mounted = false;
       window.removeEventListener("tontine:navigation-change", onNavigation);
       window.removeEventListener("tontine:language-change", onLanguageChange);
-      window.removeEventListener("tontine:currency-change", onCurrencyChange);
       window.removeEventListener("tontine:notifications-updated", onNotificationsUpdated);
       authListener.subscription.unsubscribe();
       if (notificationsChannel) void supabase.removeChannel(notificationsChannel);
