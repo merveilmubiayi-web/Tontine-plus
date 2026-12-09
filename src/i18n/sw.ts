@@ -588,3 +588,29 @@ Object.assign(swahiliDictionary, {
   "Le président a fixé le taux de 1 USD à": "Mwenyekiti ameweka kiwango cha 1 USD kuwa",
   "Décaissement du tour": "Malipo ya zamu"
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Demande acceptée": "Ombi limekubaliwa",
+  "Double validation obligatoire": "Uthibitisho wa mara mbili unahitajika",
+  "Recettes Confirmées (Encaissées)": "Michango iliyothibitishwa (imepokelewa)",
+  "Recettes Déclarées (Non confirmées)": "Michango iliyowasilishwa (bado haijathibitishwa)",
+  "Déclarations à vérifier (Justificatifs)": "Michango ya kukagua (uthibitisho)",
+  "Impossible de charger vos tontines. Réessayer": "Imeshindikana kupakia tontine zako. Jaribu tena",
+  "Impossible de charger vos tontines. Réessayer.": "Imeshindikana kupakia tontine zako. Jaribu tena.",
+  "Une nouvelle annonce a été publiée dans votre tontine.": "Tangazo jipya limechapishwa kwenye tontine yako.",
+  "Votre demande pour rejoindre la tontine a été acceptée.": "Ombi lako la kujiunga na tontine limekubaliwa.",
+  "Votre demande pour rejoindre la tontine a été refusée.": "Ombi lako la kujiunga na tontine limekataliwa.",
+  "Votre cotisation a été confirmée.": "Mchango wako umethibitishwa.",
+  "Votre cotisation a été rejetée.": "Mchango wako umekataliwa.",
+  "Cotisation à vérifier": "Mchango wa kukagua",
+  "Nouveau tour actif": "Zamu mpya imeanza",
+  "Tour payé": "Zamu imelipwa",
+  "Taux USD/CDF modifié": "Kiwango cha USD/CDF kimebadilishwa",
+  "Entrez le numéro international utilisé lors de l’inscription.": "Weka nambari ya kimataifa uliyotumia wakati wa usajili.",
+  "Le code doit contenir exactement 6 chiffres.": "Msimbo lazima uwe na tarakimu 6 kamili.",
+  "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.": "Msimbo umekubaliwa, lakini kipindi hakijaundwa. Jaribu kuingia.",
+  "Impossible de vérifier ce code.": "Haiwezekani kuthibitisha msimbo huu.",
+  "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.": "Msimbo mpya wa SMS umeombwa. Subiri muda wa kuzuia barua taka kabla ya ombi lingine.",
+  "Impossible de renvoyer le code.": "Haiwezekani kutuma msimbo tena."
+});
