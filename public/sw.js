@@ -1,4 +1,4 @@
-const CACHE_NAME = "tontine-plus-static-v1";
+const CACHE_NAME = "tontine-plus-static-v2";
 const STATIC_ASSETS = ["/offline.html", "/icons/icon-192.svg", "/icons/icon-512.svg"];
 
 self.addEventListener("install", (event) => {
