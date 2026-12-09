@@ -50,3 +50,11 @@ test("Tshiluba et Kikongo sont pris en charge dans les deux sens", () => {
   assert.equal(translateText("Kota", "fr", "kg"), "Se connecter");
   assert.equal(translateText("Kuingila", "fr", "lua"), "Se connecter");
 });
+
+
+test("les erreurs de vérification et notifications sont traduites dans les cinq langues", () => {
+  for (const language of ["ln", "sw", "lua", "kg"] as const) {
+    assert.notEqual(translateText("Vérifiez votre numéro", language), "Vérifiez votre numéro");
+    assert.notEqual(translateText("Cotisation à vérifier", language), "Cotisation à vérifier");
+  }
+});
