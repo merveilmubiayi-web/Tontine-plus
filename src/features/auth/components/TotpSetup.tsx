@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, LoaderCircle, Mail, ShieldCheck } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 
 export function TotpSetup() {
   const [loading, setLoading] = useState(true);
@@ -19,6 +20,10 @@ export function TotpSetup() {
   const [verified, setVerified] = useState(false);
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("tontine-language");
+    const language: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    observeLanguageChanges();
+    applyLanguageToDocument(language);
     let active = true;
     void (async () => {
       try {
