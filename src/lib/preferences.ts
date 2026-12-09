@@ -881,6 +881,7 @@ Object.assign(dictionary, {
 
 Object.assign(dictionary, {
   "Tableau de bord": "Etanda ya botali",
+  "Mes tontines": "Ba tontine na ngai",
   "Supervision & Statistiques": "Bolandi mpe mituya"
 });
 
