@@ -921,9 +921,11 @@ Object.assign(dictionary, {
 });
 
 const languageDictionaries: Record<AppLanguage, Record<string, string>> = { fr: {}, ln: dictionary, sw: swahiliDictionary, lua: tshilubaDictionary, kg: kikongoDictionary };
-const reverseLanguageDictionaries: Record<AppLanguage, Record<string, string>> = Object.fromEntries(
-  Object.entries(languageDictionaries).map(([language, map]) => [language, Object.fromEntries(Object.entries(map).map(([french, translated]) => [translated, french]))]),
-) as Record<AppLanguage, Record<string, string>>;
+function getReverseLanguageDictionary(language: AppLanguage): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(languageDictionaries[language]).map(([french, translated]) => [translated, french]),
+  );
+}
 const getLanguage = (): AppLanguage => {
   const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null;
   return saved === "ln" || saved === "sw" || saved === "lua" || saved === "kg" ? saved : "fr";
@@ -956,7 +958,7 @@ function replaceWithDictionary(value: string, map: Record<string, string>) {
 
 export function translateText(value: string, language: AppLanguage, sourceLanguage: AppLanguage = language === "fr" ? "ln" : "fr") {
   if (!value.trim()) return value;
-  const sourceMap = reverseLanguageDictionaries[sourceLanguage];
+  const sourceMap = getReverseLanguageDictionary(sourceLanguage);
   const frenchValue = sourceLanguage === "fr" ? value : replaceWithDictionary(value, sourceMap);
   const targetMap = languageDictionaries[language];
   return language === "fr" ? frenchValue : replaceWithDictionary(frenchValue, targetMap);
