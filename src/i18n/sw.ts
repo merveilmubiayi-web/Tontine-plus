@@ -27,7 +27,7 @@ export const swahiliDictionary: Record<string, string> = {
   "Afficher le mot de passe":"Onyesha nenosiri",
   "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.":"Kuingia kwa mfano: uthibitishaji utawezeshwa seva itakapounganishwa.",
   "Inscription de démonstration : aucun compte réel n'a été créé.":"Usajili wa mfano: akaunti halisi haijaundwa."
-});
+};
 
 Object.assign(swahiliDictionary, {
   "Vérification sécurisée des autorisations…": "Inakagua ruhusa za ufikiaji kwa usalama…",
@@ -162,7 +162,7 @@ Object.assign(swahiliDictionary, {
   "Il faut au moins deux membres actifs": "Lazima kuwe na angalau wanachama hai wawili",
   "Le décaissement est bloqué : toutes les cotisations doivent être confirmées": "Malipo yamezuiwa: michango yote lazima ithibitishwe",
   "Une référence de décaissement est obligatoire.": "Rejea ya malipo ni lazima."
-};
+});
 
 Object.assign(swahiliDictionary, {
   "Choisir l’ordre des bénéficiaires": "Chagua mpangilio wa wanufaika",
