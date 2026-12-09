@@ -1,6 +1,6 @@
 "use client";
 
-import { applyLanguageToDocument, setAppCurrency, type AppCurrency, type AppLanguage } from "../lib/preferences";
+import { applyLanguageToDocument, observeLanguageChanges, setAppCurrency, type AppCurrency, type AppLanguage } from "../lib/preferences";
 
 type Space = "membre" | "bureau" | "admin";
 
@@ -70,6 +70,7 @@ window.initializeTontineLegacy = () => {
   const savedLanguage = window.localStorage.getItem("tontine-language");
   const language: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr";
   const currency: AppCurrency = window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
+  observeLanguageChanges();
   applyLanguageToDocument(language);
   setAppCurrency(currency);
 };
