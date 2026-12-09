@@ -879,6 +879,11 @@ Object.assign(dictionary, {
   "Une nouvelle annonce a été publiée dans votre tontine.": "Nsango ya sika ebimisami na tontine na yo."
 });
 
+Object.assign(dictionary, {
+  "Tableau de bord": "Etanda ya botali",
+  "Supervision & Statistiques": "Bolandi mpe mituya"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
