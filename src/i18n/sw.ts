@@ -536,3 +536,22 @@ Object.assign(swahiliDictionary, {
   "Comprendre les 5 statuts d'une cotisation": "Elewa hali 5 za mchango",
   "Français · Lingala · Kiswahili · CDF": "Français · Lingala · Swahili · CDF"
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Nouvelle demande d’adhésion": "Ombi jipya la kujiunga",
+  "Une personne souhaite rejoindre votre tontine.": "Mtu anataka kujiunga na tontine yako.",
+  "Votre demande pour rejoindre la tontine a été acceptée.": "Ombi lako la kujiunga na tontine limekubaliwa.",
+  "Votre demande pour rejoindre la tontine a été refusée.": "Ombi lako la kujiunga na tontine limekataliwa.",
+  "Demande refusée": "Ombi limekataliwa",
+  "Nouvelle cotisation déclarée": "Mchango mpya umewasilishwa",
+  "Une cotisation attend votre validation.": "Mchango unasubiri uthibitisho wako.",
+  "Cotisation confirmée": "Mchango umethibitishwa",
+  "Votre cotisation a été confirmée.": "Mchango wako umethibitishwa.",
+  "Cotisation rejetée": "Mchango umekataliwa",
+  "Votre cotisation a été rejetée.": "Mchango wako umekataliwa.",
+  "Nouvelle réclamation": "Malalamiko mapya",
+  "Votre réclamation a été mise à jour.": "Malalamiko yako yamesasishwa.",
+  "Nouvelle annonce": "Tangazo jipya",
+  "Une nouvelle annonce a été publiée dans votre tontine.": "Tangazo jipya limechapishwa kwenye tontine yako."
+});
