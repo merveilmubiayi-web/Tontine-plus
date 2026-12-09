@@ -393,3 +393,16 @@ Object.assign(kikongoDictionary, {
   "Code invitation":"Code ya kubinga", "Devise :":"Mbongo :", "Fermer le menu":"Fungisa menu",
   "Notifications réelles":"Nsangu ya kieleka", "Aucune notification enregistrée.":"Nsangu mosi ve me sonama."
 });
+
+Object.assign(tshilubaDictionary, {
+  "Numéro ou mot de passe incorrect.":"Nomba wa telefone anyi mfunu wa kuingila kayi wa solo.",
+  "Votre numéro n’est pas encore vérifié. Terminez la vérification par SMS.":"Nomba wa telefone wenu kayi wakankamikibue. Kumikisha bondimi ne SMS.",
+  "Trop de tentatives. Patientez avant de demander un nouveau code.":"Momekano mivule. Lindila kumpala kua kulomba code mupya.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Mfunu wa kuingila udi ne bilembo ata 8."
+});
+Object.assign(kikongoDictionary, {
+  "Numéro ou mot de passe incorrect.":"Nimero to mfunu ya kukota kele ve ya kieleka.",
+  "Votre numéro n’est pas encore vérifié. Terminez la vérification par SMS.":"Nimero na nge me kindisama ntete ve. Manisa kukindisa na SMS.",
+  "Trop de tentatives. Patientez avant de demander un nouveau code.":"Meka mingi mingi. Vanda ntete fioti tekila lomba code ya mpa.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Mfunu ya kukota fweti vanda ti bilembo 8 to kuluta."
+});
