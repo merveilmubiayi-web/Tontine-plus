@@ -495,3 +495,21 @@ Object.assign(swahiliDictionary, {
   "Demande acceptée : le membre a été ajouté à la tontine.": "Ombi limekubaliwa: mwanachama ameongezwa kwenye tontine.",
   "Demande d’adhésion refusée.": "Ombi la kujiunga limekataliwa."
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Connexion | TONTINE PLUS": "Ingia | TONTINE PLUS",
+  "Inscription | TONTINE PLUS": "Usajili | TONTINE PLUS",
+  "Récupération du mot de passe | TONTINE PLUS": "Urejeshaji wa nenosiri | TONTINE PLUS",
+  "Paramètres | TONTINE PLUS": "Mipangilio | TONTINE PLUS",
+  "Authentification renforcée | TONTINE PLUS": "Uthibitishaji ulioimarishwa | TONTINE PLUS",
+  "Vérification du compte | TONTINE PLUS": "Uthibitishaji wa akaunti | TONTINE PLUS",
+  "Vérification en deux étapes | TONTINE PLUS": "Uthibitishaji wa hatua mbili | TONTINE PLUS",
+  "Déclarer une cotisation": "Wasilisha mchango",
+  "Calendrier des échéances": "Kalenda ya tarehe za malipo",
+  "Supervision plateforme": "Usimamizi wa jukwaa",
+  "Supervision Plateforme": "Usimamizi wa jukwaa",
+  "Annonces & réclamations": "Matangazo na malalamiko",
+  "Mes tontines": "Tontine zangu",
+  "Échéances & Tours": "Tarehe za malipo na zamu"
+});
