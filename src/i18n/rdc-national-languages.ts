@@ -377,6 +377,6 @@ Object.assign(kikongoDictionary, {
   "Refusée avec motif.":"Boya ti ntendula.","Échéance dépassée.":"Kilumbu ya kufuta me luta.","Déclarer cotisation":"Tuba kufuta",
   "Réclamation":"Lombilu","Voir tout":"Tala yonso","Annonces des groupes":"Nsangu ya bimvuka","Mes tontines et groupes":"Tontine ye bimvuka yame",
   "Notifications":"Nsangu","Demande acceptée":"Lomba ndimama","Demande refusée":"Lomba me boyama",
-  "Votre cotisation a été confirmed.":"Kufuta na nge ndimami.","Votre cotisation a été rejetée.":"Kufuta na nge me boyama.",
+  "Votre cotisation a été confirmée.":"Kufuta na nge ndimami.","Votre cotisation a été rejetée.":"Kufuta na nge me boyama.",
   "Une nouvelle annonce a été publiée dans votre tontine.":"Nsangu ya mpa me basika mu tontine na nge."
 });
