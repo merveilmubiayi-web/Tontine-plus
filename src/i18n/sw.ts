@@ -513,3 +513,26 @@ Object.assign(swahiliDictionary, {
   "Mes tontines": "Tontine zangu",
   "Échéances & Tours": "Tarehe za malipo na zamu"
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Gestion réelle des tontines": "Usimamizi halisi wa tontine",
+  "Données lues et modifiées dans Supabase, selon votre rôle dans chaque groupe.": "Data husomwa na kubadilishwa katika Supabase kulingana na jukumu lako katika kila kikundi.",
+  "Une réponse d’au moins 5 caractères est obligatoire pour clôturer la réclamation.": "Jibu lenye angalau herufi 5 linahitajika ili kufunga malalamiko.",
+  "Réclamation prise en charge.": "Malalamiko yamechukuliwa kushughulikiwa.",
+  "Réponse envoyée au membre et réclamation clôturée.": "Jibu limetumwa kwa mwanachama na malalamiko yamefungwa.",
+  "Paiement externe": "Malipo ya nje",
+  "Sans référence": "Hakuna rejea",
+  "Référence :": "Rejea :",
+  "Écriture comptable": "Rekodi ya uhasibu",
+  "Enregistrement…": "Inahifadhi…",
+  "Aucune tontine où vous êtes président ou trésorier.": "Huna nafasi ya mwenyekiti au mweka hazina katika tontine yoyote.",
+  "Vous devez d’abord rejoindre une tontine active.": "Lazima kwanza ujiunge na tontine hai.",
+  "Montant attendu": "Kiasi kinachotarajiwa",
+  "Déclarer une cotisation": "Wasilisha mchango",
+  "Déclarations à vérifier": "Taarifa za kukaguliwa",
+  "Une cotisation en attente n'est": "Mchango unaosubiri",
+  "affichée comme de l'argent déjà confirmé.": "hauhesabiwi kuwa fedha zilizothibitishwa tayari.",
+  "Comprendre les 5 statuts d'une cotisation": "Elewa hali 5 za mchango",
+  "Français · Lingala · Kiswahili · CDF": "Français · Lingala · Swahili · CDF"
+});
