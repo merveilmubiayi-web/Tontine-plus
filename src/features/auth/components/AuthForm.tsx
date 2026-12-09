@@ -49,7 +49,6 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
     setLanguage(next);
     observeLanguageChanges();
-    applyLanguageToDocument(next);
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<AppLanguage>).detail;
       setLanguage(value === "ln" || value === "sw" ? value : "fr");
@@ -58,14 +57,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     return () => window.removeEventListener("tontine:language-change", onLanguageChange);
   }, []);
 
+  useEffect(() => {
+    applyLanguageToDocument(language);
+  }, [language]);
+
   const lingala = language === "ln";
   const swahili = language === "sw";
   const t = (fr: string, ln: string, sw: string = fr) => swahili ? sw : lingala ? ln : fr;
   const changeLanguage = (next: AppLanguage) => {
-    setLanguage(next);
     window.localStorage.setItem("tontine-language", next);
-    applyLanguageToDocument(next);
-    window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: next }));
+    setLanguage(next);
   };
   const authCopy = {
     login: { eyebrow: t("Bon retour", "Boyei malamu lisusu", "Karibu tena"), title: t("Connectez-vous", "Kota na compte", "Ingia kwenye akaunti"), description: t("Retrouvez vos groupes, cotisations et échéances.", "Zwa lisusu bituluku, mbongo ya lisungi mpe mikolo ya kofuta.", "Fikia vikundi vyako, michango na tarehe za malipo."), action: t("Se connecter", "Kokota", "Ingia") },
