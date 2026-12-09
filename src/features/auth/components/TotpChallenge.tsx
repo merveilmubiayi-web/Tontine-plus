@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 
 export function TotpChallenge() {
   const router = useRouter();
@@ -14,6 +15,10 @@ export function TotpChallenge() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    const saved = window.localStorage.getItem("tontine-language");
+    const language: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    observeLanguageChanges();
+    applyLanguageToDocument(language);
     let active = true;
     const initialize = async () => {
       try {
