@@ -199,7 +199,7 @@ export function MemberScheduleView() {
       const rotationRows: Rotation[] = [];
       for (const group of mine.filter((g) => g.type === "rotative")) {
         const { data, error: rotationError } = await supabase.from("tontine_rotations")
-          .select("id,tontine_id,cycle_number,status,current_turn_id,started_at,turns:tontine_rotation_turns(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
+          .select("id,tontine_id,cycle_number,status,current_turn_id,started_at,turns:tontine_rotation_turns!tontine_rotation_turns_rotation_id_fkey(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
           .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
         if (rotationError) throw rotationError;
         if (!data) continue;
@@ -304,7 +304,7 @@ export function MemberCommunityView() {
       if (!mine.length) { setMembers([]); setClaims([]); return; }
       const supabase = getSupabaseBrowserClient();
       const [memberResult, claimResult] = await Promise.all([
-        supabase.from("tontine_members").select("tontine_id,user_id,role,profile:profiles(display_name),tontine:tontines(name)")
+        supabase.from("tontine_members").select("tontine_id,user_id,role,profile:profiles!join_requests_user_id_fkey(display_name),tontine:tontines(name)")
           .in("tontine_id", mine.map((group) => group.id)).eq("status", "active"),
         supabase.from("tontine_claims").select("id,tontine_id,subject,message,status,resolution,created_at,tontine:tontines(name)")
           .order("created_at", { ascending: false }).limit(100),
@@ -389,7 +389,7 @@ export function BureauWorkspaceView({ view }: { view: string }) {
       setGroups(mine);setRateInputs((old)=>Object.fromEntries(mine.map((g)=>[g.id,old[g.id]??String(g.exchange_rate_cdf_per_usd??2850)])));
       if(mine.length){
         const {data,error:queryError}=await supabase.from("contributions")
-          .select("id,tontine_id,user_id,amount,currency,status,declared_at,proof_path,payment_method,payment_reference,period_label,rejection_reason,tontine:tontines(name),member:profiles(display_name)")
+          .select("id,tontine_id,user_id,amount,currency,status,declared_at,proof_path,payment_method,payment_reference,period_label,rejection_reason,tontine:tontines(name),member:profiles!contributions_user_id_fkey(display_name)")
           .in("tontine_id",mine.map((g)=>g.id)).eq("status","declared").order("declared_at",{ascending:true});
         if(queryError)throw queryError;
         const rows = (data ?? []) as unknown as ContributionRow[];
@@ -411,7 +411,7 @@ export function BureauWorkspaceView({ view }: { view: string }) {
         if (historyError) throw historyError;
         setRateHistory((history ?? []) as unknown as RateHistoryRow[]);
         const { data: claimRows, error: claimsError } = await supabase.from("tontine_claims")
-          .select("id,tontine_id,user_id,subject,message,status,resolution,created_at,member:profiles(display_name),tontine:tontines(name)")
+          .select("id,tontine_id,user_id,subject,message,status,resolution,created_at,member:profiles!tontine_claims_user_id_fkey(display_name),tontine:tontines(name)")
           .in("tontine_id", mine.map((g) => g.id)).in("status", ["open","in_review"]).order("created_at", { ascending: true });
         if (claimsError) throw claimsError;
         setClaims((claimRows ?? []) as unknown as ClaimRow[]);
