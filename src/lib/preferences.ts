@@ -1082,3 +1082,8 @@ Object.assign(dictionary, {
   "Impossible de charger vos tontines. Réessayer": "Ekoki te kolongola ba tontine na yo. Meká lisusu",
   "Impossible de charger vos tontines. Réessayer.": "Ekoki te kolongola ba tontine na yo. Meká lisusu."
 });
+
+Object.assign(dictionary, {
+  "La déconnexion a échoué. Réessayez.":"Kobima elongi te. Meka lisusu.",
+  "Déconnexion...":"Kobima...", "Espaces de la plateforme":"Bisika ya plateforme"
+});
