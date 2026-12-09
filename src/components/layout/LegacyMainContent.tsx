@@ -26,7 +26,6 @@ export function LegacyMainContent() {
       if (detail?.view) setView(detail.view);
     };
     window.addEventListener("tontine:navigation-change", onNavigation);
-    // Initialize only after the navigation listener is ready.
     window.initializeTontineLegacy?.();
     return () => window.removeEventListener("tontine:navigation-change", onNavigation);
   }, []);
@@ -47,7 +46,9 @@ export function LegacyMainContent() {
         <section id="view-bureau-community" className={view === "bureau-community" ? "block" : "hidden"}><BureauWorkspaceView /></section>
       </div>
       <div id="space-admin" className={space === "admin" ? "space-y-6" : "hidden"}>
-        <section id="view-admin-overview" className={view.startsWith("admin-") ? "block" : "hidden"}><AdminWorkspaceView /></section>
+        <section id="view-admin-overview" className={view.startsWith("admin-") ? "block" : "hidden"}>
+          <AdminWorkspaceView view={view as Extract<View, `admin-${string}`>} />
+        </section>
       </div>
     </main>
   );
