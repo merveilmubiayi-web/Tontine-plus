@@ -22,8 +22,16 @@ test("l'inscription refuse une confirmation de mot de passe différente", async 
 });
 
 test("le formulaire d'inscription traduit ses libellés en lingala", async ({ page }) => {
+  page.on("pageerror", (error) => console.log("AUTH_PAGE_ERROR", error.message));
   await page.goto("/inscription");
-  await page.getByRole("button", { name: "Lingala" }).click();
+  const languageButton = page.getByRole("button", { name: "Lingala" });
+  const hit = await languageButton.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return { button: element.outerHTML, hit: top?.outerHTML ?? null, pointerEvents: getComputedStyle(element).pointerEvents };
+  });
+  console.log("LINGALA_BUTTON_HIT", JSON.stringify(hit));
+  await languageButton.click({ timeout: 5000 });
   await expect(page.getByRole("heading", { name: "Kosala compte" })).toBeVisible();
   await expect(page.getByText("Numéro ya telefone", { exact: true })).toBeVisible();
   await expect(page.getByText("Kondimisa mot de passe")).toBeVisible();
