@@ -58,3 +58,21 @@ test("les erreurs de vérification et notifications sont traduites dans les cinq
     assert.notEqual(translateText("Cotisation à vérifier", language), "Cotisation à vérifier");
   }
 });
+
+
+test("les notifications métier et les erreurs de chargement sont traduites dans les cinq langues", () => {
+  for (const language of ["ln", "sw", "lua", "kg"] as const) {
+    assert.notEqual(translateText("Demande acceptée", language), "Demande acceptée");
+    assert.notEqual(translateText("Votre demande pour rejoindre la tontine a été acceptée.", language), "Votre demande pour rejoindre la tontine a été acceptée.");
+    assert.notEqual(translateText("Votre cotisation a été confirmée.", language), "Votre cotisation a été confirmée.");
+    assert.notEqual(translateText("Impossible de charger vos tontines. Réessayer", language), "Impossible de charger vos tontines. Réessayer");
+  }
+});
+
+test("les messages de vérification sont traduits dans les cinq langues", () => {
+  for (const language of ["ln", "sw", "lua", "kg"] as const) {
+    assert.notEqual(translateText("Entrez le numéro international utilisé lors de l’inscription.", language), "Entrez le numéro international utilisé lors de l’inscription.");
+    assert.notEqual(translateText("Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.", language), "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.");
+    assert.notEqual(translateText("Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.", language), "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.");
+  }
+});
