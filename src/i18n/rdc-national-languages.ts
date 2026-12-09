@@ -294,3 +294,15 @@ Object.assign(kikongoDictionary, {
   "Une nouvelle annonce a été publiée dans votre tontine.":"Nsangu ya mpa me basika mu tontine na nge.",
   "Impossible de charger vos tontines. Réessayer":"Kukoka ve kutula tontine na nge. Meleka diaka."
 });
+
+
+Object.assign(tshilubaDictionary, {
+  "Entrez le numéro international utilisé lors de l’inscription.":"Koma numéro wa international wakosalelanga tango wa kokoma.",
+  "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.":"Code wandimami, kasi session kayi mufukibwe. Edibisha kuingila.",
+  "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.":"Code mupya wa SMS ulombibwe. Lindila tshikondo tshia kulonda kumpala kua kulomba diaka."
+});
+Object.assign(kikongoDictionary, {
+  "Entrez le numéro international utilisé lors de l’inscription.":"Tula nimero ya nsi yonso yina nge sadilaka ntangu ya kusonama.",
+  "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.":"Code ndimami, kansi session me salama ve. Meleka kukota diaka.",
+  "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.":"Code ya mpa ya SMS lombama. Vanda ntete fioti tekila lomba diaka."
+});
