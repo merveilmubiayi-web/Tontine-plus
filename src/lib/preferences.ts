@@ -481,6 +481,52 @@ Object.assign(dictionary, {
   "Une référence de décaissement est obligatoire.": "Référence ya kobimisa mbongo esengeli."
 });
 
+
+Object.assign(dictionary, {
+  "Choisir l’ordre des bénéficiaires": "Kopona molongo ya bato bakozwa mbongo",
+  "Statut réel des cotisations du tour": "Lolenge ya solo ya ba cotisations ya tour",
+  "Échéance :": "Mokolo ya suka :",
+  "Aucune déclaration": "Lisakola ezali te",
+  "À payer": "Esengeli kofuta",
+  "Monter le bénéficiaire": "Komatisa bénéficiaire",
+  "Descendre le bénéficiaire": "Kokitisa bénéficiaire",
+  "Seul le président peut modifier l’ordre et démarrer le cycle.": "Mokambi kaka nde akoki kobongola molongo mpe kobanda cycle.",
+  "Il faut au moins deux membres actifs pour démarrer.": "Esengeli bandimi mibale oyo bazali kosala mpo na kobanda.",
+  "Mes demandes d’adhésion": "Masengi na ngai ya kokota",
+  "Suivez chaque demande jusqu’à la décision du bureau.": "Landela lisengi moko na moko kino biro ekokata.",
+  "Envoyée le": "Etindami na",
+  "Décision le": "Mokano na",
+  "Approuvée": "Endimami",
+  "Annulée": "Ekatami",
+  "Demande déjà envoyée": "Lisengi etindami déjà",
+  "Motif du refus (obligatoire si refus)": "Ntina ya koboya (esengeli soki oboyi)",
+  "Expliquez brièvement la décision": "Limbolá mokano na mokuse",
+  "Indiquez un motif d’au moins 5 caractères pour refuser la demande.": "Komá ntina ya bilembo ata 5 mpo na koboya lisengi.",
+  "Demande envoyée. Vous pourrez rejoindre le groupe après validation du président ou du trésorier.": "Lisengi etindami. Okokota na etuluku nsima ya mokambi to mobombi mbongo kondima.",
+  "Invitation trouvée": "Libyangi ezwami",
+  "Vérifier le code": "Kotalela code",
+  "Envoyer une demande d’adhésion": "Kotinda lisengi ya kokota",
+  "Demandes d’adhésion": "Masengi ya kokota na etuluku",
+  "Accepter": "Kondima",
+  "Refuser": "Koboya",
+  "En attente de validation": "Ezali kozela bondimi",
+  "En attente": "Ezali kozela",
+  "Refusée": "Eboyami",
+  "Date de démarrage (facultatif)": "Mokolo ya kobanda (soki olingi)",
+  "Fréquence": "Mbala boni",
+  "Quotidienne": "Mokolo na mokolo",
+  "Toutes les deux semaines": "Mikolo zomi na minei",
+  "Montant de cotisation": "Motuya ya cotisation",
+  "Nombre maximum de membres": "Motango monene ya bandimi",
+  "Créer un nouveau groupe": "Kosala etuluku ya sika",
+  "Description (facultatif)": "Ndimbola (soki olingi)",
+  "Vos groupes réels, vos rôles et vos invitations.": "Bituluku na yo ya solo, mikumba na yo mpe ba invitations.",
+  "Mes tontines et groupes": "Ba tontines mpe bituluku na ngai",
+  "Code copié. Partage-le uniquement avec les personnes que tu souhaites inviter.": "Code ekopiami. Kabola yango kaka na bato olingi kobengisa.",
+  "Demande acceptée : le membre a été ajouté à la tontine.": "Lisengi endimami: mondimi akotisami na tontine.",
+  "Demande d’adhésion refusée.": "Lisengi ya kokota eboyami."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
