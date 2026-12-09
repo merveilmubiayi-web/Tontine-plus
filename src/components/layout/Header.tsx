@@ -87,7 +87,6 @@ export function Header() {
     const savedLanguage = window.localStorage.getItem("tontine-language");
     const initialLanguage: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr";
     setLanguage(initialLanguage);
-    setCurrency("CDF");
     window.localStorage.setItem("tontine-currency", "CDF");
     observeLanguageChanges();
     applyLanguageToDocument(initialLanguage);
