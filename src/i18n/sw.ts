@@ -162,7 +162,7 @@ Object.assign(swahiliDictionary, {
   "Il faut au moins deux membres actifs": "Lazima kuwe na angalau wanachama hai wawili",
   "Le décaissement est bloqué : toutes les cotisations doivent être confirmées": "Malipo yamezuiwa: michango yote lazima ithibitishwe",
   "Une référence de décaissement est obligatoire.": "Rejea ya malipo ni lazima."
-}};
+};
 
 Object.assign(swahiliDictionary, {
   "Choisir l’ordre des bénéficiaires": "Chagua mpangilio wa wanufaika",
