@@ -304,7 +304,7 @@ export function MemberCommunityView() {
       if (!mine.length) { setMembers([]); setClaims([]); return; }
       const supabase = getSupabaseBrowserClient();
       const [memberResult, claimResult] = await Promise.all([
-        supabase.from("tontine_members").select("tontine_id,user_id,role,profile:profiles!join_requests_user_id_fkey(display_name),tontine:tontines(name)")
+        supabase.from("tontine_members").select("tontine_id,user_id,role,profile:profiles!tontine_members_user_id_fkey(display_name),tontine:tontines(name)")
           .in("tontine_id", mine.map((group) => group.id)).eq("status", "active"),
         supabase.from("tontine_claims").select("id,tontine_id,subject,message,status,resolution,created_at,tontine:tontines(name)")
           .order("created_at", { ascending: false }).limit(100),
@@ -416,7 +416,7 @@ export function BureauWorkspaceView({ view }: { view: string }) {
         if (claimsError) throw claimsError;
         setClaims((claimRows ?? []) as unknown as ClaimRow[]);
         const { data: requests, error: requestsError } = await supabase.from("join_requests")
-          .select("id,tontine_id,user_id,message,created_at,profile:profiles(display_name),tontine:tontines(name)")
+          .select("id,tontine_id,user_id,message,created_at,profile:profiles!join_requests_user_id_fkey(display_name),tontine:tontines(name)")
           .in("tontine_id", mine.map((g) => g.id)).eq("status", "pending").order("created_at", { ascending: true });
         if (requestsError) throw requestsError;
         setJoinRequests((requests ?? []) as unknown as JoinRequestRow[]);
