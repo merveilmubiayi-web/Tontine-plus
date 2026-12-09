@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, Menu } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
@@ -110,7 +110,9 @@ export function Header() {
     };
   }, []);
 
+  const languageEffectInitialized = useRef(false);
   useEffect(() => {
+    if (!languageEffectInitialized.current) { languageEffectInitialized.current = true; return; }
     applyLanguageToDocument(language);
   }, [language]);
 
