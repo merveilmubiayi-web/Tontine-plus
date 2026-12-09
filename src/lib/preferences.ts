@@ -860,6 +860,25 @@ Object.assign(dictionary, {
   "Français · Lingala · Kiswahili · CDF": "Français · Lingala · Swahili · CDF"
 });
 
+
+Object.assign(dictionary, {
+  "Nouvelle demande d’adhésion": "Lisengi ya sika ya kokota",
+  "Une personne souhaite rejoindre votre tontine.": "Moto moko alingi kokota na tontine na yo.",
+  "Votre demande pour rejoindre la tontine a été acceptée.": "Lisengi na yo ya kokota na tontine endimami.",
+  "Votre demande pour rejoindre la tontine a été refusée.": "Lisengi na yo ya kokota na tontine eboyami.",
+  "Demande refusée": "Lisengi eboyami",
+  "Nouvelle cotisation déclarée": "Cotisation ya sika esakolami",
+  "Une cotisation attend votre validation.": "Cotisation moko ezali kozela bondimi na yo.",
+  "Cotisation confirmée": "Cotisation endimami",
+  "Votre cotisation a été confirmée.": "Cotisation na yo endimami.",
+  "Cotisation rejetée": "Cotisation eboyami",
+  "Votre cotisation a été rejetée.": "Cotisation na yo eboyami.",
+  "Nouvelle réclamation": "Plainte ya sika",
+  "Votre réclamation a été mise à jour.": "Plainte na yo ebongisami.",
+  "Nouvelle annonce": "Nsango ya sika",
+  "Une nouvelle annonce a été publiée dans votre tontine.": "Nsango ya sika ebimisami na tontine na yo."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
