@@ -555,3 +555,12 @@ Object.assign(swahiliDictionary, {
   "Nouvelle annonce": "Tangazo jipya",
   "Une nouvelle annonce a été publiée dans votre tontine.": "Tangazo jipya limechapishwa kwenye tontine yako."
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Likelemba & cotisations en RDC": "Likelemba na michango katika Jamhuri ya Kidemokrasia ya Kongo",
+  "Transparence des cotisations": "Uwazi wa michango",
+  "Suivez les déclarations, les validations et l’ordre des bénéficiaires dans un espace clair.": "Fuatilia taarifa za michango, uthibitishaji na mpangilio wa wanufaika katika sehemu iliyo wazi.",
+  "Entrez un numéro de téléphone valide": "Weka nambari halali ya simu",
+  "8 caractères minimum": "Angalau herufi 8"
+});
