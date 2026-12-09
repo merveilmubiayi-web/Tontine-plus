@@ -150,7 +150,7 @@ export function MemberDashboard() {
       const rotations: Record<string, RotationSummary> = {};
       await Promise.all(groups.filter((group) => group.type === "rotative").map(async (group) => {
         const { data: rotation } = await supabase.from("tontine_rotations")
-          .select("cycle_number,status,turns:tontine_rotation_turns(id,status)")
+          .select("cycle_number,status,turns:tontine_rotation_turns!tontine_rotation_turns_rotation_id_fkey(id,status)")
           .eq("tontine_id", group.id).order("cycle_number", { ascending: false }).limit(1).maybeSingle();
         if (rotation) {
           const turns = (rotation.turns ?? []) as RotationTurnSummary[];
