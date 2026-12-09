@@ -205,4 +205,25 @@ Object.assign(swahiliDictionary, {
   "Code copié. Partage-le uniquement avec les personnes que tu souhaites inviter.": "Msimbo umenakiliwa. Shiriki tu na watu unaotaka kuwaalika.",
   "Demande acceptée : le membre a été ajouté à la tontine.": "Ombi limekubaliwa: mwanachama ameongezwa kwenye tontine.",
   "Demande d’adhésion refusée.": "Ombi la kujiunga limekataliwa."
+}};
+
+Object.assign(swahiliDictionary, {
+  "Opérations sensibles": "Shughuli nyeti",
+  "Règles de sécurité des opérations": "Sheria za usalama wa shughuli",
+  "Devise unique : CDF": "Sarafu pekee: CDF",
+  "Toutes les nouvelles tontines et cotisations sont enregistrées en francs congolais.": "Tontine na michango yote mipya husajiliwa kwa faranga za Kongo.",
+  "Le président choisit l’ordre officiel des bénéficiaires avant le démarrage du cycle.": "Mwenyekiti huchagua mpangilio rasmi wa wanufaika kabla ya kuanza mzunguko.",
+  "Dès que la rotation commence, les membres et les conditions financières sont verrouillés jusqu’à la fin du cycle.": "Mzunguko unapoanza, wanachama na masharti ya fedha hufungwa hadi mzunguko ukamilike.",
+  "Un versement au bénéficiaire ne peut être enregistré qu’après confirmation de toutes les cotisations du tour.": "Malipo kwa mnufaika yanaweza kurekodiwa tu baada ya michango yote ya zamu kuthibitishwa.",
+  "Chaque cotisation confirmée et chaque décaissement sont inscrits dans le journal comptable du groupe.": "Kila mchango uliothibitishwa na kila malipo huandikwa kwenye daftari la hesabu la kikundi.",
+  "Les paiements Mobile Money restent effectués hors de l’application jusqu’à l’intégration des opérateurs.": "Malipo ya Mobile Money yatafanywa nje ya programu hadi huduma za waendeshaji ziunganishwe.",
+  "Statut réel des cotisations du tour": "Hali halisi ya michango ya zamu hii",
+  "À payer": "Inayopaswa kulipwa",
+  "En attente de validation": "Inasubiri uthibitisho",
+  "En retard": "Imechelewa",
+  "Approuvée": "Limeidhinishwa",
+  "Refusée": "Limekataliwa",
+  "Motif :": "Sababu :",
+  "Motif du refus (obligatoire si refus)": "Sababu ya kukataa (lazima ukikataa)",
+  "Expliquez brièvement la décision": "Eleza uamuzi kwa kifupi"
 });
