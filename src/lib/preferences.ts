@@ -348,7 +348,7 @@ const getLanguage = (): AppLanguage => {
   const saved = typeof window !== "undefined" ? window.localStorage.getItem("tontine-language") : null;
   return saved === "ln" || saved === "sw" ? saved : "fr";
 };
-const getCurrency = (): AppCurrency => typeof window !== "undefined" && window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF";
+const getCurrency = (): AppCurrency => "CDF";
 
 function replaceWithDictionary(value: string, map: Record<string, string>) {
   if (!value.trim()) return value;
@@ -459,9 +459,8 @@ export function observeLanguageChanges() {
 }
 
 export function formatCdf(amountCdf: number, currency: AppCurrency = getCurrency()) {
-  const amount = currency === "USD" ? amountCdf / DEFAULT_CDF_PER_USD : amountCdf;
-  const formatted = amount.toLocaleString("fr-FR", { minimumFractionDigits: currency === "USD" ? 2 : 0, maximumFractionDigits: currency === "USD" ? 2 : 0 });
-  return currency === "USD" ? `$${formatted} USD` : `${formatted} CDF`;
+  void currency;
+  return `${amountCdf.toLocaleString("fr-FR", { maximumFractionDigits: 0 })} CDF`;
 }
 
 export function useAppLanguage() {
@@ -494,6 +493,7 @@ export function useAppCurrency() {
 
 export function setAppCurrency(currency: AppCurrency) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem("tontine-currency", currency);
-  window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: currency }));
+  void currency;
+  window.localStorage.setItem("tontine-currency", "CDF");
+  window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: "CDF" }));
 }
