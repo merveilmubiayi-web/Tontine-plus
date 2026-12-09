@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ShieldCheck, Smartphone } from "lucide-react";
-import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
+import { applyLanguageToDocument, observeLanguageChanges, translateText, type AppLanguage } from "../../../lib/preferences";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 const messages = {
@@ -28,6 +28,20 @@ const messages = {
     phone: "Nambari ya simu", placeholder: "+243 8XX XXX XXX", code: "Msimbo wa uthibitisho",
     hint: "Weka msimbo uliopokea kwa SMS", submit: "Thibitisha nambari", resend: "Tuma tena msimbo wa SMS",
     success: "Nambari imethibitishwa. Akaunti yako imefunguliwa.", signIn: "Nenda kwenye kuingia",
+  },
+  lua: {
+    back: "Mutu na kokoma", eyebrow: "Bobateli bwa konti", title: "Tala numéro wa nge",
+    intro: "Kota code ya mituya 6 batumidi mu SMS sambu na kundimisa nde numéro yayi kele ya nge.",
+    phone: "Nimero ya telefone", placeholder: "+243 8XX XXX XXX", code: "Code ya kukankamika",
+    hint: "Kota code yina nge me baka mu SMS", submit: "Kukankamika nimero", resend: "Tinda diaka code ya SMS",
+    success: "Nimero me kindisama. Session na nge me funguka.", signIn: "Kota na konti",
+  },
+  kg: {
+    back: "Vutuka na kusonika", eyebrow: "Lutaninu ya konti", title: "Tala nimero na nge",
+    intro: "Tula code ya bansinga 6 yina batindidi na SMS sambu na kundimisa nde nimero yayi kele ya nge.",
+    phone: "Nimero ya telefone", placeholder: "+243 8XX XXX XXX", code: "Code ya kukindisa",
+    hint: "Tula code yina nge me baka na SMS", submit: "Kindisa nimero", resend: "Tinda diaka code ya SMS",
+    success: "Nimero me kindisama. Session na nge me funguka.", signIn: "Kota na konti",
   },
 } as const;
 
@@ -67,11 +81,11 @@ export function VerificationForm() {
     setNotice("");
     const normalizedPhone = phone.trim().replace(/[ ().-]/g, "");
     if (!/^\+[1-9]\d{7,14}$/.test(normalizedPhone)) {
-      setNotice("Entrez le numéro international utilisé lors de l’inscription.");
+      setNotice(translateText("Entrez le numéro international utilisé lors de l’inscription.", language));
       return;
     }
     if (!/^\d{6}$/.test(code)) {
-      setNotice("Le code doit contenir exactement 6 chiffres.");
+      setNotice(translateText("Le code doit contenir exactement 6 chiffres.", language));
       return;
     }
 
@@ -83,11 +97,11 @@ export function VerificationForm() {
         type: "sms",
       });
       if (error) throw error;
-      if (!data.session) throw new Error("Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.");
+      if (!data.session) throw new Error(translateText("Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.", language));
       setNotice(t.success);
       router.replace("/");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de vérifier ce code.");
+      setNotice(translateText(error instanceof Error ? error.message : "Impossible de vérifier ce code.", language));
     } finally {
       setBusy(false);
     }
@@ -100,9 +114,9 @@ export function VerificationForm() {
       const normalizedPhone = phone.trim().replace(/[ ().-]/g, "");
       const { error } = await getSupabaseBrowserClient().auth.resend({ type: "sms", phone: normalizedPhone });
       if (error) throw error;
-      setNotice("Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.");
+      setNotice(translateText("Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.", language));
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Impossible de renvoyer le code.");
+      setNotice(translateText(error instanceof Error ? error.message : "Impossible de renvoyer le code.", language));
     } finally {
       setBusy(false);
     }
@@ -127,13 +141,13 @@ export function VerificationForm() {
                 <input id="verification-phone" type="tel" inputMode="tel" autoComplete="tel" required value={phone} onChange={(event) => setPhone(event.target.value)} placeholder={t.placeholder} className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3.5 text-sm outline-none focus:border-emerald-600" />
               </div>
             </div>
-            {phone.trim().length > 0 && <p className="text-xs text-slate-500">Numéro saisi : <span className="font-bold text-slate-700">{maskedPhone}</span></p>}
+            {phone.trim().length > 0 && <p className="text-xs text-slate-500">{translateText("Numéro saisi :", language)} <span className="font-bold text-slate-700">{maskedPhone}</span></p>}
             <div>
               <label htmlFor="verification-code" className="mb-1.5 block text-xs font-bold text-slate-700">{t.code}</label>
               <input id="verification-code" name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-4 text-center text-xl font-extrabold tracking-[0.55em] outline-none focus:border-emerald-600" />
               <p className="mt-1.5 text-xs text-slate-400">{t.hint}</p>
             </div>
-            <button type="submit" disabled={busy || code.length !== 6 || phone.trim().length < 8} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Vérification…" : t.submit}</button>
+            <button type="submit" disabled={busy || code.length !== 6 || phone.trim().length < 8} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{busy ? translateText("Vérification…", language) : t.submit}</button>
             <button type="button" onClick={resend} disabled={busy || phone.trim().length < 8} className="w-full rounded-xl border border-emerald-200 px-4 py-3 text-xs font-extrabold text-emerald-800 disabled:opacity-40">{t.resend}</button>
           </form>
           {notice && <p role="status" aria-live="polite" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">{notice}</p>}
