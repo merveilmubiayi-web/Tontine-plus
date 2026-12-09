@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Copy, Plus, RefreshCw, Users, KeyRound } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
-import { useAppCurrency } from "../../../lib/preferences";
 
 type Tontine = {
   id: string;
@@ -42,7 +41,6 @@ const typeLabels: Record<string, string> = {
 };
 
 export function TontinesWorkspace() {
-  const currency = useAppCurrency();
   const [groups, setGroups] = useState<MembershipRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -52,7 +50,6 @@ export function TontinesWorkspace() {
   const [name, setName] = useState("");
   const [type, setType] = useState("rotative");
   const [amount, setAmount] = useState("50000");
-  const groupCurrency = "CDF" as const;
   const [frequency, setFrequency] = useState<Tontine["frequency"]>("monthly");
   const [capacity, setCapacity] = useState("10");
   const [startDate, setStartDate] = useState("");
