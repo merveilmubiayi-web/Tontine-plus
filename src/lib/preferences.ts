@@ -527,6 +527,28 @@ Object.assign(dictionary, {
   "Demande d’adhésion refusée.": "Lisengi ya kokota eboyami."
 });
 
+
+Object.assign(dictionary, {
+  "Opérations sensibles": "Misala ya ntina",
+  "Règles de sécurité des opérations": "Mibeko ya bokengi ya misala",
+  "Devise unique : CDF": "Mbongo kaka : CDF",
+  "Toutes les nouvelles tontines et cotisations sont enregistrées en francs congolais.": "Ba tontines mpe ba cotisations nyonso ya sika ekomami na franc congolais.",
+  "Le président choisit l’ordre officiel des bénéficiaires avant le démarrage du cycle.": "Mokambi aponaka molongo ya solo ya bato bakozwa mbongo liboso ya kobanda cycle.",
+  "Dès que la rotation commence, les membres et les conditions financières sont verrouillés jusqu’à la fin du cycle.": "Soki rotation ebandi, bandimi mpe mibeko ya mbongo ekangami kino cycle esili.",
+  "Un versement au bénéficiaire ne peut être enregistré qu’après confirmation de toutes les cotisations du tour.": "Kofuta bénéficiaire ekoki kokomama kaka nsima ya kondimisa ba cotisations nyonso ya tour.",
+  "Chaque cotisation confirmée et chaque décaissement sont inscrits dans le journal comptable du groupe.": "Cotisation nyonso endimami mpe mbongo nyonso ebimisami ekomami na buku ya comptabilité ya etuluku.",
+  "Les paiements Mobile Money restent effectués hors de l’application jusqu’à l’intégration des opérateurs.": "Ba paiements Mobile Money ekosalema libanda ya application kino ba opérateurs bakangami na système.",
+  "Statut réel des cotisations du tour": "Lolenge ya solo ya ba cotisations ya tour",
+  "À payer": "Esengeli kofuta",
+  "En attente de validation": "Ezali kozela bondimi",
+  "En retard": "Na retard",
+  "Approuvée": "Endimami",
+  "Refusée": "Eboyami",
+  "Motif :": "Ntina :",
+  "Motif du refus (obligatoire si refus)": "Ntina ya koboya (esengeli soki oboyi)",
+  "Expliquez brièvement la décision": "Limbolá mokano na mokuse"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
