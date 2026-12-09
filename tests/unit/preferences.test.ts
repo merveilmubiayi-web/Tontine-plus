@@ -12,10 +12,10 @@ test("le français et le lingala traduisent les libellés principaux", () => {
   assert.equal(translateText("Etanda ya botali", "fr"), "Tableau de bord");
 });
 
-test("les montants sont formatés dans la devise choisie sans modifier la valeur source", () => {
-  assert.match(formatCdf(2850, "CDF"), /CDF$/);
-  assert.equal(formatCdf(2850, "USD"), "$1,00 USD");
-  assert.equal(formatCdf(285000, "USD"), "$100,00 USD");
+test("les montants de la plateforme restent toujours affichés en CDF", () => {
+  assert.equal(formatCdf(2850, "CDF"), "2 850 CDF");
+  assert.equal(formatCdf(2850, "USD"), "2 850 CDF");
+  assert.equal(formatCdf(285000, "USD"), "285 000 CDF");
 });
 
 
