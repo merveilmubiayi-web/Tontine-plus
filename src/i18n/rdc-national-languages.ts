@@ -306,3 +306,8 @@ Object.assign(kikongoDictionary, {
   "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.":"Code ndimami, kansi session me salama ve. Meleka kukota diaka.",
   "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.":"Code ya mpa ya SMS lombama. Vanda ntete fioti tekila lomba diaka."
 });
+
+Object.assign(tshilubaDictionary, {
+  "Impossible de charger vos tontines. Réessayer":"Tshiakenzeka kulonda tontine yenu. Edibisha diaka",
+  "Impossible de charger vos tontines. Réessayer.":"Tshiakenzeka kulonda tontine yenu. Edibisha diaka."
+});
