@@ -619,3 +619,10 @@ Object.assign(swahiliDictionary, {
   "La déconnexion a échoué. Réessayez.":"Imeshindikana kutoka. Jaribu tena.",
   "Déconnexion...":"Inatoka...", "Espaces de la plateforme":"Maeneo ya jukwaa"
 });
+
+Object.assign(swahiliDictionary, {
+  "Numéro ou mot de passe incorrect.":"Nambari au nenosiri si sahihi.",
+  "Votre numéro n’est pas encore vérifié. Terminez la vérification par SMS.":"Nambari yako bado haijathibitishwa. Kamilisha uthibitishaji kwa SMS.",
+  "Trop de tentatives. Patientez avant de demander un nouveau code.":"Majaribio yamezidi. Subiri kabla ya kuomba msimbo mpya.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Nenosiri lazima liwe na angalau herufi 8."
+});
