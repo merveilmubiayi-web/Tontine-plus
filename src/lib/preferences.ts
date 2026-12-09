@@ -837,6 +837,29 @@ Object.assign(dictionary, {
   "Échéances & Tours": "Mikolo ya kofuta mpe ba tours"
 });
 
+
+Object.assign(dictionary, {
+  "Gestion réelle des tontines": "Boyangeli ya solo ya ba tontines",
+  "Données lues et modifiées dans Supabase, selon votre rôle dans chaque groupe.": "Ba données etangami mpe ebongisami na Supabase, kolanda mokumba na yo na etuluku moko na moko.",
+  "Une réponse d’au moins 5 caractères est obligatoire pour clôturer la réclamation.": "Eyano ya bilembo ata 5 esengeli mpo na kosilisa plainte.",
+  "Réclamation prise en charge.": "Lisengi ya plainte ezwami na maboko.",
+  "Réponse envoyée au membre et réclamation clôturée.": "Eyano etindami epai ya mondimi mpe plainte ekangami.",
+  "Paiement externe": "Kofuta ya libanda",
+  "Sans référence": "Référence ezali te",
+  "Référence :": "Référence :",
+  "Écriture comptable": "Ecriture ya comptabilité",
+  "Enregistrement…": "Ezali kobomba…",
+  "Aucune tontine où vous êtes président ou trésorier.": "Ozali mokambi to mobombi mbongo te na tontine moko.",
+  "Vous devez d’abord rejoindre une tontine active.": "Esengeli liboso okota na tontine oyo ezali kosala.",
+  "Montant attendu": "Mbongo oyo esengeli",
+  "Déclarer une cotisation": "Kosakola cotisation",
+  "Déclarations à vérifier": "Masakola ya kotala",
+  "Une cotisation en attente n'est": "Cotisation oyo ezali kozela",
+  "affichée comme de l'argent déjà confirmé.": "emonisami lokola mbongo endimami déjà.",
+  "Comprendre les 5 statuts d'une cotisation": "Kososola ba statuts 5 ya cotisation",
+  "Français · Lingala · Kiswahili · CDF": "Français · Lingala · Swahili · CDF"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
