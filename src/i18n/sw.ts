@@ -614,3 +614,8 @@ Object.assign(swahiliDictionary, {
   "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.": "Msimbo mpya wa SMS umeombwa. Subiri muda wa kuzuia barua taka kabla ya ombi lingine.",
   "Impossible de renvoyer le code.": "Haiwezekani kutuma msimbo tena."
 });
+
+Object.assign(swahiliDictionary, {
+  "La déconnexion a échoué. Réessayez.":"Imeshindikana kutoka. Jaribu tena.",
+  "Déconnexion...":"Inatoka...", "Espaces de la plateforme":"Maeneo ya jukwaa"
+});
