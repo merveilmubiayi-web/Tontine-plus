@@ -22,6 +22,7 @@ type Tontine = {
 };
 
 type MembershipRow = { role: "president" | "treasurer" | "member"; tontine: Tontine | null };
+type MembershipIdRow = { tontine_id: string; role: MembershipRow["role"] };
 type InviteInfo = Omit<Tontine, "invite_code"> & { active_members: number };
 
 const formatGroupAmount = (amount: number, currencyCode: "CDF" | "USD") => new Intl.NumberFormat("fr-FR", { style: "currency", currency: currencyCode, maximumFractionDigits: currencyCode === "CDF" ? 0 : 2 }).format(amount);
@@ -51,7 +52,7 @@ export function TontinesWorkspace() {
   const [name, setName] = useState("");
   const [type, setType] = useState("rotative");
   const [amount, setAmount] = useState("50000");
-  const [groupCurrency, setGroupCurrency] = useState<"CDF" | "USD">(currency);
+  const groupCurrency = "CDF" as const;
   const [frequency, setFrequency] = useState<Tontine["frequency"]>("monthly");
   const [capacity, setCapacity] = useState("10");
   const [startDate, setStartDate] = useState("");
@@ -67,14 +68,27 @@ export function TontinesWorkspace() {
       const { data: userResult, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
       if (!userResult.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
-      const { data, error: queryError } = await supabase
+      const { data: membershipData, error: membershipError } = await supabase
         .from("tontine_members")
-        .select("role,tontine:tontines(id,name,type,description,objective,contribution_amount,currency,exchange_rate_cdf_per_usd,frequency,max_members,start_date,invite_code,status)")
+        .select("tontine_id,role")
         .eq("user_id", userResult.user.id)
         .eq("status", "active")
         .order("joined_at", { ascending: false });
-      if (queryError) throw queryError;
-      setGroups((data ?? []) as unknown as MembershipRow[]);
+      if (membershipError) throw membershipError;
+      const memberships = (membershipData ?? []) as MembershipIdRow[];
+      const roleByTontine = new Map(memberships.map((membership) => [membership.tontine_id, membership.role]));
+      const ids = memberships.map((membership) => membership.tontine_id);
+      if (ids.length === 0) {
+        setGroups([]);
+      } else {
+        const { data: tontineData, error: tontineError } = await supabase
+          .from("tontines")
+          .select("id,name,type,description,objective,contribution_amount,currency,exchange_rate_cdf_per_usd,frequency,max_members,start_date,invite_code,status")
+          .in("id", ids);
+        if (tontineError) throw tontineError;
+        setGroups((tontineData ?? []).map((tontine) => ({ role: roleByTontine.get(tontine.id) ?? "member", tontine: { ...tontine, currency: "CDF" } as Tontine })));
+      }
+      window.dispatchEvent(new CustomEvent("tontine:groups-updated"));
       window.dispatchEvent(new CustomEvent("tontine:groups-updated"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible de charger vos tontines.");
@@ -107,7 +121,7 @@ export function TontinesWorkspace() {
           type,
           description: description.trim() || null,
           contribution_amount: amountValue,
-          currency: groupCurrency,
+          currency: "CDF",
           frequency,
           max_members: maxValue,
           start_date: startDate || null,
@@ -213,7 +227,7 @@ export function TontinesWorkspace() {
             <input required type="number" min="1" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm" />
           </label>
           <label className="text-xs font-bold text-slate-700">Devise
-            <select value={groupCurrency} onChange={(e) => setGroupCurrency(e.target.value as "CDF" | "USD")} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm"><option value="CDF">CDF</option><option value="USD">USD</option></select>
+            <div className="mt-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-700">Franc congolais (CDF) — devise unique</div>
           </label>
           <label className="text-xs font-bold text-slate-700">Fréquence
             <select value={frequency} onChange={(e) => setFrequency(e.target.value as Tontine["frequency"])} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm"><option value="daily">Quotidienne</option><option value="weekly">Hebdomadaire</option><option value="biweekly">Toutes les deux semaines</option><option value="monthly">Mensuelle</option></select>
