@@ -380,3 +380,16 @@ Object.assign(kikongoDictionary, {
   "Votre cotisation a été confirmée.":"Kufuta na nge ndimami.","Votre cotisation a été rejetée.":"Kufuta na nge me boyama.",
   "Une nouvelle annonce a été publiée dans votre tontine.":"Nsangu ya mpa me basika mu tontine na nge."
 });
+
+Object.assign(tshilubaDictionary, {
+  "La déconnexion a échoué. Réessayez.":"Kobima kudi kukumbana. Edibisha diaka.",
+  "Déconnexion...":"Kobima...", "Compte connecté":"Konti udi mufunguluke", "Espaces de la plateforme":"Bisika bia plateforme",
+  "Code invitation":"Code wa kubikila", "Devise :":"Mbongo :", "Fermer le menu":"Kufunga menu",
+  "Notifications réelles":"Milandu ya solo", "Aucune notification enregistrée.":"Kakuna mulandu mukebibwe."
+});
+Object.assign(kikongoDictionary, {
+  "La déconnexion a échoué. Réessayez.":"Kukota na nganda me konda. Meleka diaka.",
+  "Déconnexion...":"Ke basika...", "Compte connecté":"Konti me kota", "Espaces de la plateforme":"Bisika ya plateforme",
+  "Code invitation":"Code ya kubinga", "Devise :":"Mbongo :", "Fermer le menu":"Fungisa menu",
+  "Notifications réelles":"Nsangu ya kieleka", "Aucune notification enregistrée.":"Nsangu mosi ve me sonama."
+});
