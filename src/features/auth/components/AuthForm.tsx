@@ -48,7 +48,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     const saved = window.localStorage.getItem("tontine-language");
     const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
     setLanguage(next);
-    document.documentElement.lang = next;
+    observeLanguageChanges();
+    applyLanguageToDocument(next);
+    const onLanguageChange = (event: Event) => {
+      const value = (event as CustomEvent<AppLanguage>).detail;
+      setLanguage(value === "ln" || value === "sw" ? value : "fr");
+    };
+    window.addEventListener("tontine:language-change", onLanguageChange);
+    return () => window.removeEventListener("tontine:language-change", onLanguageChange);
   }, []);
 
   const lingala = language === "ln";
