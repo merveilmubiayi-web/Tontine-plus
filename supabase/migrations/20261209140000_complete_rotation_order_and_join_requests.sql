@@ -190,3 +190,38 @@ revoke all on function public.get_rotation_turn_obligations(uuid) from public, a
 grant execute on function public.start_tontine_rotation_ordered(uuid,uuid[]) to authenticated;
 grant execute on function public.start_tontine_rotation(uuid) to authenticated;
 grant execute on function public.get_rotation_turn_obligations(uuid) to authenticated;
+
+create or replace function public.get_my_join_requests()
+returns table(
+  id uuid,
+  tontine_id uuid,
+  tontine_name text,
+  status text,
+  message text,
+  decision_reason text,
+  created_at timestamptz,
+  decided_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if (select auth.uid()) is null or not private.is_non_anonymous_user() then
+    raise exception 'Connexion requise';
+  end if;
+
+  return query
+  select jr.id, jr.tontine_id, t.name::text, jr.status::text, jr.message,
+         jr.decision_reason, jr.created_at, jr.decided_at
+  from public.join_requests jr
+  join public.tontines t on t.id = jr.tontine_id
+  where jr.user_id = (select auth.uid())
+  order by jr.created_at desc
+  limit 20;
+end;
+$$;
+
+revoke all on function public.get_my_join_requests() from public, anon;
+grant execute on function public.get_my_join_requests() to authenticated;
