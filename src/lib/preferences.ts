@@ -783,6 +783,42 @@ Object.assign(dictionary, {
   "La session devra atteindre AAL2 pour ouvrir les fonctions Super Administrateur.": "Session esengeli kokoma AAL2 mpo na kofungola misala ya Super Administrateur."
 });
 
+
+Object.assign(dictionary, {
+  "Super Administrateur • Accès AAL2": "Super Administrateur • Bokengi AAL2",
+  "Tontine": "Tontine",
+  "Vous devez d’abord rejoindre une tontine active.": "Esengeli liboso okota na tontine oyo ezali kosala.",
+  "Tontine Plus ne transfère pas encore l’argent via M-Pesa, Airtel Money ou Orange Money. Le paiement est effectué en dehors de l’application, puis déclaré ici.": "Tontine Plus etindaka naino mbongo te na M-Pesa, Airtel Money to Orange Money. Kofuta esalemaka libanda ya application, nsima osakolaka yango awa.",
+  "Chargement des rotations…": "Ezali kozwa ba rotations…",
+  "Aucune rotation active. Le président peut choisir l’ordre des bénéficiaires avant de démarrer le cycle.": "Rotation ezali te. Mokambi akoki kopona molongo ya bato bakozwa mbongo liboso ya kobanda cycle.",
+  "Le bouton de décaissement enregistre la preuve d’un paiement effectué en dehors de Tontine Plus. Aucun transfert Mobile Money n’est simulé ni exécuté.": "Bouton ya kobimisa mbongo ekomaka elembo ya kofuta oyo esalemi libanda ya Tontine Plus. Transfert Mobile Money moko te esalemi to esalemi lokola simulation.",
+  "Membres & réclamations": "Bandimi mpe bambela",
+  "Annuaire des membres actifs et suivi réel de vos demandes auprès du bureau.": "Liste ya bandimi oyo bazali kosala mpe bolandi ya masengi na yo epai ya biro.",
+  "Rejoignez une tontine pour voir son annuaire et contacter son bureau.": "Kota na tontine mpo omona liste ya bandimi mpe okutana na biro na yango.",
+  "Mes réclamations": "Bambela na ngai",
+  "Aucune réclamation enregistrée.": "Lisengi ya plainte moko ekomami te.",
+  "Espace Président & Trésorier": "Esika ya Mokambi mpe Mobombi mbongo",
+  "Le président choisit l’ordre officiel des bénéficiaires avant le démarrage du cycle.": "Mokambi aponaka molongo ya solo ya bato bakozwa mbongo liboso ya kobanda cycle.",
+  "Dès que la rotation commence, les membres et les conditions financières sont verrouillés jusqu’à la fin du cycle.": "Soki rotation ebandi, bandimi mpe mibeko ya mbongo ekangami kino cycle esili.",
+  "Un versement au bénéficiaire ne peut être enregistré qu’après confirmation de toutes les cotisations du tour.": "Kofuta bénéficiaire ekoki kokomama kaka nsima ya kondimisa ba cotisations nyonso ya tour.",
+  "Chaque cotisation confirmée et chaque décaissement sont inscrits dans le journal comptable du groupe.": "Cotisation nyonso endimami mpe mbongo nyonso ebimisami ekomami na buku ya comptabilité ya etuluku.",
+  "Les paiements Mobile Money restent effectués hors de l’application jusqu’à l’intégration des opérateurs.": "Ba paiements Mobile Money ekosalema libanda ya application kino ba opérateurs bakangami na système.",
+  "La validation d’une cotisation crée automatiquement une écriture comptable. Aucun paiement externe n’est initié par cette interface.": "Bondimi ya cotisation esalaka yango moko ecriture ya comptabilité. Interface oyo etindaka kofuta ya libanda te.",
+  "Annuaire des membres": "Liste ya bandimi",
+  "Mes cotisations": "Ba cotisations na ngai",
+  "Déclarations à vérifier": "Masakola ya kotala",
+  "Aucune déclaration en attente dans vos tontines.": "Lisakola moko te ezali kozela na ba tontines na yo.",
+  "Confirmer": "Kondimisa",
+  "Rejeter avec motif": "Koboya elongo na ntina",
+  "Motif de rejet": "Ntina ya koboya",
+  "Obligatoire si rejet": "Esengeli soki oboyi",
+  "Indiquez un motif avant de rejeter la déclaration.": "Komá ntina liboso ya koboya lisakola.",
+  "Cotisation confirmée. L’écriture comptable est créée automatiquement.": "Cotisation endimami. Ecriture ya comptabilité esalemi yango moko.",
+  "Déclaration rejetée avec motif.": "Lisakola eboyami elongo na ntina.",
+  "Demande acceptée : le membre a été ajouté à la tontine.": "Lisengi endimami: mondimi akotisami na tontine.",
+  "Demande d’adhésion refusée.": "Lisengi ya kokota eboyami."
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
