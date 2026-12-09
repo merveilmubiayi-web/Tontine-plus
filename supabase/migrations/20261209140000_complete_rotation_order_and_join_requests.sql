@@ -120,6 +120,8 @@ as $$
   select public.start_tontine_rotation_ordered(p_tontine_id, null::uuid[]);
 $$;
 
+drop function if exists public.get_rotation_turn_obligations(uuid);
+
 create or replace function public.get_rotation_turn_obligations(p_turn_id uuid)
 returns table(
   user_id uuid,
