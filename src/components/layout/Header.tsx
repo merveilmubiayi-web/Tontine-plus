@@ -80,14 +80,14 @@ export function Header() {
     };
     const onLanguageChange = (event: Event) => {
       const detail = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(detail === "ln" || detail === "sw" ? detail : "fr");
+      setLanguage(detail === "ln" || detail === "sw" || detail === "lua" || detail === "kg" ? detail : "fr");
     };
     const onNotificationsUpdated = () => { void loadNotifications(); };
 
     const savedLanguage = window.localStorage.getItem("tontine-language");
-    const initialLanguage: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr";
+    const initialLanguage: AppLanguage = savedLanguage === "ln" || savedLanguage === "sw" || savedLanguage === "lua" || savedLanguage === "kg" ? savedLanguage : "fr";
     setLanguage(initialLanguage);
-    window.localStorage.setItem("tontine-currency", "CDF");
+    window.localStorage.setItem("tontine-currency", window.localStorage.getItem("tontine-currency") === "USD" ? "USD" : "CDF");
     observeLanguageChanges();
     applyLanguageToDocument(initialLanguage);
 
@@ -132,8 +132,8 @@ export function Header() {
       </div>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <label className="sr-only" htmlFor="lang-select">Langue</label>
-        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; window.localStorage.setItem("tontine-language", next); setLanguage(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select>
-        <span aria-label="Devise" className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-800">CDF</span>
+        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; window.localStorage.setItem("tontine-language", next); setLanguage(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option><option value="lua">TSH</option><option value="kg">KIK</option></select>
+        <select aria-label="Devise" defaultValue="CDF" onChange={(event) => { const next = event.target.value === "USD" ? "USD" : "CDF"; window.localStorage.setItem("tontine-currency", next); window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: next })); }} className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-800"><option value="CDF">CDF</option><option value="USD">USD</option></select>
         <div className="relative">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)} className="relative rounded-full bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200"><Bell className="h-4 w-4 sm:h-5 sm:w-5"/>{unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1 text-[9px] font-bold text-white">{unreadCount}</span>}</button>
           {notificationsOpen && <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
