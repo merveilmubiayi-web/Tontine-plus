@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, ShieldCheck } from "lucide-react";
-import { getSupabaseBrowserClient } from "../../../../lib/supabase/client";
+import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 export function TotpChallenge() {
   const router = useRouter();
@@ -56,7 +56,7 @@ export function TotpChallenge() {
 
   const verifyCode = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!factorId || !/^\\d{6,8}$/.test(code)) {
+    if (!factorId || !/^\d{6,8}$/.test(code)) {
       setMessage("Saisissez le code à 6 ou 8 chiffres de Google Authenticator.");
       return;
     }
@@ -127,7 +127,7 @@ export function TotpChallenge() {
               required
               autoFocus
               value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 8))}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 8))}
               placeholder="000000"
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-2xl font-black tracking-[0.45em] outline-none focus:border-emerald-600"
             />
