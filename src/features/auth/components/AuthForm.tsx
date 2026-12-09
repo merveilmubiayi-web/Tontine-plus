@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
+import { translateText, type AppLanguage } from "../../../lib/preferences";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type AuthMode = "login" | "register" | "reset";
@@ -46,26 +46,16 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
-    setLanguage(next);
-    observeLanguageChanges();
-    const onLanguageChange = (event: Event) => {
-      const value = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(value === "ln" || value === "sw" ? value : "fr");
-    };
-    window.addEventListener("tontine:language-change", onLanguageChange);
-    return () => window.removeEventListener("tontine:language-change", onLanguageChange);
+    setLanguage(saved === "ln" || saved === "sw" ? saved : "fr");
   }, []);
-
-  const languageEffectInitialized = useRef(false);
-  useEffect(() => {
-    if (!languageEffectInitialized.current) { languageEffectInitialized.current = true; return; }
-    applyLanguageToDocument(language);
-  }, [language]);
 
   const lingala = language === "ln";
   const swahili = language === "sw";
-  const t = (fr: string, ln: string, sw: string = fr) => swahili ? sw : lingala ? ln : fr;
+  const t = (fr: string, ln?: string, sw?: string) => {
+    if (swahili) return sw ?? translateText(fr, "sw", "fr");
+    if (lingala) return ln ?? translateText(fr, "ln", "fr");
+    return fr;
+  };
   const changeLanguage = (next: AppLanguage) => {
     window.localStorage.setItem("tontine-language", next);
     setLanguage(next);
