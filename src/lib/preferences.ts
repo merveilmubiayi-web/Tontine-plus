@@ -1089,3 +1089,10 @@ Object.assign(dictionary, {
   "La déconnexion a échoué. Réessayez.":"Kobima elongi te. Meka lisusu.",
   "Déconnexion...":"Kobima...", "Espaces de la plateforme":"Bisika ya plateforme"
 });
+
+Object.assign(dictionary, {
+  "Numéro ou mot de passe incorrect.":"Numéro to password ezali ya solo te.",
+  "Votre numéro n’est pas encore vérifié. Terminez la vérification par SMS.":"Numéro na yo endimami naino te. Silisa bondimi na SMS.",
+  "Trop de tentatives. Patientez avant de demander un nouveau code.":"Momekano eleki mingi. Zela liboso ya kosenga code ya sika.",
+  "Le mot de passe doit contenir au moins 8 caractères.":"Mot de passe esengeli kozala na bilembo ata 8."
+});
