@@ -115,8 +115,8 @@ export function Sidebar() {
   };
 
   return (
-    <aside id="main-sidebar" className="fixed left-0 top-0 z-50 flex h-screen w-72 -translate-x-full shrink-0 flex-col justify-between bg-emerald-950 text-white transition-transform duration-300 lg:sticky lg:z-20 lg:translate-x-0 no-print">
-      <div className="space-y-5 overflow-y-auto p-4">
+    <aside id="main-sidebar" className="fixed left-0 top-0 z-50 flex h-dvh w-72 -translate-x-full shrink-0 flex-col justify-between bg-emerald-950 text-white transition-transform duration-300 lg:sticky lg:h-dvh lg:z-20 lg:translate-x-0 no-print">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => navigate("membre", "accueil")} className="flex items-center gap-2.5 text-left">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-700/60 bg-emerald-700 text-2xl font-black text-amber-300">+</span>
@@ -154,7 +154,7 @@ export function Sidebar() {
         )}
       </div>
 
-      <div className="space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
+      <div className="shrink-0 space-y-3 border-t border-emerald-800/70 bg-emerald-950/90 p-4">
         <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-800 bg-emerald-900/70 p-2.5">
           <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{profileName}</p><p className="truncate text-[10px] text-emerald-300">Compte connecté</p></div>
         </div>
