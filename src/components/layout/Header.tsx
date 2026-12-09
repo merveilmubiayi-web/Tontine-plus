@@ -127,7 +127,7 @@ export function Header() {
     if (!error) setNotifications((current) => current.map((entry) => entry.id === item.id ? { ...entry, read_at: readAt } : entry));
   };
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md no-print">
+    <header className="relative z-30 flex shrink-0 items-center justify-between gap-2 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md no-print">
       <div className="flex min-w-0 items-center gap-2.5">
         <button type="button" aria-label="Ouvrir le menu" onClick={() => window.toggleSidebar?.(true)} className="rounded-xl bg-slate-100 p-2 text-slate-700 hover:bg-slate-200 lg:hidden"><Menu className="h-5 w-5"/></button>
         <div className="min-w-0"><div className="flex items-center gap-2"><span id="header-space-badge" className={config.badgeClassName}>{config.badge}</span><span id="header-lang-label" className="hidden text-[10px] font-semibold text-slate-400 sm:inline">{language.toUpperCase()}</span></div><h1 id="header-page-title" className="mt-0.5 truncate text-sm font-extrabold text-slate-900 sm:text-base">{pageTitles[view] ?? config.pageTitle}</h1></div>
