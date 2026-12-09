@@ -8,7 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { spaceNavigationConfig, type TontineSpace } from "../navigation/navigation-config";
-import { useAppCurrency } from "../../lib/preferences";
+import { useAppCurrency, translateText, type AppLanguage } from "../../lib/preferences";
 import { getSupabaseBrowserClient } from "../../lib/supabase/client";
 
 declare global {
@@ -30,7 +30,7 @@ export function Sidebar() {
   const currency = useAppCurrency();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
-  const [language, setLanguage] = useState("fr");
+  const [language, setLanguage] = useState<AppLanguage>("fr");
   const [profileName, setProfileName] = useState("Compte connecté");
   const [space, setSpace] = useState<TontineSpace>("membre");
   const [view, setView] = useState("accueil");
@@ -38,7 +38,7 @@ export function Sidebar() {
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem("tontine-language");
-    setLanguage(savedLanguage === "ln" || savedLanguage === "sw" ? savedLanguage : "fr");
+    setLanguage(savedLanguage === "ln" || savedLanguage === "sw" || savedLanguage === "lua" || savedLanguage === "kg" ? savedLanguage : "fr");
     let mounted = true;
     const supabase = getSupabaseBrowserClient();
     const loadProfile = async () => {
@@ -75,7 +75,7 @@ export function Sidebar() {
     });
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<string>).detail;
-      setLanguage(value === "ln" || value === "sw" ? value : "fr");
+      setLanguage(value === "ln" || value === "sw" || value === "lua" || value === "kg" ? value : "fr");
     };
     window.addEventListener("tontine:language-change", onLanguageChange);
     const onNavigation = (event: Event) => {
@@ -104,7 +104,7 @@ export function Sidebar() {
       router.refresh();
     } catch (error) {
       console.error("Erreur lors de la déconnexion :", error);
-      window.alert(language === "ln" ? "Déconnexion elongi te. Meka lisusu." : language === "sw" ? "Kuondoka kumeshindikana. Jaribu tena." : "La déconnexion a échoué. Réessayez.");
+      window.alert(translateText("La déconnexion a échoué. Réessayez.", language));
       setLoggingOut(false);
     }
   };
@@ -160,12 +160,12 @@ export function Sidebar() {
         </div>
         <button type="button" onClick={() => { router.push("/parametres"); window.toggleSidebar?.(false); }} className="flex w-full items-center gap-2 rounded-xl border border-emerald-700/70 bg-emerald-900/60 px-3 py-2.5 text-left text-xs font-bold text-emerald-100 transition-colors hover:bg-emerald-800">
           <Settings className="h-4 w-4 text-amber-300" />
-          {language === "ln" ? "Paramètres" : language === "sw" ? "Mipangilio" : "Paramètres"}
+          {translateText("Paramètres", language)}
         </button>
         <div className="flex items-center justify-between px-1 text-[11px] text-emerald-300/80"><span>Devise : {currency}</span><button type="button" onClick={() => navigate("membre", "tontines")} className="font-bold text-amber-300 hover:underline">Code invitation</button></div>
         <button type="button" onClick={handleLogout} disabled={loggingOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/20 disabled:cursor-wait disabled:opacity-60">
           <LogOut className="h-4 w-4" />
-          {loggingOut ? (language === "ln" ? "Kobima..." : language === "sw" ? "Inatoka..." : "Déconnexion...") : language === "ln" ? "Kobima" : language === "sw" ? "Toka" : "Déconnexion"}
+          {loggingOut ? translateText("Déconnexion...", language) : translateText("Déconnexion", language)}
         </button>
       </div>
     </aside>
