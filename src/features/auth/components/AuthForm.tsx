@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import type { AppLanguage } from "../../../lib/preferences";
+import { applyLanguageToDocument, observeLanguageChanges, type AppLanguage } from "../../../lib/preferences";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type AuthMode = "login" | "register" | "reset";
@@ -57,7 +57,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const changeLanguage = (next: AppLanguage) => {
     setLanguage(next);
     window.localStorage.setItem("tontine-language", next);
-    document.documentElement.lang = next;
+    applyLanguageToDocument(next);
     window.dispatchEvent(new CustomEvent("tontine:language-change", { detail: next }));
   };
   const authCopy = {
