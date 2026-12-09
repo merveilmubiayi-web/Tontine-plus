@@ -169,7 +169,32 @@ const dictionary: Record<string, string> = Object.fromEntries([
   ["Accord Trésorier :","Bondimi ya mobombi mbongo :"], ["Oui","Iyo"], ["Non","Te"],
   ["Double validation terminée dans la démo.","Bondimi mibale esili na démonstration."],
   ["Responsable","Mokambi"], ["Clôturer","Kokanga"], ["Clôturé","Ekangami"],
-  ["à traiter","ya kosala"], ["Montant versé (USD)","Mbongo efutami (USD)"]
+  ["à traiter","ya kosala"], ["Montant versé (USD)","Mbongo efutami (USD)"],
+  ["Vérifiez votre numéro","Tala numéro na yo"],
+  ["Saisissez le code à 6 chiffres envoyé par SMS pour confirmer que ce numéro vous appartient.","Koma code ya mituya motoba oyo batindeli yo na SMS mpo na kondimisa ete numéro oyo ezali ya yo."],
+  ["Code de vérification","Code ya bondimi"], ["Saisissez le code reçu par SMS","Koma code oyo ozwi na SMS"],
+  ["Vérifier le numéro","Kondimisa numéro"], ["Renvoyer le code SMS","Tinda lisusu code ya SMS"],
+  ["Numéro vérifié. Votre session est ouverte.","Numéro endimami. Session na yo efungwami."],
+  ["Entrez le numéro international utilisé lors de l’inscription.","Koma numéro international oyo osalelaki tango ya kokomisa compte."],
+  ["Le code doit contenir exactement 6 chiffres.","Code esengeli kozala na mituya motoba kaka."],
+  ["Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.","Code endimami, kasi session esalemi te. Meká kokota lisusu."],
+  ["Impossible de vérifier ce code.","Ekoki te kondimisa code oyo."],
+  ["Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.","Code ya sika esengami na SMS. Zela mwa tango liboso ya kosenga lisusu."],
+  ["Impossible de renvoyer le code.","Ekoki te kotinda code lisusu."],
+  ["Vérification…","Kondimisa…"], ["Numéro saisi :","Numéro oyo okomaki :"],
+  ["Nouvelle demande d’adhésion","Bosengi ya sika ya kokota"],
+  ["Une personne souhaite rejoindre votre tontine.","Moto moko alingi kokota na tontine na yo."],
+  ["Votre demande pour rejoindre la tontine a été acceptée.","Bosengi na yo ya kokota na tontine endimami."],
+  ["Votre demande pour rejoindre la tontine a été refusée.","Bosengi na yo ya kokota na tontine eboyami."],
+  ["Cotisation à vérifier","Lifuti ya kotala"], ["Votre cotisation a été confirmée.","Lifuti na yo endimami."],
+  ["Votre cotisation a été rejetée.","Lifuti na yo eboyami."],
+  ["Votre réclamation a été mise à jour.","Likambo na yo ebongisami."],
+  ["Une nouvelle annonce a été publiée dans votre tontine.","Sango ya sika ebimisami na tontine na yo."],
+  ["Nouveau tour actif","Tour ya sika ebandi"], ["Tour payé","Tour efutami"],
+  ["Demande acceptée","Bosengi endimami"], ["Demande refusée","Bosengi eboyami"],
+  ["Taux USD/CDF modifié","Taux USD/CDF ebongwani"],
+  ["Le président a fixé le taux de 1 USD à","Mokambi atiaki taux ya 1 USD na"],
+  ["Décaissement du tour","Kobimisa mbongo ya tour"]
 ]);
 
 Object.assign(dictionary, {
