@@ -32,7 +32,7 @@ export function LegacyMainContent() {
   }, []);
 
   return (
-    <main className="flex-1 min-w-0 space-y-6 px-4 pb-24 pt-5 sm:px-6 lg:pb-10" aria-live="polite">
+    <main className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain px-4 pb-24 pt-5 sm:px-6 lg:pb-10" aria-live="polite">
       <div id="space-membre" className={space === "membre" ? "space-y-6" : "hidden"}>
         <section id="view-accueil" className={view === "accueil" ? "space-y-6" : "hidden"}><MemberDashboard /></section>
         <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}><TontinesWorkspace /></section>
