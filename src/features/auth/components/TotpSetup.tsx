@@ -135,15 +135,15 @@ export function TotpSetup() {
         <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-emerald-800"><ArrowLeft className="h-4 w-4" /> Retour à TONTINE PLUS</Link>
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800"><ShieldCheck className="h-6 w-6" /></div>
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">Sécurité du compte</p>
-          <h1 className="mt-2 text-2xl font-black text-slate-900">Sécurité et double authentification</h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">Associez d’abord une adresse e-mail confirmée à votre compte. Votre numéro de téléphone reste associé et continue de servir à la connexion.</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-emerald-700">Paramètres du compte</p>
+          <h1 className="mt-2 text-2xl font-black text-slate-900">Paramètres et sécurité du compte</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">Gérez les informations de sécurité de votre compte : adresse e-mail de récupération et double authentification. Votre numéro de téléphone reste associé et continue de servir à la connexion.</p>
         </div>
         {loading ? (
           <div className="flex items-center gap-2 text-sm text-slate-500"><LoaderCircle className="h-4 w-4 animate-spin" /> Vérification du compte…</div>
         ) : (
           <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900"><Mail className="h-4 w-4 text-emerald-700" /> Adresse e-mail du compte</div>
+            <div className="flex items-center gap-2 text-sm font-extrabold text-slate-900"><Mail className="h-4 w-4 text-emerald-700" /> Adresse e-mail et confirmation</div>
             {emailConfirmed ? (
               <div className="flex items-start gap-2 text-sm text-emerald-800"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /><span>Adresse e-mail confirmée : <strong>{email}</strong></span></div>
             ) : (
@@ -170,7 +170,7 @@ export function TotpSetup() {
             <button type="button" onClick={verifyEnrollment} disabled={busy} className="w-full rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{busy ? "Vérification…" : "Vérifier et activer le TOTP"}</button>
           </div>
         ) : (
-          <button type="button" onClick={beginEnrollment} disabled={busy || !emailConfirmed} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Préparation…" : "Configurer Google Authenticator"}</button>
+          <button type="button" onClick={beginEnrollment} disabled={busy || !emailConfirmed} className="w-full rounded-xl bg-emerald-800 px-4 py-3.5 text-sm font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-40">{busy ? "Préparation…" : "Activer la double authentification (Google Authenticator)"}</button>
         )}
         {message && <p role="status" aria-live="polite" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs leading-relaxed text-emerald-900">{message}</p>}
         <p className="text-xs leading-relaxed text-slate-500">Activer le TOTP ne suffit pas à devenir Super Administrateur. L’accès dépend aussi d’une autorisation explicite inscrite côté base de données.</p>
