@@ -1077,3 +1077,8 @@ export function setAppCurrency(currency: AppCurrency) {
   window.localStorage.setItem("tontine-currency", currency);
   window.dispatchEvent(new CustomEvent("tontine:currency-change", { detail: currency }));
 }
+
+Object.assign(dictionary, {
+  "Impossible de charger vos tontines. Réessayer": "Ekoki te kolongola ba tontine na yo. Meká lisusu",
+  "Impossible de charger vos tontines. Réessayer.": "Ekoki te kolongola ba tontine na yo. Meká lisusu."
+});
