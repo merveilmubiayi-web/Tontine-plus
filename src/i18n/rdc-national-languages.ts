@@ -15,7 +15,7 @@ export const tshilubaDictionary: Record<string, string> = {
 "Président":"Mukalenge wa tshisumbu","Trésorier":"Mulami wa mbongo","Demande d’adhésion":"Lomba wa kuingila",
 "Aucune tontine pour le moment":"Tontine kayena lelu","Chargement…":"Udi ulonda…","Retour à l’application":"Kudimu ku application",
 "Vous avez déjà un compte ?":"Udi ne compte kale?","Vous n'avez pas encore de compte ?":"Kena ne compte nansha?",
-"Mot de passe oublié ?":"Wakubuela mfunu wa kuingila?","Oui":"Ee","Non":"Tshi","Date":"Dituku","Statut":"Mutindu","Actions":"Misalu"
+"Mot de passe oublié ?":"Wakubuela mfunu wa kuingila?","Oui":"Ee","Non":"Tshi","Date":"Dituku","Statut":"Mutindu","Actions":"Misalu",
   "Vérifiez votre numéro":"Tala numéro wa nge",
   "Code de vérification":"Code wa kukankamika",
   "Vérifier le numéro":"Kukankamika numéro",
@@ -55,7 +55,7 @@ export const kikongoDictionary: Record<string, string> = {
 "Demande d’adhésion":"Lomba ya kukota","Aucune tontine pour le moment":"Tontine kele ve ntangu yai","Chargement…":"Ke tula…",
 "Retour à l’application":"Vutuka na application","Vous avez déjà un compte ?":"Nge kele ti konti dezia?",
 "Vous n'avez pas encore de compte ?":"Nge kele ntete ve ti konti?","Mot de passe oublié ?":"Nge me vila mfunu ya kukota?",
-"Oui":"Ee","Non":"Ve","Date":"Kilumbu","Statut":"Mutindu","Actions":"Bisalu"
+"Oui":"Ee","Non":"Ve","Date":"Kilumbu","Statut":"Mutindu","Actions":"Bisalu",
 "Vérifiez votre numéro":"Tala nimero na nge",
 "Code de vérification":"Code ya kukindisa",
 "Vérifier le numéro":"Kindisa nimero",
