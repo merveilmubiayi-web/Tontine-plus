@@ -459,3 +459,39 @@ Object.assign(swahiliDictionary, {
   "Scannez ce QR code": "Changanua msimbo huu wa QR",
   "La session devra atteindre AAL2 pour ouvrir les fonctions Super Administrateur.": "Kikao lazima kifikie AAL2 ili kufungua kazi za Msimamizi Mkuu."
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Super Administrateur • Accès AAL2": "Msimamizi Mkuu • Ufikiaji wa AAL2",
+  "Tontine": "Tontine",
+  "Vous devez d’abord rejoindre une tontine active.": "Lazima kwanza ujiunge na tontine hai.",
+  "Tontine Plus ne transfère pas encore l’argent via M-Pesa, Airtel Money ou Orange Money. Le paiement est effectué en dehors de l’application, puis déclaré ici.": "Tontine Plus bado haitumi fedha kupitia M-Pesa, Airtel Money au Orange Money. Malipo hufanywa nje ya programu, kisha yanawasilishwa hapa.",
+  "Chargement des rotations…": "Inapakia mizunguko…",
+  "Aucune rotation active. Le président peut choisir l’ordre des bénéficiaires avant de démarrer le cycle.": "Hakuna mzunguko unaoendelea. Mwenyekiti anaweza kuchagua mpangilio wa wanufaika kabla ya kuanza mzunguko.",
+  "Le bouton de décaissement enregistre la preuve d’un paiement effectué en dehors de Tontine Plus. Aucun transfert Mobile Money n’est simulé ni exécuté.": "Kitufe cha malipo hurekodi uthibitisho wa malipo yaliyofanywa nje ya Tontine Plus. Hakuna uhamisho wa Mobile Money unaoigizwa au kutekelezwa.",
+  "Membres & réclamations": "Wanachama na malalamiko",
+  "Annuaire des membres actifs et suivi réel de vos demandes auprès du bureau.": "Orodha ya wanachama hai na ufuatiliaji wa maombi yako kwa uongozi.",
+  "Rejoignez une tontine pour voir son annuaire et contacter son bureau.": "Jiunge na tontine ili kuona orodha ya wanachama na kuwasiliana na uongozi wake.",
+  "Mes réclamations": "Malalamiko yangu",
+  "Aucune réclamation enregistrée.": "Hakuna malalamiko yaliyosajiliwa.",
+  "Espace Président & Trésorier": "Eneo la Mwenyekiti na Mweka hazina",
+  "Le président choisit l’ordre officiel des bénéficiaires avant le démarrage du cycle.": "Mwenyekiti huchagua mpangilio rasmi wa wanufaika kabla ya kuanza mzunguko.",
+  "Dès que la rotation commence, les membres et les conditions financières sont verrouillés jusqu’à la fin du cycle.": "Mzunguko unapoanza, wanachama na masharti ya fedha hufungwa hadi mzunguko ukamilike.",
+  "Un versement au bénéficiaire ne peut être enregistré qu’après confirmation de toutes les cotisations du tour.": "Malipo kwa mnufaika yanaweza kurekodiwa tu baada ya michango yote ya zamu hii kuthibitishwa.",
+  "Chaque cotisation confirmée et chaque décaissement sont inscrits dans le journal comptable du groupe.": "Kila mchango uliothibitishwa na kila malipo huandikwa kwenye daftari la hesabu la kikundi.",
+  "Les paiements Mobile Money restent effectués hors de l’application jusqu’à l’intégration des opérateurs.": "Malipo ya Mobile Money yatafanywa nje ya programu hadi huduma za waendeshaji ziunganishwe.",
+  "La validation d’une cotisation crée automatiquement une écriture comptable. Aucun paiement externe n’est initié par cette interface.": "Uthibitishaji wa mchango huunda rekodi ya uhasibu kiotomatiki. Kiolesura hiki hakianzishi malipo ya nje.",
+  "Annuaire des membres": "Orodha ya wanachama",
+  "Mes cotisations": "Michango yangu",
+  "Déclarations à vérifier": "Taarifa za kukaguliwa",
+  "Aucune déclaration en attente dans vos tontines.": "Hakuna taarifa inayosubiri katika tontine zako.",
+  "Confirmer": "Thibitisha",
+  "Rejeter avec motif": "Kataa kwa sababu",
+  "Motif de rejet": "Sababu ya kukataa",
+  "Obligatoire si rejet": "Ni lazima ukikataa",
+  "Indiquez un motif avant de rejeter la déclaration.": "Weka sababu kabla ya kukataa taarifa.",
+  "Cotisation confirmée. L’écriture comptable est créée automatiquement.": "Mchango umethibitishwa. Rekodi ya uhasibu imeundwa kiotomatiki.",
+  "Déclaration rejetée avec motif.": "Taarifa imekataliwa pamoja na sababu.",
+  "Demande acceptée : le membre a été ajouté à la tontine.": "Ombi limekubaliwa: mwanachama ameongezwa kwenye tontine.",
+  "Demande d’adhésion refusée.": "Ombi la kujiunga limekataliwa."
+});
