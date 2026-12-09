@@ -52,7 +52,7 @@ export function TotpSetup() {
 
   const requestEmailConfirmation = async () => {
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       setMessage("Saisissez une adresse e-mail valide.");
       return;
     }
@@ -104,7 +104,7 @@ export function TotpSetup() {
   };
 
   const verifyEnrollment = async () => {
-    if (!/^\\d{6,8}$/.test(code)) {
+    if (!/^\d{6,8}$/.test(code)) {
       setMessage("Saisissez le code à 6 ou 8 chiffres affiché dans votre application.");
       return;
     }
@@ -166,7 +166,7 @@ export function TotpSetup() {
             <code className="block break-all rounded-lg border border-slate-200 bg-white p-3 text-xs font-bold tracking-wider text-slate-900">{secret}</code>
             <p className="text-xs leading-relaxed text-amber-800">Ne partagez pas cette clé. Elle ne sera plus affichée après vérification.</p>
             <label htmlFor="totp-code" className="block text-xs font-bold text-slate-700">2. Code de votre application</label>
-            <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 8))} placeholder="000000" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-xl font-black tracking-[0.45em] outline-none focus:border-emerald-600" />
+            <input id="totp-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" maxLength={8} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 8))} placeholder="000000" className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-xl font-black tracking-[0.45em] outline-none focus:border-emerald-600" />
             <button type="button" onClick={verifyEnrollment} disabled={busy} className="w-full rounded-xl bg-emerald-800 px-4 py-3 text-sm font-extrabold text-white disabled:opacity-60">{busy ? "Vérification…" : "Vérifier et activer le TOTP"}</button>
           </div>
         ) : (
