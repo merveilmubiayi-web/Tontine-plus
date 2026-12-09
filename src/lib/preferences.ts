@@ -819,6 +819,24 @@ Object.assign(dictionary, {
   "Demande d’adhésion refusée.": "Lisengi ya kokota eboyami."
 });
 
+
+Object.assign(dictionary, {
+  "Connexion | TONTINE PLUS": "Kokota | TONTINE PLUS",
+  "Inscription | TONTINE PLUS": "Kokomisa compte | TONTINE PLUS",
+  "Récupération du mot de passe | TONTINE PLUS": "Kozongisa mot de passe | TONTINE PLUS",
+  "Paramètres | TONTINE PLUS": "Bobongisi | TONTINE PLUS",
+  "Authentification renforcée | TONTINE PLUS": "Bondimi ya bokengi makasi | TONTINE PLUS",
+  "Vérification du compte | TONTINE PLUS": "Bondimi ya compte | TONTINE PLUS",
+  "Vérification en deux étapes | TONTINE PLUS": "Bondimi na ba étapes mibale | TONTINE PLUS",
+  "Déclarer une cotisation": "Kosakola cotisation",
+  "Calendrier des échéances": "Calendrier ya mikolo ya kofuta",
+  "Supervision plateforme": "Botali ya plateforme",
+  "Supervision Plateforme": "Botali ya plateforme",
+  "Annonces & réclamations": "Mayebisi mpe bambela",
+  "Mes tontines": "Ba tontines na ngai",
+  "Échéances & Tours": "Mikolo ya kofuta mpe ba tours"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
