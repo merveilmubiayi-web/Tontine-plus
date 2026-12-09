@@ -481,10 +481,7 @@ export function useAppCurrency() {
   const [currency, setCurrency] = useState<AppCurrency>("CDF");
   useEffect(() => {
     setCurrency(getCurrency());
-    const update = (event: Event) => {
-      const detail = (event as CustomEvent<AppCurrency | { currency?: AppCurrency }>).detail;
-      setCurrency(typeof detail === "string" ? detail : detail?.currency ?? getCurrency());
-    };
+    const update = () => setCurrency("CDF");
     window.addEventListener("tontine:currency-change", update);
     return () => window.removeEventListener("tontine:currency-change", update);
   }, []);
