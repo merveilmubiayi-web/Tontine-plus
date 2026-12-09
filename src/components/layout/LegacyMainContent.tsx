@@ -33,22 +33,17 @@ export function LegacyMainContent() {
   return (
     <main className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto overscroll-y-contain px-4 pb-24 pt-5 sm:px-6 lg:pb-10" aria-live="polite">
       <div id="space-membre" className={space === "membre" ? "space-y-6" : "hidden"}>
-        <section id="view-accueil" className={view === "accueil" ? "space-y-6" : "hidden"}><MemberDashboard /></section>
-        <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}><TontinesWorkspace /></section>
-        <section id="view-cotiser" className={view === "cotiser" ? "space-y-5" : "hidden"}><MemberContributionsView /></section>
-        <section id="view-echeances" className={view === "echeances" ? "space-y-5" : "hidden"}><MemberScheduleView /></section>
-        <section id="view-membres" className={view === "membres" ? "space-y-5" : "hidden"}><MemberCommunityView /></section>
+        <section id="view-accueil" className={view === "accueil" ? "space-y-6" : "hidden"}>{space === "membre" && view === "accueil" ? <MemberDashboard /> : null}</section>
+        <section id="view-tontines" className={view === "tontines" ? "space-y-5" : "hidden"}>{space === "membre" && view === "tontines" ? <TontinesWorkspace /> : null}</section>
+        <section id="view-cotiser" className={view === "cotiser" ? "space-y-5" : "hidden"}>{space === "membre" && view === "cotiser" ? <MemberContributionsView /> : null}</section>
+        <section id="view-echeances" className={view === "echeances" ? "space-y-5" : "hidden"}>{space === "membre" && view === "echeances" ? <MemberScheduleView /> : null}</section>
+        <section id="view-membres" className={view === "membres" ? "space-y-5" : "hidden"}>{space === "membre" && view === "membres" ? <MemberCommunityView /> : null}</section>
       </div>
       <div id="space-bureau" className={space === "bureau" ? "space-y-6" : "hidden"}>
-        <section id="view-bureau-overview" className={view === "bureau-overview" ? "block" : "hidden"}><BureauWorkspaceView /></section>
-        <section id="view-bureau-tresorier" className={view === "bureau-tresorier" ? "block" : "hidden"}><BureauWorkspaceView /></section>
-        <section id="view-bureau-sensible" className={view === "bureau-sensible" ? "block" : "hidden"}><BureauWorkspaceView /></section>
-        <section id="view-bureau-community" className={view === "bureau-community" ? "block" : "hidden"}><BureauWorkspaceView /></section>
+        {space === "bureau" ? <section id={`view-${view}`} className="block"><BureauWorkspaceView view={view} /></section> : null}
       </div>
       <div id="space-admin" className={space === "admin" ? "space-y-6" : "hidden"}>
-        <section id="view-admin-overview" className={view.startsWith("admin-") ? "block" : "hidden"}>
-          <AdminWorkspaceView view={view as Extract<View, `admin-${string}`>} />
-        </section>
+        {space === "admin" ? <section id={`view-${view}`} className="block"><AdminWorkspaceView view={view as Extract<View, `admin-${string}`>} /></section> : null}
       </div>
     </main>
   );
