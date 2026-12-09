@@ -26,7 +26,7 @@ const announcementTranslations: Record<AppLanguage, {
   bodyPlaceholder: string; submit: string; submitting: string; empty: string;
   loadError: string; pinned: string; groupFallback: string; dateLocale: string;
 }> = {
-  fr: { heading: "Annonces des groupes", publish: "Publier une annonce", groupLabel: "Groupe concerné par l’annonce", titlePlaceholder: "Titre de l’annonce", bodyPlaceholder: "Écrivez une information pour les membres du groupe…", submit: "Publier pour les membres", submitting: "Publication…", empty: "{announcementCopy.empty}", loadError: "Les annonces n’ont pas pu être chargées ou publiées :", pinned: "Épinglée", groupFallback: "Mon groupe", dateLocale: "fr-FR" },
+  fr: { heading: "Annonces des groupes", publish: "Publier une annonce", groupLabel: "Groupe concerné par l’annonce", titlePlaceholder: "Titre de l’annonce", bodyPlaceholder: "Écrivez une information pour les membres du groupe…", submit: "Publier pour les membres", submitting: "Publication…", empty: "Aucune annonce pour le moment dans vos groupes.", loadError: "Les annonces n’ont pas pu être chargées ou publiées :", pinned: "Épinglée", groupFallback: "Mon groupe", dateLocale: "fr-FR" },
   ln: { heading: "Mayebisi ya bituluku", publish: "Tinda liyebisi", groupLabel: "Etuluku oyo liyebisi etali", titlePlaceholder: "Motó ya liyebisi", bodyPlaceholder: "Komá nsango mpo na bato ya etuluku…", submit: "Tinda mpo na bato ya etuluku", submitting: "Ezali kotinda…", empty: "Mayebisi ezali naino te na bituluku na yo.", loadError: "Tokoki te kozwa to kotinda mayebisi :", pinned: "Etalisami liboso", groupFallback: "Etuluku na ngai", dateLocale: "fr-FR" },
   sw: { heading: "Matangazo ya vikundi", publish: "Chapisha tangazo", groupLabel: "Kikundi kinachohusika", titlePlaceholder: "Kichwa cha tangazo", bodyPlaceholder: "Andika ujumbe kwa wanachama wa kikundi…", submit: "Chapisha kwa wanachama", submitting: "Inachapisha…", empty: "Hakuna tangazo linalotumika katika vikundi vyako kwa sasa.", loadError: "Matangazo hayakuweza kupakiwa au kuchapishwa:", pinned: "Limebandikwa", groupFallback: "Kikundi changu", dateLocale: "sw-CD" },
 };
@@ -136,7 +136,7 @@ export function MemberDashboard() {
       const contributionRows = (contributions ?? []) as ContributionSummaryRow[];
       const toCdf = (row: ContributionSummaryRow) => Number(row.amount_cdf_equivalent ?? (row.currency === "USD" ? Number(row.amount) * Number(row.exchange_rate_cdf_per_usd ?? 2850) : row.amount));
       setConfirmedTotalCdf(contributionRows.filter((row) => row.status === "confirmed").reduce((sum, row) => sum + toCdf(row), 0));
-      setPendingTotalCdf(contributionRows.filter((row) => row.status === "declared").reduce((sum, row) => sum + toCdf(row), 0));
+      setPendingTotalCdf(contributionRows.filter((row) => row.status === "declared" || row.status === "pending").reduce((sum, row) => sum + toCdf(row), 0));
 
       const counts: Record<string, number> = {};
       await Promise.all(groups.map(async (group) => {
@@ -159,8 +159,11 @@ export function MemberDashboard() {
       }));
       setRotationSummaries(rotations);
     } catch (error) {
-      const detail = error && typeof error === "object" && "message" in error && typeof error.message === "string" ? error.message : error instanceof Error ? error.message : "Erreur inconnue";
-      setTontinesError(`Impossible de charger vos tontines : ${detail}`);
+      const details = error && typeof error === "object" ? error as { message?: unknown; code?: unknown; hint?: unknown } : null;
+      const message = typeof details?.message === "string" ? details.message : error instanceof Error ? error.message : "Erreur inconnue";
+      const code = typeof details?.code === "string" ? ` (${details.code})` : "";
+      const hint = typeof details?.hint === "string" && details.hint.trim() ? ` — ${details.hint}` : "";
+      setTontinesError(`Impossible de charger vos tontines : ${message}${code}${hint}`);
       setMyTontines([]);
       setMemberCounts({});
       setRotationSummaries({});
