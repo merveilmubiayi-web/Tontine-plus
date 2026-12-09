@@ -5,17 +5,17 @@ import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, Shi
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type GroupRecord = {
-  id: string; name: string; type: string; contribution_amount: number; currency: "CDF" | "USD";
-  frequency: string; max_members: number; start_date: string | null; exchange_rate_cdf_per_usd: number;
+  id: string; name: string; type: string; contribution_amount: number; currency: "CDF";
+  frequency: string; max_members: number; start_date: string | null;
 };
 type Group = GroupRecord & { role: "president" | "treasurer" | "member" };
 type ContributionRow = {
-  id: string; tontine_id: string; amount: number; currency: "CDF" | "USD"; status: string;
+  id: string; tontine_id: string; amount: number; currency: "CDF"; status: string;
   declared_at: string; validated_at: string | null; rejection_reason: string | null;
   proof_path: string | null; payment_method: string | null; payment_reference: string | null;
   period_label: string | null; tontine?: { name: string } | null; member?: { display_name: string } | null;
 };
-type TransactionRow = { id: string; tontine_id: string; type: string; amount: number; currency: "CDF" | "USD"; description: string | null; reference: string | null; created_at: string; exchange_rate_cdf_per_usd: number | null; amount_cdf_equivalent: number | null; tontine: { name: string } | null };
+type TransactionRow = { id: string; tontine_id: string; type: string; amount: number; currency: "CDF"; description: string | null; reference: string | null; created_at: string; amount_cdf_equivalent: number | null; tontine: { name: string } | null };
 type ClaimRow = { id: string; tontine_id: string; user_id: string; subject: string; message: string; status: "open" | "in_review" | "resolved" | "rejected"; resolution: string | null; created_at: string; member: { display_name: string } | null; tontine: { name: string } | null };
 type JoinRequestRow = { id: string; tontine_id: string; user_id: string; message: string | null; created_at: string; profile: { display_name: string } | null; tontine: { name: string } | null };
 type Turn = {
@@ -30,8 +30,8 @@ type Rotation = {
 type RotationCandidate = { user_id: string; display_name: string };
 type RotationObligation = { user_id: string; display_name: string; expected_amount: number; due_date: string | null; status: "confirmed" | "pending" | "rejected" | "late" | "due"; declared_at: string | null; declared_amount: number | null; payment_reference: string | null };
 
-const money = (amount: number, currency: "CDF" | "USD") =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: currency === "CDF" ? 0 : 2 }).format(amount);
+const money = (amount: number, currency: "CDF" = "CDF") =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 const frequencyName: Record<string, string> = {
   daily: "Quotidienne", weekly: "Hebdomadaire", biweekly: "Toutes les deux semaines", monthly: "Mensuelle",
 };
@@ -49,12 +49,22 @@ async function loadMyGroups(): Promise<{ userId: string; groups: Group[] }> {
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError) throw authError;
   if (!auth.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
-  const { data, error } = await supabase.from("tontine_members")
-    .select("role,tontine:tontines(id,name,type,contribution_amount,currency,frequency,max_members,start_date,exchange_rate_cdf_per_usd)")
+  const { data: membershipData, error: membershipError } = await supabase.from("tontine_members")
+    .select("tontine_id,role")
     .eq("user_id", auth.user.id).eq("status", "active").order("joined_at", { ascending: false });
-  if (error) throw error;
-  const membershipRows = (data ?? []) as unknown as { role: Group["role"]; tontine: GroupRecord | null }[];
-  const groups = membershipRows.flatMap((row) => row.tontine ? [{ ...row.tontine, role: row.role }] : []);
+  if (membershipError) throw membershipError;
+  const membershipRows = (membershipData ?? []) as { tontine_id: string; role: Group["role"] }[];
+  const tontineIds = membershipRows.map((row) => row.tontine_id);
+  if (!tontineIds.length) return { userId: auth.user.id, groups: [] };
+  const { data: tontineData, error: tontineError } = await supabase.from("tontines")
+    .select("id,name,type,contribution_amount,currency,frequency,max_members,start_date")
+    .in("id", tontineIds);
+  if (tontineError) throw tontineError;
+  const tontineById = new Map(((tontineData ?? []) as GroupRecord[]).map((tontine) => [tontine.id, tontine]));
+  const groups = membershipRows.flatMap((row) => {
+    const tontine = tontineById.get(row.tontine_id);
+    return tontine ? [{ ...tontine, role: row.role }] : [];
+  });
   return { userId: auth.user.id, groups };
 }
 
@@ -444,7 +454,7 @@ export function BureauWorkspaceView({ view }: { view: string }) {
         }));
         setProofUrls(links);
         const { data: ledger, error: ledgerError } = await supabase.from("transactions")
-          .select("id,tontine_id,type,amount,currency,description,reference,created_at,exchange_rate_cdf_per_usd,amount_cdf_equivalent,tontine:tontines(name)")
+          .select("id,tontine_id,type,amount,currency,description,reference,created_at,amount_cdf_equivalent,tontine:tontines(name)")
           .in("tontine_id", mine.map((g) => g.id)).order("created_at", { ascending: false }).limit(100);
         if (ledgerError) throw ledgerError;
         setTransactions((ledger ?? []) as unknown as TransactionRow[]);
