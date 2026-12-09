@@ -28,7 +28,7 @@ type Rotation = {
   turns: Turn[]; progress: Record<string, { active_members: number; confirmed_members: number; required_amount: number; confirmed_amount: number }>;
 };
 type RotationCandidate = { user_id: string; display_name: string };
-type RotationObligation = { user_id: string; display_name: string; expected_amount: number; due_date: string | null; status: "confirmed" | "pending" | "rejected" | "late" | "due"; declared_at: string | null; declared_amount: number | null; payment_reference: string | null };
+type RotationObligation = { user_id: string; display_name: string; expected_amount: number; due_date: string | null; status: "confirmed" | "pending" | "rejected" | "late" | "due"; declared_at: string | null; declared_amount: number | null };
 
 const money = (amount: number, currency: "CDF" = "CDF") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
