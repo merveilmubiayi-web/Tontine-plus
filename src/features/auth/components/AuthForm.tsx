@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
@@ -57,7 +57,9 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     return () => window.removeEventListener("tontine:language-change", onLanguageChange);
   }, []);
 
+  const languageEffectInitialized = useRef(false);
   useEffect(() => {
+    if (!languageEffectInitialized.current) { languageEffectInitialized.current = true; return; }
     applyLanguageToDocument(language);
   }, [language]);
 
