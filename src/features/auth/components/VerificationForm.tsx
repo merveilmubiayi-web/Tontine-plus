@@ -41,13 +41,13 @@ export function VerificationForm() {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("tontine-language");
-    const next: AppLanguage = saved === "ln" || saved === "sw" ? saved : "fr";
+    const next: AppLanguage = saved === "ln" || saved === "sw" || saved === "lua" || saved === "kg" ? saved : "fr";
     setLanguage(next);
     observeLanguageChanges();
     applyLanguageToDocument(next);
     const onLanguageChange = (event: Event) => {
       const value = (event as CustomEvent<AppLanguage>).detail;
-      setLanguage(value === "ln" || value === "sw" ? value : "fr");
+      setLanguage(value === "ln" || value === "sw" || value === "lua" || value === "kg" ? value : "fr");
     };
     window.addEventListener("tontine:language-change", onLanguageChange);
     const queryPhone = new URLSearchParams(window.location.search).get("phone");
@@ -55,7 +55,7 @@ export function VerificationForm() {
     return () => window.removeEventListener("tontine:language-change", onLanguageChange);
   }, []);
 
-  const t = messages[language];
+  const t = messages[language as keyof typeof messages] ?? messages.fr;
   const maskedPhone = useMemo(() => {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 7) return phone;
