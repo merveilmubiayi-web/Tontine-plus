@@ -885,6 +885,15 @@ Object.assign(dictionary, {
   "Supervision & Statistiques": "Bolandi mpe mituya"
 });
 
+
+Object.assign(dictionary, {
+  "Likelemba & cotisations en RDC": "Likelemba mpe ba cotisations na RDC",
+  "Transparence des cotisations": "Polele ya ba cotisations",
+  "Suivez les déclarations, les validations et l’ordre des bénéficiaires dans un espace clair.": "Landela masakola, bondimi mpe molongo ya bato bakozwa mbongo na esika moko ya polele.",
+  "Entrez un numéro de téléphone valide": "Kotisa numéro ya telefone ya solo",
+  "8 caractères minimum": "Bilembo ata 8"
+});
+
 const reverseDictionary = Object.fromEntries(Object.entries(dictionary).map(([fr, translated]) => [translated, fr]));
 const reverseSwahiliDictionary = Object.fromEntries(Object.entries(swahiliDictionary).map(([fr, translated]) => [translated, fr]));
 const getLanguage = (): AppLanguage => {
