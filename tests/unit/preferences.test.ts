@@ -76,3 +76,9 @@ test("les messages de vérification sont traduits dans les cinq langues", () => 
     assert.notEqual(translateText("Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.", language), "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.");
   }
 });
+
+
+test("les traductions ajoutées tardivement restent réversibles lors du changement de langue", () => {
+  assert.equal(translateText("Kobima elongi te. Meka lisusu.", "fr", "ln"), "La déconnexion a échoué. Réessayez.");
+  assert.equal(translateText("Imeshindikana kutoka. Jaribu tena.", "fr", "sw"), "La déconnexion a échoué. Réessayez.");
+});
