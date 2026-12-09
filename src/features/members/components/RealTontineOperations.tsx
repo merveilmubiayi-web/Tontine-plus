@@ -225,7 +225,7 @@ export function MemberScheduleView() {
         return next;
       });
       const rotationRows: Rotation[] = [];
-      const obligationMap: Record<string, RotationObligation[]> = [];
+      const obligationMap: Record<string, RotationObligation[]> = {};
       for (const group of mine.filter((g) => g.type === "rotative")) {
         const { data, error: rotationError } = await supabase.from("tontine_rotations")
           .select("id,tontine_id,cycle_number,status,current_turn_id,started_at,turns:tontine_rotation_turns!tontine_rotation_turns_rotation_id_fkey(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
