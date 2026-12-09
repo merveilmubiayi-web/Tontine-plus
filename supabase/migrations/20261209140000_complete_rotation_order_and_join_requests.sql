@@ -85,7 +85,7 @@ begin
   values (p_tontine_id, v_cycle, v_user)
   returning id into v_rotation_id;
 
-  v_base_date := greatest(coalesce(v_group.start_date,current_date),current_date);
+  v_base_date := greatest(coalesce(v_group.start_date,timezone('Africa/Kinshasa', now())::date),timezone('Africa/Kinshasa', now())::date);
   insert into public.tontine_rotation_turns(rotation_id,tontine_id,user_id,turn_number,status,due_date)
   select v_rotation_id, p_tontine_id, ordered.member_id, ordered.position::integer,
          case when ordered.position = 1 then 'current' else 'upcoming' end,
@@ -162,7 +162,7 @@ begin
       when latest.status = 'declared' then 'pending'
       when latest.status = 'rejected' then 'rejected'
       when latest.status = 'late' then 'late'
-      when turn.due_date < current_date then 'late'
+      when turn.due_date < timezone('Africa/Kinshasa', now())::date then 'late'
       else 'due'
     end::text,
     latest.declared_at,
