@@ -564,3 +564,27 @@ Object.assign(swahiliDictionary, {
   "Entrez un numéro de téléphone valide": "Weka nambari halali ya simu",
   "8 caractères minimum": "Angalau herufi 8"
 });
+
+
+Object.assign(swahiliDictionary, {
+  "Vérifiez votre numéro": "Thibitisha nambari yako",
+  "Saisissez le code à 6 chiffres envoyé par SMS pour confirmer que ce numéro vous appartient.": "Weka msimbo wa tarakimu 6 uliotumwa kwa SMS kuthibitisha kuwa nambari hii ni yako.",
+  "Code de vérification": "Msimbo wa uthibitisho",
+  "Saisissez le code reçu par SMS": "Weka msimbo uliopokea kwa SMS",
+  "Vérifier le numéro": "Thibitisha nambari",
+  "Renvoyer le code SMS": "Tuma tena msimbo wa SMS",
+  "Numéro vérifié. Votre session est ouverte.": "Nambari imethibitishwa. Kipindi chako kimefunguliwa.",
+  "Entrez le numéro international utilisé lors de l’inscription.": "Weka nambari ya kimataifa uliyotumia wakati wa usajili.",
+  "Le code doit contenir exactement 6 chiffres.": "Msimbo lazima uwe na tarakimu 6 kamili.",
+  "Le code a été accepté, mais aucune session n’a été créée. Essayez de vous connecter.": "Msimbo umekubaliwa, lakini kipindi hakijaundwa. Jaribu kuingia.",
+  "Impossible de vérifier ce code.": "Haiwezekani kuthibitisha msimbo huu.",
+  "Un nouveau code SMS a été demandé. Respectez le délai anti-spam avant une autre demande.": "Msimbo mpya wa SMS umeombwa. Subiri muda wa kuzuia barua taka kabla ya ombi lingine.",
+  "Impossible de renvoyer le code.": "Haiwezekani kutuma msimbo tena.",
+  "Vérification…": "Inathibitisha…",
+  "Numéro saisi :": "Nambari iliyoingizwa:",
+  "Nouveau tour actif": "Zamu mpya imeanza",
+  "Tour payé": "Zamu imelipwa",
+  "Taux USD/CDF modifié": "Kiwango cha USD/CDF kimebadilishwa",
+  "Le président a fixé le taux de 1 USD à": "Mwenyekiti ameweka kiwango cha 1 USD kuwa",
+  "Décaissement du tour": "Malipo ya zamu"
+});
