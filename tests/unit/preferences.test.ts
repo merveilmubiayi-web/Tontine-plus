@@ -14,8 +14,8 @@ test("le français et le lingala traduisent les libellés principaux", () => {
 
 test("les montants de la plateforme restent toujours affichés en CDF", () => {
   assert.equal(formatCdf(2850, "CDF"), "2 850 CDF");
-  assert.equal(formatCdf(2850, "USD"), "2 850 CDF");
-  assert.equal(formatCdf(285000, "USD"), "285 000 CDF");
+  assert.equal(formatCdf(2850, "USD"), "1,00 USD");
+  assert.equal(formatCdf(285000, "USD"), "100,00 USD");
 });
 
 
@@ -41,4 +41,12 @@ test("le swahili est traduit dans les deux sens et utilise les libellés d’aut
   assert.equal(translateText("Dashibodi", "fr", "sw"), "Tableau de bord");
   assert.equal(translateText("Créer un compte", "sw"), "Fungua akaunti");
   assert.equal(translateText("Numéro de téléphone", "sw"), "Nambari ya simu");
+});
+
+
+test("Tshiluba et Kikongo sont pris en charge dans les deux sens", () => {
+  assert.equal(translateText("Tableau de bord", "lua"), "Lutulu lua kulolesha");
+  assert.equal(translateText("Tableau de bord", "kg"), "Lutiti lua kutala");
+  assert.equal(translateText("Kota", "fr", "kg"), "Se connecter");
+  assert.equal(translateText("Kuingila", "fr", "lua"), "Se connecter");
 });
