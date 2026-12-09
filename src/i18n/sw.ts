@@ -205,7 +205,7 @@ Object.assign(swahiliDictionary, {
   "Code copié. Partage-le uniquement avec les personnes que tu souhaites inviter.": "Msimbo umenakiliwa. Shiriki tu na watu unaotaka kuwaalika.",
   "Demande acceptée : le membre a été ajouté à la tontine.": "Ombi limekubaliwa: mwanachama ameongezwa kwenye tontine.",
   "Demande d’adhésion refusée.": "Ombi la kujiunga limekataliwa."
-}};
+});
 
 Object.assign(swahiliDictionary, {
   "Opérations sensibles": "Shughuli nyeti",
@@ -226,7 +226,7 @@ Object.assign(swahiliDictionary, {
   "Motif :": "Sababu :",
   "Motif du refus (obligatoire si refus)": "Sababu ya kukataa (lazima ukikataa)",
   "Expliquez brièvement la décision": "Eleza uamuzi kwa kifupi"
-}};
+});
 
 Object.assign(swahiliDictionary, {
   "Espace 1 : Membre": "Eneo 1 : Mwanachama",
