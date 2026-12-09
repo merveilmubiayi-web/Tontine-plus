@@ -225,3 +225,31 @@ $$;
 
 revoke all on function public.get_my_join_requests() from public, anon;
 grant execute on function public.get_my_join_requests() to authenticated;
+
+create or replace function private.guard_join_request_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.id <> old.id or new.tontine_id <> old.tontine_id
+     or new.user_id <> old.user_id or new.message is distinct from old.message
+     or new.created_at <> old.created_at then
+    raise exception 'Les données initiales de la demande ne peuvent pas être modifiées';
+  end if;
+  if old.status <> 'pending' or new.status not in ('accepted','rejected') then
+    raise exception 'Transition de demande invalide';
+  end if;
+  if new.decision_by is distinct from (select auth.uid()) then
+    raise exception 'Décideur invalide';
+  end if;
+  if new.status = 'rejected' and char_length(trim(coalesce(new.decision_reason,''))) < 5 then
+    raise exception 'Un motif d’au moins 5 caractères est obligatoire pour refuser une demande';
+  end if;
+  if new.status = 'accepted' then
+    new.decision_reason := null;
+  end if;
+  new.decided_at := coalesce(new.decided_at,now());
+  return new;
+end;
+$$;
