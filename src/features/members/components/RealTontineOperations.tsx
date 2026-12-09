@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, ShieldCheck, ArrowRightLeft } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock3, FileUp, RefreshCw, Send, Users, ShieldCheck, ArrowRightLeft, ArrowUp, ArrowDown } from "lucide-react";
 import { getSupabaseBrowserClient } from "../../../lib/supabase/client";
 
 type GroupRecord = {
@@ -28,6 +28,8 @@ type Rotation = {
   id: string; tontine_id: string; cycle_number: number; status: string; current_turn_id: string | null; started_at: string;
   turns: Turn[]; progress: Record<string, { active_members: number; confirmed_members: number; required_amount: number; confirmed_amount: number }>;
 };
+type RotationCandidate = { user_id: string; display_name: string };
+type RotationObligation = { user_id: string; display_name: string; expected_amount: number; due_date: string | null; status: "confirmed" | "pending" | "rejected" | "late" | "due"; declared_at: string | null; declared_amount: number | null; payment_reference: string | null };
 
 const money = (amount: number, currency: "CDF" | "USD") =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency, maximumFractionDigits: currency === "CDF" ? 0 : 2 }).format(amount);
@@ -185,6 +187,9 @@ export function MemberContributionsView() {
 export function MemberScheduleView() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [rotations, setRotations] = useState<Rotation[]>([]);
+  const [candidates, setCandidates] = useState<Record<string, RotationCandidate[]>>({});
+  const [memberOrder, setMemberOrder] = useState<Record<string, string[]>>({});
+  const [obligations, setObligations] = useState<Record<string, RotationObligation[]>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [reference, setReference] = useState<Record<string,string>>({});
@@ -196,7 +201,31 @@ export function MemberScheduleView() {
       const { groups: mine } = await loadMyGroups();
       setGroups(mine);
       const supabase = getSupabaseBrowserClient();
+      const rotativeGroups = mine.filter((group) => group.type === "rotative");
+      const candidateMap: Record<string, RotationCandidate[]> = {};
+      if (rotativeGroups.length) {
+        const { data: memberRows, error: memberError } = await supabase.from("tontine_members")
+          .select("tontine_id,user_id,joined_at,profile:profiles!tontine_members_user_id_fkey(display_name)")
+          .in("tontine_id", rotativeGroups.map((group) => group.id)).eq("status", "active")
+          .order("joined_at", { ascending: true });
+        if (memberError) throw memberError;
+        for (const row of (memberRows ?? []) as unknown as { tontine_id: string; user_id: string; profile: { display_name: string | null } | null }[]) {
+          candidateMap[row.tontine_id] ??= [];
+          candidateMap[row.tontine_id].push({ user_id: row.user_id, display_name: row.profile?.display_name ?? "Membre" });
+        }
+      }
+      setCandidates(candidateMap);
+      setMemberOrder((previous) => {
+        const next = { ...previous };
+        for (const group of rotativeGroups) {
+          const available = (candidateMap[group.id] ?? []).map((member) => member.user_id);
+          const retained = (previous[group.id] ?? []).filter((id) => available.includes(id));
+          next[group.id] = [...retained, ...available.filter((id) => !retained.includes(id))];
+        }
+        return next;
+      });
       const rotationRows: Rotation[] = [];
+      const obligationMap: Record<string, RotationObligation[]> = [];
       for (const group of mine.filter((g) => g.type === "rotative")) {
         const { data, error: rotationError } = await supabase.from("tontine_rotations")
           .select("id,tontine_id,cycle_number,status,current_turn_id,started_at,turns:tontine_rotation_turns!tontine_rotation_turns_rotation_id_fkey(id,user_id,turn_number,status,due_date,payout_amount,payout_currency,payout_reference,paid_at)")
@@ -213,23 +242,38 @@ export function MemberScheduleView() {
         const names = new Map(profileRows.map((profile) => [profile.id, profile.display_name]));
         const enriched = turns.map((turn) => ({ ...turn, memberName: names.get(turn.user_id) ?? "Membre" })) as Turn[];
         const progress: Rotation["progress"] = {};
-        for (const turn of enriched) {
-          const { data: stats, error: statsError } = await supabase.rpc("get_rotation_turn_progress", { p_turn_id: turn.id });
+        if (data.current_turn_id) {
+          const { data: stats, error: statsError } = await supabase.rpc("get_rotation_turn_progress", { p_turn_id: data.current_turn_id });
           if (statsError) throw statsError;
-          progress[turn.id] = (stats?.[0] ?? stats) as Rotation["progress"][string];
+          progress[data.current_turn_id] = (stats?.[0] ?? stats) as Rotation["progress"][string];
+          const { data: obligationRows, error: obligationError } = await supabase.rpc("get_rotation_turn_obligations", { p_turn_id: data.current_turn_id });
+          if (obligationError) throw obligationError;
+          obligationMap[data.current_turn_id] = (obligationRows ?? []) as RotationObligation[];
         }
         rotationRows.push({ ...data, turns: enriched, progress });
       }
       setRotations(rotationRows);
+      setObligations(obligationMap);
     } catch (err) { setError(messageOf(err)); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { void load(); }, [load]);
 
+  const moveCandidate = (groupId: string, index: number, direction: -1 | 1) => {
+    setMemberOrder((previous) => {
+      const order = [...(previous[groupId] ?? [])];
+      const target = index + direction;
+      if (target < 0 || target >= order.length) return previous;
+      [order[index], order[target]] = [order[target], order[index]];
+      return { ...previous, [groupId]: order };
+    });
+  };
+
   const start = async (groupId: string) => {
     setBusy(groupId); setError(""); setNotice("");
     try {
-      const { error: rpcError } = await getSupabaseBrowserClient().rpc("start_tontine_rotation", { p_tontine_id: groupId });
+      const order = memberOrder[groupId] ?? (candidates[groupId] ?? []).map((member) => member.user_id);
+      const { error: rpcError } = await getSupabaseBrowserClient().rpc("start_tontine_rotation_ordered", { p_tontine_id: groupId, p_member_order: order });
       if (rpcError) throw rpcError;
       setNotice("Ordre de rotation créé à partir des membres actifs et enregistré dans la base de données.");
       await load();
@@ -264,7 +308,7 @@ export function MemberScheduleView() {
       return <article key={group.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="bg-emerald-950 p-4 text-white"><div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">Likelemba · Tontine active</p><h3 className="mt-1 text-sm font-extrabold">{group.name}</h3><p className="mt-1 text-xs text-emerald-100">{money(group.contribution_amount,group.currency)} par membre / {frequencyName[group.frequency] ?? group.frequency}</p></div><CalendarDays className="h-5 w-5 text-amber-300"/></div></div>
         <div className="space-y-4 p-4">
-          {!rotation ? <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><p>Aucune rotation active. Le président peut figer l’ordre des membres actifs pour démarrer le prochain cycle.</p>{canStart && <button disabled={busy===group.id} onClick={() => void start(group.id)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white disabled:opacity-50">{busy===group.id ? "Initialisation…" : "Démarrer le cycle réel"}</button>}</div>
+          {!rotation ? <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900"><p>Aucune rotation active. Le président peut choisir l’ordre des bénéficiaires avant de démarrer le cycle.</p><div className="mt-3 space-y-2">{(memberOrder[group.id] ?? (candidates[group.id] ?? []).map((member) => member.user_id)).map((userId, index) => { const member = (candidates[group.id] ?? []).find((candidate) => candidate.user_id === userId); return <div key={userId} className="flex items-center gap-2 rounded-lg border border-amber-100 bg-white p-2"><span className="w-7 text-center text-[10px] font-extrabold">#{index + 1}</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-800">{member?.display_name ?? "Membre"}</span>{group.role === "president" && <><button type="button" aria-label="Monter le bénéficiaire" disabled={index === 0} onClick={() => moveCandidate(group.id,index,-1)} className="rounded-md border border-slate-200 p-1 disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5"/></button><button type="button" aria-label="Descendre le bénéficiaire" disabled={index === (memberOrder[group.id] ?? candidates[group.id] ?? []).length - 1} onClick={() => moveCandidate(group.id,index,1)} className="rounded-md border border-slate-200 p-1 disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5"/></button></>}</div>; })}</div>{canStart && <button disabled={busy===group.id || (candidates[group.id] ?? []).length < 2} onClick={() => void start(group.id)} className="mt-3 rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white disabled:opacity-50">{busy===group.id ? "Initialisation…" : "Démarrer le cycle réel"}</button>}{canStart && (candidates[group.id] ?? []).length < 2 && <p className="mt-2 text-[11px] text-rose-800">Il faut au moins deux membres actifs pour démarrer.</p>}{group.role !== "president" && <p className="mt-2 text-[11px]">Seul le président peut modifier l’ordre et démarrer le cycle.</p>}</div>
           : <>
             <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold text-slate-900">{rotation.status === "completed" ? "Rotation terminée" : current ? `Tour #${current.turn_number} · ${current.memberName}` : "Aucun tour actif"}</p><p className="mt-1 text-[11px] text-slate-500">Cycle #{rotation.cycle_number} · démarré le {new Date(rotation.started_at).toLocaleDateString("fr-FR")}</p></div><div className="flex items-center gap-2"><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800">{rotation.status === "active" ? "En cours" : "Terminée"}</span>{rotation.status === "completed" && group.role === "president" && <button disabled={busy===group.id} onClick={() => void start(group.id)} className="rounded-lg bg-emerald-800 px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-50">{busy===group.id ? "…" : "Démarrer cycle suivant"}</button>}</div></div><div><div className="flex items-center justify-between text-[11px] text-slate-500"><span>Avancement du cycle</span><strong>{rotation.turns.filter((turn)=>turn.status==="paid").length}/{rotation.turns.length} tours payés</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-600" style={{width:`${rotation.turns.length ? Math.round(rotation.turns.filter((turn)=>turn.status==="paid").length/rotation.turns.length*100) : 0}%`}}/></div></div>
             {current && <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
@@ -274,6 +318,7 @@ export function MemberScheduleView() {
               {canRecord && <div className="mt-3 space-y-2"><label className="block text-[11px] font-semibold text-emerald-900">Référence du décaissement externe<input value={reference[current.id] ?? ""} onChange={(e)=>setReference((old)=>({...old,[current.id]:e.target.value}))} placeholder="Référence / reçu signé" className="mt-1 w-full rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs text-slate-900"/></label><button disabled={busy===current.id} onClick={()=>void pay(current.id)} className="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{busy===current.id ? "Enregistrement…" : `Enregistrer le versement à ${current.memberName}`}</button></div>}
               {current && !canRecord && <p className="mt-2 text-[10px] text-slate-600">Le versement ne peut être enregistré que lorsque toutes les cotisations du tour sont confirmées. Le paiement est effectué hors application.</p>}
             </div>}
+            {current && <section className="space-y-2 rounded-xl border border-slate-200 bg-white p-3"><h4 className="text-xs font-extrabold text-slate-800">Statut réel des cotisations du tour</h4>{(obligations[current.id] ?? []).map((obligation) => <div key={obligation.user_id} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-2 last:border-0"><div><p className="text-xs font-semibold text-slate-800">{obligation.display_name}</p><p className="text-[10px] text-slate-500">{obligation.declared_at ? new Date(obligation.declared_at).toLocaleDateString("fr-FR") : obligation.due_date ? "Échéance : " + new Date(obligation.due_date + "T00:00:00").toLocaleDateString("fr-FR") : "Aucune déclaration"}</p></div><div className="text-right"><span className={obligation.status === "confirmed" ? "rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800" : obligation.status === "late" ? "rounded-full bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800" : obligation.status === "rejected" ? "rounded-full bg-rose-100 px-2 py-1 text-[10px] font-bold text-rose-800" : obligation.status === "pending" ? "rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800" : "rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700"}>{obligation.status === "confirmed" ? "Confirmée" : obligation.status === "pending" ? "En attente de validation" : obligation.status === "rejected" ? "Rejetée" : obligation.status === "late" ? "En retard" : "À payer"}</span><p className="mt-1 text-[10px] text-slate-500">{money(Number(obligation.declared_amount ?? obligation.expected_amount),group.currency)}</p></div></div>)}</section>}
             <div className="space-y-2"><h4 className="text-xs font-extrabold text-slate-800">Ordre officiel des bénéficiaires</h4>{[...rotation.turns].sort((a,b)=>a.turn_number-b.turn_number).map((turn)=> <div key={turn.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-2.5"><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-[10px] font-extrabold text-slate-700">#{turn.turn_number}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-800">{turn.memberName}</p><p className="text-[10px] text-slate-500">{turn.due_date ? new Date(turn.due_date+"T00:00:00").toLocaleDateString("fr-FR") : "Date à confirmer"}</p></div><span className={turn.status==="paid"?"rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800":turn.status==="current"?"rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-800":"rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600"}>{turn.status==="paid"?"Payé":turn.status==="current"?"En cours":"À venir"}</span></div>)}</div>
           </>}
         </div>
