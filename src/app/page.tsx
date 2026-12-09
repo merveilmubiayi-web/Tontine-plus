@@ -11,11 +11,11 @@ import { AuthGate } from "../features/auth/components/AuthGate";
 export default function HomePage() {
   return (
     <AuthGate>
-      <div id="tontine-plus-app">
+      <div id="tontine-plus-app" className="h-dvh min-h-0 overflow-hidden">
         <div dangerouslySetInnerHTML={{ __html: legacyBackdropMarkup }} />
-        <div className="min-h-screen flex max-w-7xl mx-auto">
+        <div className="mx-auto flex h-full min-h-0 max-w-7xl overflow-hidden">
           <Sidebar />
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <Header />
             <LegacyMainContent />
             <BottomNavigation />
