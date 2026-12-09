@@ -50,3 +50,19 @@ test("la route d'accès admin vérifie l'identité, le MFA et l'autorisation SQL
   assert.match(route, /Cache-Control/);
   assert.doesNotMatch(route, /SERVICE_ROLE_KEY/i);
 });
+
+
+test("l'application exige AAL2 avant d'afficher un espace privé lorsqu'un facteur MFA est enregistré", () => {
+  const gate = readFileSync("src/features/auth/components/AuthGate.tsx", "utf8");
+  assert.match(gate, /getAuthenticatorAssuranceLevel/);
+  assert.match(gate, /assurance\.currentLevel !== "aal2" && assurance\.nextLevel === "aal2"/);
+  assert.match(gate, /\/securite\/mfa\/verifier/);
+  assert.match(gate, /window\.setTimeout/);
+});
+
+test("le parcours de vérification TOTP confirme AAL2 après le code", () => {
+  const challenge = readFileSync("src/features/auth/components/TotpChallenge.tsx", "utf8");
+  assert.match(challenge, /mfa\.challenge/);
+  assert.match(challenge, /mfa\.verify/);
+  assert.match(challenge, /assurance\.currentLevel !== "aal2"/);
+});
