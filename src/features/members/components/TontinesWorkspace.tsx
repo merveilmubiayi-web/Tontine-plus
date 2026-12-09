@@ -21,7 +21,7 @@ type Tontine = {
 
 type MembershipRow = { role: "president" | "treasurer" | "member"; tontine: Tontine | null };
 type MembershipIdRow = { tontine_id: string; role: MembershipRow["role"] };
-type MyJoinRequest = { id: string; tontine_id: string; status: "pending" | "accepted" | "rejected" | "cancelled"; message: string | null; decision_reason: string | null; created_at: string; decided_at: string | null; tontine: { name: string } | null };
+type MyJoinRequest = { id: string; tontine_id: string; tontine_name: string; status: "pending" | "accepted" | "rejected" | "cancelled"; message: string | null; decision_reason: string | null; created_at: string; decided_at: string | null };
 type InviteInfo = Omit<Tontine, "invite_code"> & { active_members: number };
 
 const formatGroupAmount = (amount: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: "CDF", maximumFractionDigits: 0 }).format(amount);
@@ -66,11 +66,9 @@ export function TontinesWorkspace() {
       const { data: userResult, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
       if (!userResult.user) throw new Error("Votre session a expiré. Reconnectez-vous.");
-      const { data: requestData, error: requestError } = await supabase.from("join_requests")
-        .select("id,tontine_id,status,message,decision_reason,created_at,decided_at,tontine:tontines(name)")
-        .eq("user_id", userResult.user.id).order("created_at", { ascending: false }).limit(20);
+      const { data: requestData, error: requestError } = await supabase.rpc("get_my_join_requests");
       if (requestError) throw requestError;
-      setMyJoinRequests((requestData ?? []) as unknown as MyJoinRequest[]);
+      setMyJoinRequests((requestData ?? []) as MyJoinRequest[]);
       const { data: membershipData, error: membershipError } = await supabase
         .from("tontine_members")
         .select("tontine_id,role")
@@ -263,7 +261,7 @@ export function TontinesWorkspace() {
       {notice && <p role="status" className="rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs text-emerald-900">{notice}</p>}
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{error}</p>}
 
-      {myJoinRequests.length > 0 && <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><div><h3 className="text-sm font-extrabold text-slate-900">Mes demandes d’adhésion</h3><p className="mt-1 text-xs text-slate-500">Suivez chaque demande jusqu’à la décision du bureau.</p></div><div className="space-y-2">{myJoinRequests.map((request) => <article key={request.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"><div><p className="text-xs font-bold text-slate-900">{request.tontine?.name ?? "Tontine"}</p><p className="mt-1 text-[10px] text-slate-500">Envoyée le {new Date(request.created_at).toLocaleDateString("fr-FR")}{request.decided_at ? " · Décision le " + new Date(request.decided_at).toLocaleDateString("fr-FR") : ""}</p>{request.decision_reason && <p className="mt-1 text-[11px] text-rose-700">Motif : {request.decision_reason}</p>}</div><span className={request.status === "accepted" ? "rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800" : request.status === "rejected" ? "rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-800" : "rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800"}>{request.status === "accepted" ? "Approuvée" : request.status === "rejected" ? "Refusée" : request.status === "cancelled" ? "Annulée" : "En attente"}</span></article>)}</div></section>}
+      {myJoinRequests.length > 0 && <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"><div><h3 className="text-sm font-extrabold text-slate-900">Mes demandes d’adhésion</h3><p className="mt-1 text-xs text-slate-500">Suivez chaque demande jusqu’à la décision du bureau.</p></div><div className="space-y-2">{myJoinRequests.map((request) => <article key={request.id} className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"><div><p className="text-xs font-bold text-slate-900">{request.tontine_name || "Tontine"}</p><p className="mt-1 text-[10px] text-slate-500">Envoyée le {new Date(request.created_at).toLocaleDateString("fr-FR")}{request.decided_at ? " · Décision le " + new Date(request.decided_at).toLocaleDateString("fr-FR") : ""}</p>{request.decision_reason && <p className="mt-1 text-[11px] text-rose-700">Motif : {request.decision_reason}</p>}</div><span className={request.status === "accepted" ? "rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold text-emerald-800" : request.status === "rejected" ? "rounded-full bg-rose-100 px-2.5 py-1 text-[10px] font-bold text-rose-800" : "rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-bold text-amber-800"}>{request.status === "accepted" ? "Approuvée" : request.status === "rejected" ? "Refusée" : request.status === "cancelled" ? "Annulée" : "En attente"}</span></article>)}</div></section>}
       {loading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Chargement de vos tontines…</div> :
         groups.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center"><Users className="mx-auto h-8 w-8 text-slate-300" /><p className="mt-3 text-sm font-bold text-slate-700">Vous n’avez encore aucune tontine.</p><p className="mt-1 text-xs text-slate-500">Créez votre groupe ou rejoignez-en un avec un code d’invitation.</p></div> :
         <div className="grid gap-3 md:grid-cols-2">{groups.filter((row) => row.tontine).map((row) => { const group = row.tontine!; return <article key={group.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
