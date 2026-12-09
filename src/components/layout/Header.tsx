@@ -110,6 +110,10 @@ export function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    applyLanguageToDocument(language);
+  }, [language]);
+
   const config = spaceNavigationConfig[space];
   const unreadCount = notifications.filter((item) => !item.read_at).length;
   const markNotificationRead = async (item: NotificationRow) => {
@@ -126,7 +130,7 @@ export function Header() {
       </div>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <label className="sr-only" htmlFor="lang-select">Langue</label>
-        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; setLanguage(next); applyLanguageToDocument(next); window.changeLanguage?.(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select>
+        <select id="lang-select" aria-label="Langue" value={language} onChange={(event) => { const next = event.target.value as AppLanguage; window.localStorage.setItem("tontine-language", next); setLanguage(next); }} className="rounded-full border border-slate-200 bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-700 focus:outline-none"><option value="fr">FR</option><option value="ln">LIN</option><option value="sw">SW</option></select>
         <span aria-label="Devise" className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-bold text-emerald-800">CDF</span>
         <div className="relative">
           <button type="button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)} className="relative rounded-full bg-slate-100 p-2 text-slate-700 transition-colors hover:bg-slate-200"><Bell className="h-4 w-4 sm:h-5 sm:w-5"/>{unreadCount > 0 && <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-amber-500 px-1 text-[9px] font-bold text-white">{unreadCount}</span>}</button>
