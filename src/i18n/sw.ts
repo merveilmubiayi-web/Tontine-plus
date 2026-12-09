@@ -27,7 +27,7 @@ export const swahiliDictionary: Record<string, string> = {
   "Afficher le mot de passe":"Onyesha nenosiri",
   "Connexion de démonstration : l'authentification sera activée lors de l'intégration du serveur.":"Kuingia kwa mfano: uthibitishaji utawezeshwa seva itakapounganishwa.",
   "Inscription de démonstration : aucun compte réel n'a été créé.":"Usajili wa mfano: akaunti halisi haijaundwa."
-};
+});
 
 Object.assign(swahiliDictionary, {
   "Vérification sécurisée des autorisations…": "Inakagua ruhusa za ufikiaji kwa usalama…",
