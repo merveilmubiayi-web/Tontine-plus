@@ -128,8 +128,7 @@ returns table(
   due_date date,
   status text,
   declared_at timestamptz,
-  declared_amount numeric,
-  payment_reference text
+  declared_amount numeric
 )
 language plpgsql
 stable
@@ -166,14 +165,13 @@ begin
       else 'due'
     end::text,
     latest.declared_at,
-    latest.amount,
-    latest.payment_reference
+    latest.amount
   from public.tontine_rotation_turns turn
   join public.tontines g on g.id = turn.tontine_id
   join public.tontine_members m on m.tontine_id = turn.tontine_id and m.status = 'active'
   left join public.profiles p on p.id = m.user_id
   left join lateral (
-    select c.status, c.declared_at, c.amount, c.payment_reference
+    select c.status, c.declared_at, c.amount
     from public.contributions c
     where c.rotation_turn_id = turn.id and c.user_id = m.user_id
     order by c.declared_at desc
