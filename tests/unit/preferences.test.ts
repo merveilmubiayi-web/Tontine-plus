@@ -82,3 +82,5 @@ test("les traductions ajoutées tardivement restent réversibles lors du changem
   assert.equal(translateText("Kobima elongi te. Meka lisusu.", "fr", "ln"), "La déconnexion a échoué. Réessayez.");
   assert.equal(translateText("Imeshindikana kutoka. Jaribu tena.", "fr", "sw"), "La déconnexion a échoué. Réessayez.");
 });
+
+// Keep the five-language preference and notification regression suite in CI.
