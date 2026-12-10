@@ -85,7 +85,7 @@ test("une deuxième déclaration active pour le même membre et le même tour es
 test("seul un président ou trésorier différent du cotisant peut valider", () => {
   const state = declareSimulatedContribution(startedSimulation(), "member-3", 50_000, "CDF");
   const contribution = state.contributions[0];
-  assert.throws(() => validateSimulatedContribution(state, "member-3", contribution.id, "confirmed"), /président ou le trésorier/i);
+  assert.throws(() => validateSimulatedContribution(state, "member-3", contribution.id, "confirmed"), /président ou au trésorier/i);
   assert.throws(() => validateSimulatedContribution(state, "president", contribution.id, "confirmed"), /propre cotisation/i);
 });
 
@@ -161,6 +161,6 @@ test("les conversions USD/CDF utilisent le taux figé fourni au test", () => {
 
 test("un décaissement exige un responsable actif et une référence", () => {
   const state = confirmAllCurrentTurnContributions(startedSimulation());
-  assert.throws(() => recordSimulatedPayout(state, "member-3", state.currentTurnId!, "SIM-001"), /président ou le trésorier/i);
+  assert.throws(() => recordSimulatedPayout(state, "member-3", state.currentTurnId!, "SIM-001"), /président ou au trésorier/i);
   assert.throws(() => recordSimulatedPayout(state, "treasurer", state.currentTurnId!, "  "), /référence/i);
 });
