@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Activity, CalendarDays, Crown, FileCheck2, Home, Layers, LockKeyhole, LogOut,
@@ -119,8 +120,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => navigate("membre", "accueil")} className="flex items-center gap-2.5 text-left">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-700/60 bg-emerald-700 text-2xl font-black text-amber-300">+</span>
-            <span><span className="block text-lg font-extrabold tracking-tight">Tontine<span className="text-amber-400">+</span></span><span className="-mt-1 block text-[10px] font-medium text-emerald-300/80">Likelemba & cotisations RDC</span></span>
+            <Image src="/tontine-plus-logo.svg" alt="Tontine+ — Solidarité Financière en RDC" width={180} height={112} priority className="h-auto w-40 object-contain" />
           </button>
           <button type="button" aria-label="Fermer le menu" onClick={() => window.toggleSidebar?.(false)} className="rounded-lg bg-emerald-900 p-1.5 text-emerald-200 hover:text-white lg:hidden"><X className="h-5 w-5"/></button>
         </div>
