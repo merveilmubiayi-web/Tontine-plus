@@ -13,3 +13,14 @@ body { margin: 0; background: #f1f5f9; -webkit-tap-highlight-color: transparent;
 .gold-gradient { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
 .emerald-gradient { background: linear-gradient(135deg, #059669 0%, #064e3b 100%); }
 @media print { .no-print { display: none !important; } body { background: white !important; } }
+
+.app-intro { animation: app-intro-fade-in 350ms ease-out both; }
+.app-intro-logo { animation: app-intro-logo-in 700ms cubic-bezier(.2,.8,.2,1) both; }
+.app-intro-logo-only { max-width: min(88vw, 720px); }
+.app-intro-message { animation: app-intro-message-in 550ms ease-out both; }
+@keyframes app-intro-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes app-intro-logo-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+@keyframes app-intro-message-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-intro, .app-intro-logo, .app-intro-message { animation: none !important; }
+}
