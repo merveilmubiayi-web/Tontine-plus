@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+<title id="title">Tontine+ — Solidarité Financière en RDC</title><desc id="desc">Logo vert et or de Tontine Plus avec un symbole circulaire et une croix.</desc>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8B52E"/><stop offset="1" stop-color="#D99B18"/></linearGradient></defs>
+<g fill="none" stroke="url(#gold)" stroke-linecap="round">
+<path d="M272 190 C275 80 402 24 514 66 C581 91 617 148 614 218 C610 317 536 380 438 378 C346 376 277 316 267 234" stroke-width="17"/>
+<path d="M292 210 C310 104 423 52 518 91 C566 110 592 151 592 203 C592 287 529 345 449 350 C372 355 309 313 291 249" stroke-width="11"/>
+<path d="M314 229 C327 154 402 110 475 124 C510 130 536 150 550 176" stroke-width="8"/>
+<path d="M586 70 V193 M525 132 H647" stroke-width="17" stroke-linejoin="round"/>
+<path d="M586 70 Q586 55 601 55 H612 Q627 55 627 70 V117 H647 Q662 117 662 132 V145 Q662 160 647 160 H627 V193 Q627 208 612 208 H601 Q586 208 586 193 V160 H525 Q510 160 510 145 V132 Q510 117 525 117 H586 Z" stroke-width="0" fill="url(#gold)"/>
+<path d="M604 70 V193 M525 139 H655" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+</g>
+<text x="450" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="132" font-weight="800" letter-spacing="-5" fill="#075B38">Tontine<tspan fill="#DDA51E">+</tspan></text>
+<text x="450" y="525" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="600" letter-spacing="1" fill="#C99A2B">Solidarité Financière en RDC</text>
+</svg>
