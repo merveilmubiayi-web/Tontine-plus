@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { translateText, type AppLanguage } from "../../../lib/preferences";
@@ -161,7 +160,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-emerald-950 p-10 text-white md:flex">
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border-[36px] border-white/5" />
           <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-emerald-700/30" />
-          <div className="relative"><Image src="/logo/tontine-plus-logo.jpg" alt="Logo officiel Tontine+" width={1440} height={855} priority className="h-auto w-full max-w-[280px] rounded-xl bg-white p-2 object-contain" /><p className="mt-4 text-sm text-emerald-200">{t("Likelemba & cotisations en RDC", "Likelemba mpe ba cotisations na RDC")}</p></div>
+          <div className="relative"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 text-3xl font-black text-amber-300">+</div><h1 className="mt-5 text-3xl font-black tracking-tight">TONTINE<span className="text-amber-400"> PLUS</span></h1><p className="mt-2 text-sm text-emerald-200">{t("Likelemba & cotisations en RDC", "Likelemba mpe ba cotisations na RDC")}</p></div>
           <div className="relative space-y-4"><div className="flex items-center gap-3"><ShieldCheck className="h-5 w-5 text-amber-300" /><p className="text-sm font-semibold">{t("Transparence des cotisations", "Polele ya ba cotisations")}</p></div><p className="text-sm leading-relaxed text-emerald-100/80">{t("Suivez les déclarations, les validations et l’ordre des bénéficiaires dans un espace clair.", "Landela masakola, bondimi mpe molongo ya bato bakozwa mbongo na esika moko ya polele.")}</p><p className="text-xs text-emerald-300">Français · Lingala · Swahili · Tshiluba · Kikongo · CDF · USD</p></div>
         </aside>
         <section className="p-6 sm:p-10">

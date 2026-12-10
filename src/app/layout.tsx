@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   applicationName: "TONTINE+",
   manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "TONTINE+" },
-  icons: { icon: [{ url: "/logo/tontine-plus-logo.jpg", type: "image/jpeg" }] },
+  icons: { icon: [{ url: "/icons/icon-192.svg", type: "image/svg+xml" }] },
 };
 
 export const viewport: Viewport = {
