@@ -83,10 +83,13 @@ test("une deuxième déclaration active pour le même membre et le même tour es
 });
 
 test("seul un président ou trésorier différent du cotisant peut valider", () => {
-  const state = declareSimulatedContribution(startedSimulation(), "member-3", 50_000, "CDF");
-  const contribution = state.contributions[0];
-  assert.throws(() => validateSimulatedContribution(state, "member-3", contribution.id, "confirmed"), /président ou au trésorier/i);
-  assert.throws(() => validateSimulatedContribution(state, "president", contribution.id, "confirmed"), /propre cotisation/i);
+  const memberDeclaration = declareSimulatedContribution(startedSimulation(), "member-3", 50_000, "CDF");
+  const memberContribution = memberDeclaration.contributions[0];
+  assert.throws(() => validateSimulatedContribution(memberDeclaration, "member-3", memberContribution.id, "confirmed"), /président ou au trésorier/i);
+
+  const presidentDeclaration = declareSimulatedContribution(startedSimulation(), "president", 50_000, "CDF");
+  const presidentContribution = presidentDeclaration.contributions[0];
+  assert.throws(() => validateSimulatedContribution(presidentDeclaration, "president", presidentContribution.id, "confirmed"), /propre cotisation/i);
 });
 
 test("un rejet exige un motif et une cotisation rejetée peut être redéclarée", () => {
