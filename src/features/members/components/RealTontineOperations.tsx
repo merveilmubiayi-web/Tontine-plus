@@ -88,7 +88,6 @@ export function MemberContributionsView() {
     try {
       const { userId, groups: mine } = await loadMyGroups();
       setGroups(mine);
-      setRateInputs((previous)=>{const next={...previous};for(const group of mine){if(next[group.id]===undefined)next[group.id]=String(group.exchange_rate_cdf_per_usd??2850);}return next;});
       setSelectedGroup((old) => mine.some((g) => g.id === old) ? old : mine[0]?.id ?? "");
       if (mine.length) {
         const { data, error: queryError } = await getSupabaseBrowserClient().from("contributions")
@@ -436,6 +435,7 @@ export function BureauWorkspaceView({ view }: { view: string }) {
       const supabase=getSupabaseBrowserClient();
       const mine = allGroups.filter((group) => group.role === "president" || group.role === "treasurer");
       setGroups(mine);
+      setRateInputs((previous)=>{const next={...previous};for(const group of mine){if(next[group.id]===undefined)next[group.id]=String(group.exchange_rate_cdf_per_usd??2850);}return next;});
       if(mine.length){
         const {data,error:queryError}=await supabase.from("contributions")
           .select("id,tontine_id,user_id,amount,currency,status,declared_at,proof_path,payment_method,payment_reference,period_label,rejection_reason,tontine:tontines(name),member:profiles!contributions_user_id_fkey(display_name)")
