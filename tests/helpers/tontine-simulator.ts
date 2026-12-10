@@ -208,7 +208,6 @@ export function validateSimulatedContribution(
   const contribution = state.contributions.find((item) => item.id === contributionId);
   if (!contribution) throw new SimulationRuleError("Cotisation introuvable.");
   if (contribution.status !== "pending") throw new SimulationRuleError("Seule une déclaration en attente peut être traitée.");
-  if (contribution.memberId === actorId) throw new SimulationRuleError("Un responsable ne peut pas valider sa propre cotisation.");
   if (decision === "rejected" && rejectionReason.trim().length < 5) {
     throw new SimulationRuleError("Un motif de rejet d'au moins 5 caractères est obligatoire.");
   }

@@ -78,3 +78,15 @@ test("le manifeste PWA est disponible", async ({ page }) => {
   expect(manifest.name).toContain("TONTINE PLUS");
   expect(manifest.icons).toHaveLength(2);
 });
+
+
+test("les cinq langues sont disponibles dans le sélecteur d'inscription", async ({ page }) => {
+  await page.goto("/inscription");
+  for (const language of ["Français", "Lingala", "Swahili", "Tshiluba", "Kikongo"]) {
+    await expect(page.getByRole("button", { name: language })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Tshiluba" }).click();
+  await expect(page.getByRole("button", { name: "Tshiluba" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Kikongo" }).click();
+  await expect(page.getByRole("button", { name: "Kikongo" })).toHaveAttribute("aria-pressed", "true");
+});
