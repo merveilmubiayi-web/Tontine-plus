@@ -39,3 +39,9 @@ test("une cotisation traitée devient immuable et exige un président ou trésor
   assert.match(migration, /Une cotisation déjà traitée ne peut plus être modifiée/);
   assert.match(migration, /private\.has_tontine_role\(new\.tontine_id, array\['president','treasurer'\]/);
 });
+
+test("les changements de membres sont sérialisés avec le démarrage d'une rotation", () => {
+  assert.match(migration, /create or replace function private\.guard_rotation_membership_change/);
+  assert.match(migration, /perform 1 from public\.tontines where id = v_tontine_id for update/);
+  assert.match(migration, /r\.status in \('active','paused'\)/);
+});
