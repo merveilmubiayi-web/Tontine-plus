@@ -46,12 +46,18 @@ test("les changements de membres sont sérialisés avec le démarrage d'une rota
   assert.match(migration, /r\.status in \('active','paused'\)/);
 });
 
-test("la protection d'immuabilité est réellement attachée aux mises à jour", () => {
-  assert.match(migration, /create trigger contribution_immutable_guard[\\s\\S]*?before update on public\\.contributions[\\s\\S]*?execute function private\\.guard_contribution_update\\(\\)/i);
+test("la garde d'immuabilité réutilise le déclencheur déjà installé", () => {
+  assert.match(migration, /create or replace function private\.guard_contribution_update/);
+  assert.match(migration, /t\.tgname = 'contribution_guard_update'/);
+  assert.doesNotMatch(migration, /create trigger contribution_immutable_guard/i);
+});
+
+test("les fonctions PL/pgSQL ont des délimiteurs dollar valides", () => {
+  assert.doesNotMatch(migration, /as \$\n(?:declare|begin)/i);
+  assert.match(migration, /create or replace function public\.record_tontine_payout\(/i);
 });
 
 test("le décaissement reste exposé via le RPC public attendu par le frontend", () => {
-  assert.match(migration, /create or replace function public\\.record_tontine_payout\\(/i);
-  assert.match(migration, /grant execute on function public\\.record_tontine_payout\\(uuid, text\\) to authenticated/i);
-  assert.doesNotMatch(migration, /create or replace function private\\.record_tontine_payout\\(/i);
+  assert.match(migration, /grant execute on function public\.record_tontine_payout\(uuid, text\) to authenticated/i);
+  assert.doesNotMatch(migration, /create or replace function private\.record_tontine_payout\(/i);
 });
