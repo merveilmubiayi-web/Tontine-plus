@@ -86,6 +86,57 @@ begin
 end;
 $$;
 
+
+-- A validated contribution is immutable. Without this transition guard, an
+-- already-confirmed contribution could be changed to rejected/late while its
+-- accounting transaction remained in the ledger.
+create or replace function private.guard_contribution_update()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.id <> old.id or new.tontine_id <> old.tontine_id or new.user_id <> old.user_id
+     or new.amount <> old.amount or new.currency <> old.currency
+     or new.due_date is distinct from old.due_date
+     or new.period_label is distinct from old.period_label
+     or new.proof_path is distinct from old.proof_path
+     or new.rotation_turn_id is distinct from old.rotation_turn_id
+     or new.exchange_rate_cdf_per_usd is distinct from old.exchange_rate_cdf_per_usd
+     or new.amount_cdf_equivalent is distinct from old.amount_cdf_equivalent
+     or new.payment_method is distinct from old.payment_method
+     or new.payment_reference is distinct from old.payment_reference
+     or new.declared_at <> old.declared_at or new.created_at <> old.created_at then
+    raise exception 'Une déclaration de cotisation ne peut pas être réécrite';
+  end if;
+
+  if old.status <> 'declared' then
+    raise exception 'Une cotisation déjà traitée ne peut plus être modifiée';
+  end if;
+
+  if new.status not in ('confirmed','rejected','late') then
+    raise exception 'Statut de validation invalide';
+  end if;
+
+  if not private.has_tontine_role(new.tontine_id, array['president','treasurer']::text[]) then
+    raise exception 'Seul le président ou le trésorier peut traiter une cotisation';
+  end if;
+
+  if new.validated_by is distinct from (select auth.uid()) then
+    raise exception 'Validateur invalide';
+  end if;
+
+  new.validated_at := now();
+  if new.status = 'confirmed' then
+    new.rejection_reason := null;
+  elsif new.status = 'rejected' and nullif(trim(new.rejection_reason),'') is null then
+    raise exception 'Un motif est requis pour rejeter une cotisation';
+  end if;
+
+  return new;
+end;
+$;
+
 -- Recheck every active member, not just the raw number of confirmed rows.
 -- The total actually confirmed must equal the contractual pot exactly.
 create or replace function private.record_tontine_payout(p_turn_id uuid, p_reference text)
