@@ -45,3 +45,13 @@ test("les changements de membres sont sérialisés avec le démarrage d'une rota
   assert.match(migration, /perform 1 from public\.tontines where id = v_tontine_id for update/);
   assert.match(migration, /r\.status in \('active','paused'\)/);
 });
+
+test("la protection d'immuabilité est réellement attachée aux mises à jour", () => {
+  assert.match(migration, /create trigger contribution_immutable_guard[\\s\\S]*?before update on public\\.contributions[\\s\\S]*?execute function private\\.guard_contribution_update\\(\\)/i);
+});
+
+test("le décaissement reste exposé via le RPC public attendu par le frontend", () => {
+  assert.match(migration, /create or replace function public\\.record_tontine_payout\\(/i);
+  assert.match(migration, /grant execute on function public\\.record_tontine_payout\\(uuid, text\\) to authenticated/i);
+  assert.doesNotMatch(migration, /create or replace function private\\.record_tontine_payout\\(/i);
+});
