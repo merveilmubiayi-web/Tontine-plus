@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const migration = readFileSync(
+  "supabase/migrations/20261213100000_harden_financial_concurrency_and_payouts.sql",
+  "utf8",
+);
+
+test("une déclaration verrouille le tour courant avant de vérifier son statut", () => {
+  assert.match(migration, /from public\.tontine_rotation_turns[\s\S]*?for update/i);
+  assert.match(migration, /v_turn\.status <> 'current'/);
+});
+
+test("un décaissement exige une cotisation confirmée exacte par membre actif", () => {
+  assert.match(migration, /count\(distinct c\.user_id\)/i);
+  assert.match(migration, /c\.status = 'confirmed'/);
+  assert.match(migration, /c\.currency = v_group\.currency/);
+  assert.match(migration, /c\.amount = v_group\.contribution_amount/);
+  assert.match(migration, /v_confirmed_members <> v_members/);
+  assert.match(migration, /v_confirmed_total <> \(v_members \* v_group\.contribution_amount\)/);
+});
+
+test("une référence de décaissement ne peut pas être réutilisée dans la même tontine", () => {
+  assert.match(migration, /transactions_unique_payout_reference_per_tontine/);
+  assert.match(migration, /type = 'payout'[\s\S]*?reference = v_reference/);
+});
+
+test("le décaissement conserve le taux et l'équivalent CDF dans le journal", () => {
+  assert.match(migration, /exchange_rate_cdf_per_usd/);
+  assert.match(migration, /amount_cdf_equivalent/);
+  assert.match(migration, /insert into public\.transactions/);
+});
