@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { AppIntro } from "../components/branding/AppIntro";
 import { PwaRegister } from "../components/pwa/PwaRegister";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr">
       <body className="font-sans text-slate-800 antialiased min-h-screen bg-slate-100">
+        <AppIntro />
         {children}
         <PwaRegister />
         <Script src="https://unpkg.com/lucide@latest" strategy="lazyOnload" />
