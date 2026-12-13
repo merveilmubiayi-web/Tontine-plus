@@ -196,10 +196,24 @@ begin
 end;
 $;
 
-drop trigger if exists contribution_immutable_guard on public.contributions;
-create trigger contribution_immutable_guard
-before update on public.contributions
-for each row execute function private.guard_contribution_update();
+-- The existing contribution_guard_update trigger already invokes this function.
+-- Fail safely if the expected trigger is missing; do not attach a duplicate trigger.
+do $
+begin
+  if not exists (
+    select 1
+    from pg_trigger t
+    join pg_class c on c.oid = t.tgrelid
+    join pg_namespace n on n.oid = c.relnamespace
+    where not t.tgisinternal
+      and n.nspname = 'public'
+      and c.relname = 'contributions'
+      and t.tgname = 'contribution_guard_update'
+  ) then
+    raise exception 'Expected contribution_guard_update trigger is missing; refusing to install an unattached immutability guard.';
+  end if;
+end;
+$;
 
 -- Recheck every active member, not just the raw number of confirmed rows.
 -- The total actually confirmed must equal the contractual pot exactly.
