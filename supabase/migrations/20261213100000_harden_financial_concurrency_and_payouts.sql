@@ -30,7 +30,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_tontine_id uuid;
   v_locked_group_id uuid;
@@ -79,7 +79,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 -- Lock the current turn before accepting a contribution. This serializes the
 -- insert with record_tontine_payout(): either the declaration commits first and
@@ -153,7 +153,7 @@ create or replace function private.guard_contribution_update()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if new.id <> old.id or new.tontine_id <> old.tontine_id or new.user_id <> old.user_id
      or new.amount <> old.amount or new.currency <> old.currency
@@ -194,7 +194,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 -- The existing contribution_guard_update trigger already invokes this function.
 -- Fail safely if the expected trigger is missing; do not attach a duplicate trigger.
@@ -213,7 +213,7 @@ begin
     raise exception 'Expected contribution_guard_update trigger is missing; refusing to install an unattached immutability guard.';
   end if;
 end;
-$;
+$$;
 
 -- Recheck every active member, not just the raw number of confirmed rows.
 -- The total actually confirmed must equal the contractual pot exactly.
