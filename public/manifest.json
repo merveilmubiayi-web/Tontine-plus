@@ -10,8 +10,22 @@
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#022c22",
-  "categories": ["finance", "productivity"],
+  "categories": [
+    "finance",
+    "productivity"
+  ],
   "icons": [
-    { "src": "/logo/tontine-plus-original.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
+    {
+      "src": "/logo/tontine-plus-original.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/tontine-plus-original.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
   ]
 }
