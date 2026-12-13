@@ -5,7 +5,7 @@ import test from "node:test";
 test("l'écran d'ouverture affiche le fichier logo original pendant exactement trois secondes", () => {
   const source = readFileSync("src/components/branding/AppIntro.tsx", "utf8");
   assert.match(source, /setTimeout\(\(\) => setStep\("message"\), 3000\)/);
-  assert.match(source, /src="\/logo\/tontine-plus-original\.jpg"/);
+  assert.match(source, /src="https:\/\/github\.com\/user-attachments\/assets\/12f940ab-0571-463b-8ad9-d25117157334"/);
   assert.match(source, /alt="Logo original Tontine\+"/);
   assert.match(source, /objectFit: "contain"/);
 });
