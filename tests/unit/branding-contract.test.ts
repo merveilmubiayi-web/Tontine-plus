@@ -12,10 +12,11 @@ test("l'ancienne séquence d'introduction a été retirée du dépôt actif", ()
   assert.equal(existsSync("src/components/branding/AppIntro.tsx"), false);
 });
 
-test("les icônes de navigateur utilisent une ressource locale plutôt que l'image distante", () => {
+test("les icônes de navigateur utilisent les deux ressources locales", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   const manifest = readFileSync("public/manifest.json", "utf8");
   assert.match(layout, /\/icons\/icon-192\.svg/);
   assert.match(manifest, /\/icons\/icon-192\.svg/);
+  assert.match(manifest, /\/icons\/icon-512\.svg/);
   assert.doesNotMatch(manifest, /github\.com\/user-attachments/);
 });
