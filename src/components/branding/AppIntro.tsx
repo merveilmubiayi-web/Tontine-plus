@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type IntroStep = "logo" | "message" | "hidden";
@@ -20,14 +19,37 @@ export function AppIntro() {
   if (step === "hidden") return null;
 
   return (
-    <div className="app-intro fixed inset-0 z-[100] flex min-h-dvh items-center justify-center bg-white px-0 py-0 text-center" aria-live="polite" aria-label="Bienvenue dans Tontine Plus">
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-label="Bienvenue dans Tontine Plus"
+      style={{
+        position: "fixed", inset: 0, zIndex: 2147483000,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        width: "100vw", height: "100vh", minHeight: "100dvh",
+        margin: 0, padding: 0, overflow: "hidden",
+        backgroundColor: "#ffffff", color: "#064e3b",
+        textAlign: "center", boxSizing: "border-box",
+        fontFamily: "Inter, Arial, sans-serif",
+      }}
+    >
       {step === "logo" ? (
-        <Image src="/logo/tontine-plus-original.jpg" alt="Logo Tontine+" width={512} height={512} priority unoptimized className="h-full w-full object-contain" />
+        <img
+          src="/logo/tontine-plus-original.jpg"
+          alt="Logo original Tontine+" 
+          width="1024"
+          height="1024"
+          fetchPriority="high"
+          draggable={false}
+          style={{ display: "block", width: "100%", height: "100%", maxWidth: "100vw", maxHeight: "100dvh", objectFit: "contain", objectPosition: "center", margin: 0, padding: 0 }}
+        />
       ) : (
-        <div className="mx-auto flex min-h-dvh w-full max-w-2xl items-center justify-center px-6 py-10">
-          <p className="text-xl font-extrabold leading-snug text-emerald-950 sm:text-2xl">Fini les cahiers perdus et les malentendus dans vos likelemba ! Avec Tontine+, chaque cotisation est déclarée, vérifiée et visible par tout le groupe en toute transparence.</p>
+        <div style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "32px 24px", boxSizing: "border-box" }}>
+          <p style={{ margin: 0, color: "#064e3b", fontSize: "clamp(22px, 5vw, 34px)", fontWeight: 800, lineHeight: 1.45, letterSpacing: "-0.02em", textShadow: "none" }}>
+            Fini les cahiers perdus et les malentendus dans vos likelemba ! Avec Tontine+, chaque cotisation est déclarée, vérifiée et visible par tout le groupe en toute transparence.
+          </p>
         </div>
       )}
-    </div>
+    </section>
   );
 }
