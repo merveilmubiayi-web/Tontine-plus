@@ -7,6 +7,7 @@ test("l'écran de marque est lisible et respecte la séquence logo puis bienvenu
   const logo = page.getByRole("img", { name: "Logo original Tontine+" });
   await expect(dialog).toBeVisible();
   await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("src", "https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334");
 
   const dimensions = await logo.evaluate((image) => ({
     naturalWidth: (image as HTMLImageElement).naturalWidth,
