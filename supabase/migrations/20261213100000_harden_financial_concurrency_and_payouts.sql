@@ -1,0 +1,215 @@
+-- TONTINE+: serialize contribution declarations with payouts and harden accounting.
+-- This migration is intentionally staged in Git; do not apply to production until
+-- the matching staging database and end-to-end financial scenarios pass.
+
+-- A payout reference must identify one payout only within a tontine. Refuse to
+-- create the index if historical duplicates exist so no existing ledger is altered.
+do $$
+begin
+  if exists (
+    select 1
+    from public.transactions
+    where type = 'payout' and nullif(btrim(reference), '') is not null
+    group by tontine_id, reference
+    having count(*) > 1
+  ) then
+    raise exception 'Duplicate payout references exist; reconcile the ledger before applying this migration.';
+  end if;
+end;
+$$;
+
+create unique index if not exists transactions_unique_payout_reference_per_tontine
+  on public.transactions(tontine_id, reference)
+  where type = 'payout' and nullif(btrim(reference), '') is not null;
+
+-- Lock the current turn before accepting a contribution. This serializes the
+-- insert with record_tontine_payout(): either the declaration commits first and
+-- blocks payout, or payout commits first and the now-paid turn rejects the insert.
+create or replace function private.guard_rotation_contribution()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_group public.tontines%rowtype;
+  v_turn public.tontine_rotation_turns%rowtype;
+begin
+  if not private.is_non_anonymous_user() or new.user_id <> (select auth.uid()) then
+    raise exception 'Session membre requise';
+  end if;
+
+  select * into v_group
+  from public.tontines
+  where id = new.tontine_id;
+  if not found then
+    raise exception 'Tontine introuvable';
+  end if;
+
+  if new.currency <> v_group.currency or new.amount <> v_group.contribution_amount then
+    raise exception 'Le montant et la devise doivent correspondre à la cotisation prévue';
+  end if;
+
+  new.exchange_rate_cdf_per_usd := v_group.exchange_rate_cdf_per_usd;
+  new.amount_cdf_equivalent := case
+    when new.currency = 'USD' then round(new.amount * v_group.exchange_rate_cdf_per_usd, 2)
+    else round(new.amount, 2)
+  end;
+
+  if v_group.type = 'rotative' then
+    select r.current_turn_id into new.rotation_turn_id
+    from public.tontine_rotations r
+    where r.tontine_id = new.tontine_id and r.status = 'active';
+
+    if new.rotation_turn_id is null then
+      raise exception 'Le président doit démarrer la rotation avant les cotisations';
+    end if;
+
+    select * into v_turn
+    from public.tontine_rotation_turns
+    where id = new.rotation_turn_id
+    for update;
+
+    if not found
+       or v_turn.tontine_id <> new.tontine_id
+       or v_turn.status <> 'current' then
+      raise exception 'Ce tour n’est plus le tour actif de cette tontine';
+    end if;
+
+    new.due_date := v_turn.due_date;
+    new.period_label := 'Tour #' || v_turn.turn_number;
+  elsif new.rotation_turn_id is not null then
+    raise exception 'Cette tontine ne possède pas de rotation';
+  end if;
+
+  return new;
+end;
+$$;
+
+-- Recheck every active member, not just the raw number of confirmed rows.
+-- The total actually confirmed must equal the contractual pot exactly.
+create or replace function private.record_tontine_payout(p_turn_id uuid, p_reference text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := (select auth.uid());
+  v_turn public.tontine_rotation_turns%rowtype;
+  v_rotation public.tontine_rotations%rowtype;
+  v_group public.tontines%rowtype;
+  v_members integer;
+  v_confirmed_members integer;
+  v_confirmed_total numeric(18,2);
+  v_next uuid;
+  v_reference text := nullif(btrim(p_reference), '');
+begin
+  if v_user is null or not private.is_non_anonymous_user() or v_reference is null then
+    raise exception 'Connexion et référence de décaissement requises';
+  end if;
+
+  select * into v_turn
+  from public.tontine_rotation_turns
+  where id = p_turn_id
+  for update;
+  if not found then
+    raise exception 'Tour introuvable';
+  end if;
+
+  if not private.has_tontine_role(v_turn.tontine_id, array['president','treasurer']::text[]) then
+    raise exception 'Seul le président ou le trésorier peut enregistrer le décaissement';
+  end if;
+
+  select * into v_rotation
+  from public.tontine_rotations
+  where id = v_turn.rotation_id
+  for update;
+
+  if v_rotation.status <> 'active'
+     or v_rotation.current_turn_id <> p_turn_id
+     or v_turn.status <> 'current' then
+    raise exception 'Ce n’est pas le tour actif';
+  end if;
+
+  select * into v_group
+  from public.tontines
+  where id = v_turn.tontine_id;
+
+  if exists (
+    select 1
+    from public.transactions
+    where tontine_id = v_turn.tontine_id
+      and type = 'payout'
+      and reference = v_reference
+  ) then
+    raise exception 'Cette référence de décaissement a déjà été utilisée';
+  end if;
+
+  select count(*) into v_members
+  from public.tontine_members
+  where tontine_id = v_turn.tontine_id and status = 'active';
+
+  select
+    count(distinct c.user_id)::integer,
+    coalesce(sum(c.amount), 0)::numeric(18,2)
+  into v_confirmed_members, v_confirmed_total
+  from public.contributions c
+  join public.tontine_members m
+    on m.tontine_id = c.tontine_id
+   and m.user_id = c.user_id
+   and m.status = 'active'
+  where c.rotation_turn_id = p_turn_id
+    and c.status = 'confirmed'
+    and c.currency = v_group.currency
+    and c.amount = v_group.contribution_amount;
+
+  if v_members < 2
+     or v_confirmed_members <> v_members
+     or v_confirmed_total <> (v_members * v_group.contribution_amount) then
+    raise exception 'Le décaissement est bloqué : chaque membre actif doit avoir une cotisation confirmée au montant et à la devise prévus';
+  end if;
+
+  update public.tontine_rotation_turns
+  set status = 'paid',
+      payout_amount = v_confirmed_total,
+      payout_currency = v_group.currency,
+      payout_reference = v_reference,
+      paid_at = now(),
+      paid_by = v_user
+  where id = p_turn_id;
+
+  insert into public.transactions
+    (tontine_id,actor_id,type,amount,currency,description,reference,exchange_rate_cdf_per_usd,amount_cdf_equivalent)
+  values
+    (v_turn.tontine_id,v_user,'payout',v_confirmed_total,v_group.currency,
+     'Décaissement du tour #' || v_turn.turn_number,v_reference,
+     v_group.exchange_rate_cdf_per_usd,
+     case
+       when v_group.currency = 'USD' then round(v_confirmed_total * v_group.exchange_rate_cdf_per_usd, 2)
+       else round(v_confirmed_total, 2)
+     end);
+
+  select id into v_next
+  from public.tontine_rotation_turns
+  where rotation_id = v_turn.rotation_id
+    and turn_number = v_turn.turn_number + 1;
+
+  if v_next is null then
+    update public.tontine_rotations
+    set status = 'completed', current_turn_id = null, completed_at = now()
+    where id = v_rotation.id;
+  else
+    update public.tontine_rotation_turns
+    set status = 'current'
+    where id = v_next;
+
+    update public.tontine_rotations
+    set current_turn_id = v_next
+    where id = v_rotation.id;
+  end if;
+end;
+$$;
+
+revoke all on function private.record_tontine_payout(uuid, text) from public, anon;
+grant execute on function private.record_tontine_payout(uuid, text) to authenticated;
