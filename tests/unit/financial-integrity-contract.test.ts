@@ -31,3 +31,9 @@ test("le décaissement conserve le taux et l'équivalent CDF dans le journal", (
   assert.match(migration, /amount_cdf_equivalent/);
   assert.match(migration, /insert into public\.transactions/);
 });
+
+test("une cotisation traitée devient immuable et exige un président ou trésorier", () => {
+  assert.match(migration, /old\.status <> 'declared'/);
+  assert.match(migration, /Une cotisation déjà traitée ne peut plus être modifiée/);
+  assert.match(migration, /private\.has_tontine_role\(new\.tontine_id, array\['president','treasurer'\]/);
+});
