@@ -3,30 +3,18 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-type IntroStep = "hidden" | "logo" | "message";
+type IntroStep = "logo" | "message" | "hidden";
 
 export function AppIntro() {
   const [step, setStep] = useState<IntroStep>("logo");
 
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem("tontine-plus-intro-seen") === "1") {
-        setStep("hidden");
-        return;
-      }
-      const messageTimer = window.setTimeout(() => setStep("message"), 3000);
-      const closeTimer = window.setTimeout(() => {
-        window.sessionStorage.setItem("tontine-plus-intro-seen", "1");
-        setStep("hidden");
-      }, 6000);
-      return () => {
-        window.clearTimeout(messageTimer);
-        window.clearTimeout(closeTimer);
-      };
-    } catch {
-      const timer = window.setTimeout(() => setStep("hidden"), 6000);
-      return () => window.clearTimeout(timer);
-    }
+    const messageTimer = window.setTimeout(() => setStep("message"), 3000);
+    const closeTimer = window.setTimeout(() => setStep("hidden"), 6000);
+    return () => {
+      window.clearTimeout(messageTimer);
+      window.clearTimeout(closeTimer);
+    };
   }, []);
 
   if (step === "hidden") return null;
