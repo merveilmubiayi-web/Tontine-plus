@@ -22,6 +22,6 @@ test("le menu, le manifeste PWA et les icônes de navigateur utilisent le même 
   const manifest = readFileSync("public/manifest.json", "utf8");
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   for (const source of [sidebar, manifest, layout]) {
-    assert.match(source, /\/logo\/tontine-plus-original\.jpg/);
+    assert.ok(source.includes("https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334"));
   }
 });
