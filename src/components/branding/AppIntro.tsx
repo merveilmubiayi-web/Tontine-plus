@@ -37,7 +37,7 @@ export function AppIntro() {
       {step === "logo" ? (
         <img
           className="app-intro-logo app-intro-logo-only"
-          src="/logo/tontine-plus-original.jpg"
+          src="https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334"
           alt="Logo original Tontine+"
           width="1024"
           height="1024"
