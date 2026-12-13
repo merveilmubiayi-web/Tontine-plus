@@ -91,7 +91,7 @@ test("les clés étrangères sans index disposent d'index dédiés", () => {
 });
 
 test("les fonctions déclencheurs SECURITY DEFINER ne sont pas exposées en RPC", () => {
-  assert.match(hardeningMigration, /revoke all on function private\.guard_rotation_contribution\\(\\) from public, anon, authenticated/i);
-  assert.match(hardeningMigration, /revoke all on function private\.record_confirmed_contribution\\(\\) from public, anon, authenticated/i);
+  assert.match(hardeningMigration, /revoke all on function private\.guard_rotation_contribution\(\) from public, anon, authenticated/i);
+  assert.match(hardeningMigration, /revoke all on function private\.record_confirmed_contribution\(\) from public, anon, authenticated/i);
   assert.doesNotMatch(hardeningMigration, /grant execute on function private\./i);
 });
