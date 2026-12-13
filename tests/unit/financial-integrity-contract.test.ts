@@ -21,9 +21,11 @@ test("un décaissement exige une cotisation confirmée exacte par membre actif",
   assert.match(migration, /v_confirmed_total <> \(v_members \* v_group\.contribution_amount\)/);
 });
 
-test("une référence de décaissement ne peut pas être réutilisée dans la même tontine", () => {
+test("une référence de décaissement normalisée ne peut pas être réutilisée", () => {
   assert.match(migration, /transactions_unique_payout_reference_per_tontine/);
-  assert.match(migration, /type = 'payout'[\s\S]*?reference = v_reference/);
+  assert.match(migration, /group by tontine_id, btrim\(reference\)/);
+  assert.match(migration, /on public\.transactions\(tontine_id, \(btrim\(reference\)\)\)/);
+  assert.match(migration, /btrim\(reference\) = v_reference/);
 });
 
 test("le décaissement conserve le taux et l'équivalent CDF dans le journal", () => {
