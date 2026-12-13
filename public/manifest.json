@@ -10,21 +10,18 @@
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
   "theme_color": "#022c22",
-  "categories": [
-    "finance",
-    "productivity"
-  ],
+  "categories": ["finance", "productivity"],
   "icons": [
     {
-      "src": "https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334",
+      "src": "/icons/icon-512.svg",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/svg+xml",
       "purpose": "maskable"
     }
   ]
