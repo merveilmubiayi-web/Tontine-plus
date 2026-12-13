@@ -120,7 +120,8 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => navigate("membre", "accueil")} className="flex items-center gap-2.5 text-left">
-            <Image src="/logo/tontine-plus-original.jpg" alt="Tontine+ — Solidarité Financière en RDC" width={512} height={512} priority unoptimized className="h-auto w-40 rounded-lg bg-white px-2 py-1 object-contain" />
+            <Image src="/logo/tontine-plus-original.jpg" alt="Logo Tontine+" width={512} height={512} priority unoptimized className="h-10 w-10 shrink-0 rounded-lg bg-white p-0.5 object-contain" />
+            <span className="text-lg font-extrabold tracking-tight text-white">Tontine<span className="text-amber-400">+</span></span>
           </button>
           <button type="button" aria-label="Fermer le menu" onClick={() => window.toggleSidebar?.(false)} className="rounded-lg bg-emerald-900 p-1.5 text-emerald-200 hover:text-white lg:hidden"><X className="h-5 w-5"/></button>
         </div>
