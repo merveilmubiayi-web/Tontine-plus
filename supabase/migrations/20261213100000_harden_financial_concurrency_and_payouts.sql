@@ -22,6 +22,65 @@ create unique index if not exists transactions_unique_payout_reference_per_tonti
   on public.transactions(tontine_id, (btrim(reference)))
   where type = 'payout' and nullif(btrim(reference), '') is not null;
 
+-- Serialize membership mutations with rotation startup. The rotation starter
+-- already locks the parent tontine row before reading its active members; this
+-- trigger takes the same lock before allowing a membership change.
+create or replace function private.guard_rotation_membership_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_tontine_id uuid;
+  v_locked_group_id uuid;
+begin
+  v_tontine_id := case when tg_op = 'DELETE' then old.tontine_id else new.tontine_id end;
+
+  if tg_op = 'UPDATE' and old.tontine_id is distinct from new.tontine_id then
+    for v_locked_group_id in
+      select t.id
+      from public.tontines t
+      where t.id in (old.tontine_id, new.tontine_id)
+      order by t.id
+    loop
+      perform 1 from public.tontines where id = v_locked_group_id for update;
+    end loop;
+
+    if exists (
+      select 1 from public.tontine_rotations r
+      where r.tontine_id in (old.tontine_id, new.tontine_id)
+        and r.status in ('active','paused')
+    ) then
+      raise exception 'La liste des membres est verrouillée pendant une rotation active';
+    end if;
+  else
+    perform 1 from public.tontines where id = v_tontine_id for update;
+
+    if exists (
+      select 1 from public.tontine_rotations r
+      where r.tontine_id = v_tontine_id and r.status in ('active','paused')
+    ) then
+      if tg_op in ('INSERT','DELETE') then
+        raise exception 'La liste des membres est verrouillée pendant une rotation active';
+      elsif tg_op = 'UPDATE' and (
+        new.user_id is distinct from old.user_id
+        or new.tontine_id is distinct from old.tontine_id
+        or new.status is distinct from old.status
+        or new.role is distinct from old.role
+      ) then
+        raise exception 'La liste des membres est verrouillée pendant une rotation active';
+      end if;
+    end if;
+  end if;
+
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$;
+
 -- Lock the current turn before accepting a contribution. This serializes the
 -- insert with record_tontine_payout(): either the declaration commits first and
 -- blocks payout, or payout commits first and the now-paid turn rejects the insert.
