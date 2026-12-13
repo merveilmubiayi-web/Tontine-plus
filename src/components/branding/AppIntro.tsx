@@ -20,6 +20,7 @@ export function AppIntro() {
 
   return (
     <section
+      className="app-intro"
       role="dialog"
       aria-modal="true"
       aria-label="Bienvenue dans Tontine Plus"
@@ -35,16 +36,27 @@ export function AppIntro() {
     >
       {step === "logo" ? (
         <img
+          className="app-intro-logo app-intro-logo-only"
           src="/logo/tontine-plus-original.jpg"
-          alt="Logo original Tontine+" 
+          alt="Logo original Tontine+"
           width="1024"
           height="1024"
           fetchPriority="high"
           draggable={false}
-          style={{ display: "block", width: "100%", height: "100%", maxWidth: "100vw", maxHeight: "100dvh", objectFit: "contain", objectPosition: "center", margin: 0, padding: 0 }}
+          style={{
+            display: "block",
+            width: "min(88vw, 720px)",
+            height: "min(88vw, 720px)",
+            maxWidth: "88vw",
+            maxHeight: "88dvh",
+            objectFit: "contain",
+            objectPosition: "center",
+            margin: 0,
+            padding: 0,
+          }}
         />
       ) : (
-        <div style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "32px 24px", boxSizing: "border-box" }}>
+        <div className="app-intro-message" style={{ width: "100%", maxWidth: "760px", margin: "0 auto", padding: "32px 24px", boxSizing: "border-box" }}>
           <p style={{ margin: 0, color: "#064e3b", fontSize: "clamp(22px, 5vw, 34px)", fontWeight: 800, lineHeight: 1.45, letterSpacing: "-0.02em", textShadow: "none" }}>
             Fini les cahiers perdus et les malentendus dans vos likelemba ! Avec Tontine+, chaque cotisation est déclarée, vérifiée et visible par tout le groupe en toute transparence.
           </p>
