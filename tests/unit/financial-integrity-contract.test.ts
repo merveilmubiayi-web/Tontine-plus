@@ -62,3 +62,36 @@ test("le décaissement reste exposé via le RPC public attendu par le frontend",
   assert.match(migration, /grant execute on function public\.record_tontine_payout\(uuid, text\) to authenticated/i);
   assert.doesNotMatch(migration, /create or replace function private\.record_tontine_payout\(/i);
 });
+
+const hardeningMigration = readFileSync(
+  "supabase/migrations/20261213113000_add_fk_indexes_and_restrict_trigger_exec.sql",
+  "utf8",
+);
+
+test("les clés étrangères sans index disposent d'index dédiés", () => {
+  for (const indexName of [
+    "contributions_validated_by_idx",
+    "join_requests_decision_by_idx",
+    "tontine_announcements_author_id_idx",
+    "tontine_claims_assigned_to_idx",
+    "tontine_exchange_rate_history_changed_by_idx",
+    "tontine_exchange_rate_history_tontine_id_idx",
+    "tontine_rotation_turns_paid_by_idx",
+    "tontine_rotation_turns_user_id_idx",
+    "tontine_rotations_current_turn_id_idx",
+    "tontine_rotations_started_by_idx",
+    "tontines_creator_id_idx",
+    "tontines_exchange_rate_updated_by_idx",
+    "transactions_actor_id_idx",
+    "platform_admin_audit_log_actor_id_idx",
+    "platform_super_admins_granted_by_idx",
+  ]) {
+    assert.match(hardeningMigration, new RegExp(`create index if not exists ${indexName}`, "i"));
+  }
+});
+
+test("les fonctions déclencheurs SECURITY DEFINER ne sont pas exposées en RPC", () => {
+  assert.match(hardeningMigration, /revoke all on function private\\.guard_rotation_contribution\\(\\) from public, anon, authenticated/i);
+  assert.match(hardeningMigration, /revoke all on function private\\.record_confirmed_contribution\\(\\) from public, anon, authenticated/i);
+  assert.doesNotMatch(hardeningMigration, /grant execute on function private\\./i);
+});
