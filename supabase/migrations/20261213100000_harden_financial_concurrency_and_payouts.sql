@@ -196,9 +196,14 @@ begin
 end;
 $;
 
+drop trigger if exists contribution_immutable_guard on public.contributions;
+create trigger contribution_immutable_guard
+before update on public.contributions
+for each row execute function private.guard_contribution_update();
+
 -- Recheck every active member, not just the raw number of confirmed rows.
 -- The total actually confirmed must equal the contractual pot exactly.
-create or replace function private.record_tontine_payout(p_turn_id uuid, p_reference text)
+create or replace function public.record_tontine_payout(p_turn_id uuid, p_reference text)
 returns void
 language plpgsql
 security definer
@@ -321,5 +326,5 @@ begin
 end;
 $$;
 
-revoke all on function private.record_tontine_payout(uuid, text) from public, anon;
-grant execute on function private.record_tontine_payout(uuid, text) to authenticated;
+revoke all on function public.record_tontine_payout(uuid, text) from public, anon;
+grant execute on function public.record_tontine_payout(uuid, text) to authenticated;
