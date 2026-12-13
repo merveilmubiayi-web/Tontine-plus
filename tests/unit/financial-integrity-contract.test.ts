@@ -53,7 +53,8 @@ test("la garde d'immuabilité réutilise le déclencheur déjà installé", () =
 });
 
 test("les fonctions PL/pgSQL ont des délimiteurs dollar valides", () => {
-  assert.doesNotMatch(migration, /as \$\n(?:declare|begin)/i);
+  assert.doesNotMatch(migration, /^as \$(?:\r?\n)(?:declare|begin)/im);
+  assert.doesNotMatch(migration, /^\$;$/m);
   assert.match(migration, /create or replace function public\.record_tontine_payout\(/i);
 });
 
