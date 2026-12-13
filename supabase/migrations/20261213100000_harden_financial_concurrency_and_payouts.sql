@@ -10,7 +10,7 @@ begin
     select 1
     from public.transactions
     where type = 'payout' and nullif(btrim(reference), '') is not null
-    group by tontine_id, reference
+    group by tontine_id, btrim(reference)
     having count(*) > 1
   ) then
     raise exception 'Duplicate payout references exist; reconcile the ledger before applying this migration.';
@@ -19,7 +19,7 @@ end;
 $$;
 
 create unique index if not exists transactions_unique_payout_reference_per_tontine
-  on public.transactions(tontine_id, reference)
+  on public.transactions(tontine_id, (btrim(reference)))
   where type = 'payout' and nullif(btrim(reference), '') is not null;
 
 -- Lock the current turn before accepting a contribution. This serializes the
@@ -192,7 +192,7 @@ begin
     from public.transactions
     where tontine_id = v_turn.tontine_id
       and type = 'payout'
-      and reference = v_reference
+      and btrim(reference) = v_reference
   ) then
     raise exception 'Cette référence de décaissement a déjà été utilisée';
   end if;
