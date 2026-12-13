@@ -198,8 +198,7 @@ $$;
 
 -- The existing contribution_guard_update trigger already invokes this function.
 -- Fail safely if the expected trigger is missing; do not attach a duplicate trigger.
-do $
-begin
+do $$begin
   if not exists (
     select 1
     from pg_trigger t
