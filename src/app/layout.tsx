@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "TONTINE+" },
   icons: {
-    icon: [{ url: "/logo/tontine-plus-original.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/logo/tontine-plus-original.jpg", type: "image/jpeg" }],
+    icon: [{ url: "https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334", type: "image/jpeg" }],
+    apple: [{ url: "https://github.com/user-attachments/assets/12f940ab-0571-463b-8ad9-d25117157334", type: "image/jpeg" }],
   },
 };
 
